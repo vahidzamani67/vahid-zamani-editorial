@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+export function getStaticPaths(){ return [{params:{lang:'fa'}},{params:{lang:'en'}}]; }
+const { lang } = Astro.params;
+const fa = lang === 'fa';
+const all = await getCollection('posts', ({data}) => !data.draft && data.lang === lang);
+const posts = all.sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
+const featured = posts.find(p=>p.data.featured) || posts[0];
+const rest = posts.filter(p=>p.id!==featured?.id);
+const fmt = (d)=>new Intl.DateTimeFormat(fa?'fa-IR':'en-US',{year:'numeric',month:'long',day:'numeric'}).format(d);
+---
+<Base lang={lang} title={fa?'وحید زمانی | بازار، ایده و انضباط':'Vahid Zamani | Markets, Ideas & Discipline'} description={fa?'دیدگاه‌ها و مقاله‌های مستقل درباره ترید و بازارهای مالی.':'Independent writing on trading and financial markets.'}>
+<main>
+  <div class="shell hero">
+    <div><div class="eyebrow">{fa?'دیدگاه مستقل درباره بازارهای مالی':'INDEPENDENT MARKET PERSPECTIVES'}</div>
+      <h1>{fa?<>بازار را بخوان؛<br/>نه اینکه حدس بزنی.</>:<>Read the market.<br/>Don’t guess it.</>}</h1>
+      <p>{fa?'یادداشت‌ها، تحلیل‌ها و ایده‌هایی درباره ترید، ساختار بازار، اقتصاد کلان و مدیریت ریسک؛ با تمرکز بر فرآیند تصمیم‌گیری، نه پیش‌بینی‌های هیجانی.':'Notes, analysis and ideas on trading, market structure, macroeconomics and risk management — focused on decision-making, not market noise.'}</p>
+      <div class="toolbar"><a href="#journal">{fa?'مطالعه آخرین مقاله‌ها':'Explore the journal'} ↗</a><a href="#about">{fa?'درباره نویسنده':'About the author'}</a></div>
+    </div>
+    <div class="hero-art"><span class="art-label">THE MARKET JOURNAL · VOL. 01</span><strong class="art-big">{fa?'وضوح در تحلیل. انضباط در اجرا.':'Clarity in analysis. Discipline in execution.'}</strong><span class="art-foot">PRICE ACTION / MACRO / RISK</span></div>
+  </div>
+  <section class="section" id="journal"><div class="shell">
+    <div class="section-head"><h2>{fa?'از دفتر یادداشت':'From the journal'}</h2><span>{fa?'تحلیل · دیدگاه · آموزش':'ANALYSIS · PERSPECTIVE · EDUCATION'}</span></div>
+    {featured && <article class="feature"><div class="feature-visual"><strong>{fa?'یادداشت منتخب':'EDITOR’S PICK'}</strong></div><div class="feature-copy"><div class="meta">{featured.data.category} · {fmt(featured.data.date)}</div><h3>{featured.data.title}</h3><p>{featured.data.description}</p><a class="read" href={`/${lang}/articles/${featured.id.replace(/\.mdx?$/,'')}/`}>{fa?'ادامه مقاله':'Read the story'} ↗</a></div></article>}
+    <div class="cards">{rest.map(post=><article class="card"><div class="meta">{post.data.category} · {fmt(post.data.date)}</div><h3>{post.data.title}</h3><p>{post.data.description}</p><a class="read" href={`/${lang}/articles/${post.id.replace(/\.mdx?$/,'')}/`}>{fa?'مطالعه مقاله':'Read article'} ↗</a></article>)}</div>
+    {!posts.length && <p>{fa?'مقاله‌ای منتشر نشده است. به‌زودی مطالب تازه اضافه می‌شود.':'No articles published yet. New writing is coming soon.'}</p>}
+  </div></section>
+  <section class="about" id="about"><div class="shell about-grid"><div><div class="eyebrow">{fa?'درباره نویسنده':'ABOUT THE AUTHOR'}</div><h2>{fa?'وحید زمانی':'Vahid Zamani'}</h2></div><div><p>{fa?'این وب‌سایت فضای شخصی من برای ثبت تحلیل‌ها، تجربه‌ها و آموخته‌ها در بازارهای مالی است. از بازار رمزارز و فارکس تا ساختار قیمت، نقدینگی، مدیریت سرمایه و روان‌شناسی معامله‌گری. اینجا قرار نیست آینده را قطعی پیش‌بینی کنیم؛ قرار است دقیق‌تر فکر کنیم و برای عدم‌قطعیت آماده باشیم.':'This is my independent space for documenting research, observations and lessons from financial markets — from crypto and FX to price structure, liquidity, risk and trading psychology. The goal is not to predict the future with certainty, but to think clearly and prepare for uncertainty.'}</p><div class="principles"><span>{fa?'تحلیل مستقل':'Independent research'}</span><span>{fa?'سناریو به‌جای پیش‌گویی':'Scenarios over predictions'}</span><span>{fa?'مدیریت ریسک':'Risk management'}</span></div></div></div></section>
+  <section class="shell newsletter"><div><h2>{fa?'برای ارتباط و همکاری':'Get in touch'}</h2><p>{fa?'برای پیشنهاد موضوع یا همکاری پیام بفرستید.':'For editorial ideas or collaboration, get in touch.'}</p></div><a class="button" href="mailto:hello@vahidzamani.com">{fa?'ارسال ایمیل':'Send an email'} ↗</a></section>
+</main>
+</Base>

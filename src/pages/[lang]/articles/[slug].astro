@@ -1,0 +1,15 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths(){
+ const posts = await getCollection('posts', ({data})=>!data.draft);
+ return posts.map(post=>({params:{lang:post.data.lang,slug:post.id.replace(/\.mdx?$/,'')},props:{post}}));
+}
+const {post}=Astro.props;
+const {Content}=await render(post);
+const fa=post.data.lang==='fa';
+const date=new Intl.DateTimeFormat(fa?'fa-IR':'en-US',{year:'numeric',month:'long',day:'numeric'}).format(post.data.date);
+---
+<Base lang={post.data.lang} title={`${post.data.title} | Vahid Zamani`} description={post.data.description}>
+<main class="shell"><article class="article-body"><div class="meta">{post.data.category} · {date} · {post.data.author}</div><h1>{post.data.title}</h1><p style="color:var(--muted);font-size:16px">{post.data.description}</p><hr style="border:0;border-top:1px solid var(--line);margin:28px 0"><div class="prose"><Content /></div><div class="toolbar"><a href={`/${post.data.lang}/`}>{fa?'← بازگشت به صفحه اصلی':'← Back to journal'}</a></div></article></main>
+</Base>

@@ -1,0 +1,60 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: articles
+    label: Articles / مقالات
+    type: collection
+    path: src/content/posts
+    filename: "{primary}.md"
+    view:
+      fields: [title, lang, category, date, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title / عنوان
+        type: string
+        required: true
+      - name: description
+        label: Summary / خلاصه
+        type: text
+        required: true
+      - name: date
+        label: Publication date / تاریخ انتشار
+        type: date
+        required: true
+      - name: lang
+        label: Language / زبان
+        type: select
+        options:
+          values:
+            - label: فارسی
+              value: fa
+            - label: English
+              value: en
+        required: true
+      - name: category
+        label: Category / دسته‌بندی
+        type: string
+      - name: featured
+        label: Featured / مقاله منتخب
+        type: boolean
+      - name: draft
+        label: Draft / پیش‌نویس
+        type: boolean
+      - name: cover
+        label: Cover image / تصویر شاخص
+        type: image
+      - name: author
+        label: Author / نویسنده
+        type: string
+      - name: body
+        label: Article body / متن مقاله
+        type: rich-text
+
+settings:
+  content:
+    merge: true
