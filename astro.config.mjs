@@ -1,3 +1,9 @@
+
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
-export default defineConfig({ integrations:[mdx()], output:'static', site:'https://example.pages.dev' });
+
+export default defineConfig({
+  integrations: [mdx()],
+  output: 'static',
+  site: 'https://vahid-zamani-editorial.pages.dev',
+});
