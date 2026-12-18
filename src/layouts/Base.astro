@@ -244,6 +244,13 @@ const nav = isFa
     @media(max-width:600px) { .section { padding: 60px 0; } .section-head { margin-bottom: 24px; } .section-title { font-size: clamp(30px, 8vw, 38px); } .featured-visual { min-height: 220px; } .featured-copy { padding: 25px; } .featured h3 { font-size: 25px; line-height: 1.5; } .article-grid { gap: 10px; } .article-card { min-height: 0; padding: 22px; } .article-card h3 { font-size: 20px; line-height: 1.65; } .article-card p { font-size: 12px; line-height: 1.95; } .about-band { padding: 64px 0; } .about-grid h2 { font-size: 34px; } .about-copy { font-size: 12px; line-height: 2.15; } .contact-section { padding: 58px 0; } .article-body { padding: 125px 18px 70px; } .article-body h1 { font-size: 32px; line-height: 1.65; } .article-body .prose { font-size: 14px; line-height: 2.15; } body[dir="rtl"] .article-body h1 { line-height: 1.75; } }
     @media(prefers-reduced-motion:reduce) { .article-card:hover, .text-link:hover { transform: none; } }
 
+  
+    /* Subtle scroll reveals — progressively enhanced, never required for content visibility */
+    html.has-reveal .reveal-on-scroll { opacity: 0; transform: translate3d(0,16px,0); transition: opacity .68s cubic-bezier(.2,.65,.3,1), transform .68s cubic-bezier(.2,.65,.3,1); transition-delay: var(--reveal-delay,0ms); }
+    html.has-reveal .reveal-on-scroll.is-revealed { opacity: 1; transform: translate3d(0,0,0); }
+    html.has-reveal .article-card.reveal-on-scroll.is-revealed:hover { transform: translateY(-5px); }
+    @media(prefers-reduced-motion:reduce) { html.has-reveal .reveal-on-scroll, html.has-reveal .reveal-on-scroll.is-revealed { opacity: 1; transform: none; transition: none; } }
+
   </style>
 </head>
 <body dir={isFa ? 'rtl' : 'ltr'}>
@@ -351,6 +358,39 @@ const nav = isFa
       mobileSheet.classList.remove('is-open');
       mobileToggle?.setAttribute('aria-expanded', 'false');
     }));
+  </script>
+
+  <script>
+    (() => {
+      const selector = '.section-head, .featured, .article-card, .market-snapshot-head, .market-quote-card, .about-grid, .contact-section, .report-card, .empty-state';
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('has-reveal');
+      let sequence = 0;
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -7% 0px' });
+      const reveal = (node) => {
+        if (!(node instanceof Element)) return;
+        const targets = [];
+        if (node.matches(selector)) targets.push(node);
+        node.querySelectorAll(selector).forEach((item) => targets.push(item));
+        targets.forEach((item) => {
+          if (item.classList.contains('reveal-on-scroll')) return;
+          item.classList.add('reveal-on-scroll');
+          item.style.setProperty('--reveal-delay', `${(sequence++ % 4) * 55}ms`);
+          observer.observe(item);
+        });
+      };
+      reveal(document.body);
+      const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(reveal)));
+      mutations.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('pagehide', () => { observer.disconnect(); mutations.disconnect(); }, { once: true });
+    })();
   </script>
 </body>
 </html>
