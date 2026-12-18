@@ -1,0 +1,42 @@
+---
+const { article, lang } = Astro.props;
+const fa = lang === 'fa';
+const title = fa ? article.title_fa : article.title_en;
+const description = fa ? article.excerpt_fa : article.excerpt_en;
+const body = fa ? article.body_fa : article.body_en;
+const cover = article.cover_image;
+const rawDate = article.published_at || article.created_at;
+const dateValue = new Date(rawDate);
+const date = Number.isNaN(dateValue.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(dateValue);
+const blocks = String(body || '').split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).length / 220));
+---
+<main class="article-page" dir={fa ? 'rtl' : 'ltr'}>
+  <div class="article-shell">
+    <a class="back-link" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>
+    <header class="article-hero">
+      <div class="article-kicker"><span>{fa ? 'یادداشت بازار' : 'Market Journal'}</span><i></i><span>{date}</span><i></i><span>{fa ? `${readingMinutes} دقیقه مطالعه` : `${readingMinutes} min read`}</span></div>
+      <h1>{title}</h1>
+      {description && <p class="article-deck">{description}</p>}
+      <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
+    </header>
+    {cover && <figure class="article-cover"><img src={cover} alt={title} loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
+    <div class="article-layout">
+      <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
+      <article class="article-content">{blocks.map((block) => <p>{block}</p>)}<div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div></article>
+    </div>
+    <footer class="article-footer"><span>{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</span><a href={`/${lang}/`}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></footer>
+  </div>
+</main>
+<style>
+.article-page{min-height:100vh;padding:clamp(110px,14vw,170px) 24px 70px;background:radial-gradient(ellipse at 50% 0%,rgba(55,116,145,.12),transparent 38%)}
+.article-shell{max-width:1160px;margin:auto}.back-link{display:inline-flex;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:52px;transition:color .2s}.back-link:hover{color:var(--text)}
+.article-hero{max-width:900px;margin:0 auto 54px;text-align:center}.article-kicker{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:11px;letter-spacing:.08em}.article-kicker i{width:3px;height:3px;border-radius:50%;background:var(--accent,#c6a66b)}
+.article-hero h1{font-size:clamp(38px,7vw,78px);line-height:1.22;letter-spacing:-.045em;margin:28px 0 20px;font-weight:700}.article-deck{max-width:720px;margin:0 auto;color:var(--muted);font-size:clamp(16px,2vw,20px);line-height:2}
+.article-author{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:34px;text-align:start}.author-mark{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--accent,#c6a66b);font-size:12px;letter-spacing:.08em}.article-author strong,.article-author small{display:block}.article-author strong{font-size:13px}.article-author small{font-size:11px;color:var(--muted);margin-top:4px}
+.article-cover{margin:0 auto 70px;max-width:1080px}.article-cover img{display:block;width:100%;max-height:580px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#111}.article-cover figcaption{text-align:end;color:var(--muted);font-size:10px;margin-top:10px}
+.article-layout{display:grid;grid-template-columns:220px minmax(0,720px);gap:clamp(35px,7vw,100px);justify-content:center;align-items:start}.article-aside{position:sticky;top:110px;border-top:1px solid var(--line);padding-top:18px}.article-aside span{font-size:10px;letter-spacing:.16em;color:var(--accent,#c6a66b)}.article-aside p{font-size:13px;line-height:1.9;color:var(--muted)}.article-aside a{display:inline-block;color:var(--text);font-size:12px;text-decoration:none;margin-top:14px}
+.article-content{font-size:17px;line-height:2.2;color:var(--text);min-width:0}.article-content p{margin:0 0 1.5em;white-space:pre-wrap}.article-end{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:26px;margin-top:60px}.article-end span{font-size:12px;color:var(--accent,#c6a66b);letter-spacing:.15em}.article-end p{margin:0;color:var(--muted);font-size:11px}
+.article-footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:75px;padding-top:24px;color:var(--muted);font-size:11px}.article-footer a{color:var(--text);text-decoration:none}
+@media(max-width:760px){.article-page{padding-inline:18px}.back-link{margin-bottom:36px}.article-layout{grid-template-columns:1fr;gap:28px}.article-aside{position:static;order:2}.article-content{font-size:16px}.article-cover{margin-bottom:45px}.article-footer{margin-top:48px}}
+</style>
