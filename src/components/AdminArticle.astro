@@ -5,10 +5,25 @@ const title = fa ? article.title_fa : article.title_en;
 const description = fa ? article.excerpt_fa : article.excerpt_en;
 const body = fa ? article.body_fa : article.body_en;
 const cover = article.cover_image;
+const validCover = typeof cover === 'string' && /^https?:\/\//i.test(cover) && (/^https:\/\/images\.unsplash\.com\//i.test(cover) || /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(cover));
 const rawDate = article.published_at || article.created_at;
 const dateValue = new Date(rawDate);
 const date = Number.isNaN(dateValue.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(dateValue);
-const blocks = String(body || '').split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+const rawBlocks = String(body || '').split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+const blocks = rawBlocks.map((block) => {
+  const lines = block.split('\n').map((line) => line.trim()).filter(Boolean);
+  const first = lines[0] || '';
+  if (lines.length > 1 && lines.every((line) => line.includes('\t'))) {
+    return { type: 'table', rows: lines.map((line) => line.split('\t').map((cell) => cell.trim())) };
+  }
+  if (lines.length > 1 && lines.every((line) => /^([-*•]|\d+[.)、])\s*/.test(line))) {
+    return { type: 'list', items: lines.map((line) => line.replace(/^([-*•]|\d+[.)、])\s*/, '')) };
+  }
+  if (/^(#{1,3}\s|\d+[.、)]\s|مقدمه$|نتیجه‌گیری$|Introduction$|Conclusion$)/i.test(first)) {
+    return { type: 'heading', text: first.replace(/^#{1,3}\s*/, '') + (lines.length > 1 ? '\n' + lines.slice(1).join('\n') : '') };
+  }
+  return { type: 'paragraph', text: lines.join('\n') };
+});
 const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).length / 220));
 ---
 <main class="article-page" dir={fa ? 'rtl' : 'ltr'}>
@@ -20,10 +35,13 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
       {description && <p class="article-deck">{description}</p>}
       <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
     </header>
-    {cover && <figure class="article-cover"><img src={cover} alt={title} loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
+    {validCover && <figure class="article-cover"><img src={cover} alt={title} loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
     <div class="article-layout">
       <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
-      <article class="article-content">{blocks.map((block) => <p>{block}</p>)}<div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div></article>
+      <article class="article-content">
+        {blocks.map((block) => block.type === 'heading' ? <h2>{block.text}</h2> : block.type === 'list' ? <ul>{block.items.map((item) => <li>{item}</li>)}</ul> : block.type === 'table' ? <div class="table-scroll"><table><tbody>{block.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody></table></div> : <p>{block.text}</p>)}
+        <div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div>
+      </article>
     </div>
     <footer class="article-footer"><span>{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</span><a href={`/${lang}/`}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></footer>
   </div>
@@ -36,7 +54,8 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
 .article-author{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:34px;text-align:start}.author-mark{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--accent,#c6a66b);font-size:12px;letter-spacing:.08em}.article-author strong,.article-author small{display:block}.article-author strong{font-size:13px}.article-author small{font-size:11px;color:var(--muted);margin-top:4px}
 .article-cover{margin:0 auto 70px;max-width:1080px}.article-cover img{display:block;width:100%;max-height:580px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#111}.article-cover figcaption{text-align:end;color:var(--muted);font-size:10px;margin-top:10px}
 .article-layout{display:grid;grid-template-columns:220px minmax(0,720px);gap:clamp(35px,7vw,100px);justify-content:center;align-items:start}.article-aside{position:sticky;top:110px;border-top:1px solid var(--line);padding-top:18px}.article-aside span{font-size:10px;letter-spacing:.16em;color:var(--accent,#c6a66b)}.article-aside p{font-size:13px;line-height:1.9;color:var(--muted)}.article-aside a{display:inline-block;color:var(--text);font-size:12px;text-decoration:none;margin-top:14px}
-.article-content{font-size:17px;line-height:2.2;color:var(--text);min-width:0}.article-content p{margin:0 0 1.5em;white-space:pre-wrap}.article-end{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:26px;margin-top:60px}.article-end span{font-size:12px;color:var(--accent,#c6a66b);letter-spacing:.15em}.article-end p{margin:0;color:var(--muted);font-size:11px}
+.article-content{font-size:17px;line-height:2.2;color:var(--text);min-width:0}.article-content p{margin:0 0 1.5em;white-space:pre-wrap}.article-content h2{font-size:clamp(24px,3vw,34px);line-height:1.5;margin:2.2em 0 .8em}.article-content ul{padding-inline-start:1.5em;margin:0 0 1.5em}.article-content li{margin:.5em 0}.table-scroll{overflow-x:auto;margin:1.8em 0;border:1px solid var(--line);border-radius:12px}.article-content table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.8}.article-content td{padding:12px 15px;border-bottom:1px solid var(--line);vertical-align:top}.article-content tr:first-child{color:var(--accent,#c6a66b);font-weight:600;background:rgba(255,255,255,.025)}
+.article-end{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:26px;margin-top:60px}.article-end span{font-size:12px;color:var(--accent,#c6a66b);letter-spacing:.15em}.article-end p{margin:0;color:var(--muted);font-size:11px}
 .article-footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:75px;padding-top:24px;color:var(--muted);font-size:11px}.article-footer a{color:var(--text);text-decoration:none}
 @media(max-width:760px){.article-page{padding-inline:18px}.back-link{margin-bottom:36px}.article-layout{grid-template-columns:1fr;gap:28px}.article-aside{position:static;order:2}.article-content{font-size:16px}.article-cover{margin-bottom:45px}.article-footer{margin-top:48px}}
 </style>
