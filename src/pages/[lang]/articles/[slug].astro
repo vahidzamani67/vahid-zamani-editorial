@@ -17,7 +17,7 @@ const fa = lang === 'fa';
 const { Content } = await render(post);
 const date = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(post.data.date);
 ---
-<Base lang={lang} title={`${post.data.title} | Vahid Zamani`} description={post.data.description}>
+<Base lang={lang} title={`${post.data.title} | Vahid Zamani`} description={post.data.description} ogType="article">
   <main class="article-page">
     <div class="article-shell">
       <a class="back-link" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>

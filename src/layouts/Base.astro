@@ -1,6 +1,12 @@
 ---
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en' } = Astro.props;
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website' } = Astro.props;
 const isFa = lang === 'fa';
+const localePath = Astro.url.pathname.replace(/^\/(fa|en)(?=\/|$)/, '') || '/';
+const hasStableCanonical = !Astro.url.pathname.endsWith('/read/');
+const canonicalUrl = hasStableCanonical && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const hasLocalePair = localePath === '/' || localePath === '/markets/';
+const faAlternate = hasLocalePair && Astro.site ? new URL(`/fa${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
+const enAlternate = hasLocalePair && Astro.site ? new URL(`/en${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
 const nav = isFa
   ? [
       { id: 'discover', label: 'کاوش', kicker: 'MARKET INTELLIGENCE' },
@@ -22,6 +28,19 @@ const nav = isFa
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#07111b" />
   <meta name="description" content={description} />
+  <meta property="og:site_name" content="Vahid Zamani" />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:locale" content={isFa ? 'fa_IR' : 'en_US'} />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+  {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+  {faAlternate && <link rel="alternate" hreflang="fa-IR" href={faAlternate} />}
+  {enAlternate && <link rel="alternate" hreflang="en" href={enAlternate} />}
+  {enAlternate && <link rel="alternate" hreflang="x-default" href={enAlternate} />}
   <title>{title}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
