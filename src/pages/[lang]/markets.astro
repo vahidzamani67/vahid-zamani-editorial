@@ -58,9 +58,9 @@ const copy = fa ? {
     <section class="reports shell">
       <div class="section-head">
         <div><div class="kicker">{fa ? 'دفتر گزارش‌ها' : 'THE RESEARCH DESK'}</div><h2>{fa ? 'گزارش‌های منتشرشده' : 'Published briefings'}</h2></div>
-        <span class="count">{String(reports.length).padStart(2, '0')} {fa ? 'گزارش' : 'REPORTS'}</span>
+        <span class="count" id="market-report-count">{String(reports.length).padStart(2, '0')} {fa ? 'گزارش' : 'REPORTS'}</span>
       </div>
-      {reports.length > 0 ? <div class="report-grid">
+      {reports.length > 0 ? <div class="report-grid" id="market-report-grid">
         {reports.map((item) => <article class="report-card">
           <div class="report-meta"><span>{item.asset}</span><span>{item.timeframe}</span><span>{item.bias}</span></div>
           <div class="report-date">{dateLabel(item)} · {copy.published}</div>
@@ -68,7 +68,7 @@ const copy = fa ? {
           <p>{fa ? item.summary_fa : item.summary_en}</p>
           <div class="report-bottom"><span>VZ / MARKET NOTE</span><span>↗</span></div>
         </article>)}
-      </div> : <div class="empty-state">
+      </div> : <div class="empty-state" id="market-empty-state">
         <div class="empty-mark">VZ</div>
         <h3>{copy.emptyTitle}</h3>
         <p>{copy.emptyText}</p>
@@ -78,6 +78,35 @@ const copy = fa ? {
       <p class="disclaimer">{copy.disclaimer}</p>
     </section>
   </main>
+
+<script>
+const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+const fa = location.pathname.split('/')[1] === 'fa';
+const fmtDate = value => {
+  const date = new Date(value || '');
+  return Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', {year:'numeric',month:'long',day:'numeric'}).format(date);
+};
+const make = (tag, cls, value) => { const el=document.createElement(tag); if(cls)el.className=cls; if(value!==undefined)el.textContent=value; return el; };
+fetch(CONTENT_API,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('API '+r.status);return r.json();}).then(payload=>{
+ const reports=Array.isArray(payload.markets)?payload.markets:[];
+ const grid=document.getElementById('market-report-grid'), empty=document.getElementById('market-empty-state'), count=document.getElementById('market-report-count');
+ if(!grid||!empty)return;
+ grid.replaceChildren();
+ count.textContent=String(reports.length).padStart(2,'0')+' '+(fa?'گزارش':'REPORTS');
+ if(!reports.length){grid.hidden=true;empty.hidden=false;return;}
+ empty.hidden=true;grid.hidden=false;
+ reports.forEach(item=>{
+  const card=make('article','report-card');
+  const meta=make('div','report-meta');
+  [item.asset,item.timeframe,item.bias].filter(Boolean).forEach(value=>meta.append(make('span','',value)));
+  card.append(meta,make('div','report-date',fmtDate(item.published_at||item.created_at)+' · '+(fa?'گزارش منتشرشده':'PUBLISHED REPORT')));
+  card.append(make('h3','',fa?item.title_fa:item.title_en),make('p','',fa?item.summary_fa:item.summary_en));
+  const bottom=make('div','report-bottom');bottom.append(make('span','','VZ / MARKET NOTE'),make('span','','↗'));card.append(bottom);
+  grid.append(card);
+ });
+}).catch(error=>console.warn('Live market reports could not be refreshed:',error));
+</script>
+
 </Base>
 <style>
 .markets-page{min-height:70vh;background:radial-gradient(ellipse at 78% 8%,rgba(30,75,91,.28),transparent 42%),#07111b;padding-top:1px}

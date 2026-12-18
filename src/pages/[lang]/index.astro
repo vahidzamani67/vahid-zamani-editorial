@@ -37,7 +37,7 @@ const adminDate = (item) => {
 };
 ---
 <Base lang={lang} title={fa ? 'وحید زمانی | بازار، ایده و انضباط' : 'Vahid Zamani | Markets, Ideas & Discipline'} description={fa ? 'دیدگاه‌ها و مقاله‌های مستقل درباره ترید و بازارهای مالی.' : 'Independent writing on trading and financial markets.'}>
-  <main>
+  <main data-lang={lang}>
     <section class="hero" aria-label={fa ? 'معرفی وب‌سایت وحید زمانی' : 'Vahid Zamani market journal'}>
       <div class="hero-content">
         <div class="hero-eyebrow">{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'INDEPENDENT MARKET PERSPECTIVES'}</div>
@@ -53,14 +53,67 @@ const adminDate = (item) => {
       {featured && <article class="featured"><div class="featured-visual"><span class="featured-visual-label">{fa ? 'یادداشت منتخب' : 'EDITOR’S PICK'} · 01</span></div><div class="featured-copy"><div class="meta">{featured.data.category} · {fmt(featured.data.date)}</div><h3>{featured.data.title}</h3><p>{featured.data.description}</p><a class="text-link" href={`/${lang}/articles/${featured.data.slug || featured.id.replace(/\.mdx?$/, '').split('/').pop()}/`}>{fa ? 'مطالعه یادداشت' : 'Read the article'} <span>↗</span></a></div></article>}
       {(rest.length > 0 || adminArticles.length > 0) && <div class="article-grid">
         {rest.map((post) => <article class="article-card"><div class="meta">{post.data.category} · {fmt(post.data.date)}</div><h3>{post.data.title}</h3><p>{post.data.description}</p><a class="text-link" href={`/${lang}/articles/${post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop()}/`}>{fa ? 'ادامه مطلب' : 'Read more'} <span>↗</span></a></article>)}
-        {adminArticles.map((item) => <article class="article-card admin-article-card">{isUsableImage(item.cover_image) && <img class="admin-card-image" src={item.cover_image} alt="" loading="lazy" />}<div class="meta">{fa ? 'یادداشت منتشرشده' : 'PUBLISHED ARTICLE'} · {adminDate(item)}</div><h3>{fa ? item.title_fa : item.title_en}</h3><p>{fa ? item.excerpt_fa : item.excerpt_en}</p><a class="text-link" href={`/${lang}/articles/${item.slug}/`}>{fa ? 'مطالعه مقاله' : 'Read article'} <span>↗</span></a></article>)}
+        {adminArticles.map((item) => <article class="article-card admin-article-card" data-admin-slug={item.slug}>{isUsableImage(item.cover_image) && <img class="admin-card-image" src={item.cover_image} alt="" loading="lazy" />}<div class="meta">{fa ? 'یادداشت منتشرشده' : 'PUBLISHED ARTICLE'} · {adminDate(item)}</div><h3>{fa ? item.title_fa : item.title_en}</h3><p>{fa ? item.excerpt_fa : item.excerpt_en}</p><a class="text-link" href={`/${lang}/read/?slug=${encodeURIComponent(item.slug)}`}>{fa ? 'مطالعه مقاله' : 'Read article'} <span>↗</span></a></article>)}
       </div>}
+      <div class="article-grid live-admin-articles" id="live-admin-articles"></div>
       {!posts.length && !adminArticles.length && <p>{fa ? 'هنوز مقاله‌ای منتشر نشده است. مطالب تازه به‌زودی اضافه می‌شوند.' : 'No articles published yet. New writing is coming soon.'}</p>}
     </div></section>
-    {marketReports.length > 0 && <section class="section market-reports-section" id="market-reports"><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'دیدگاه و سناریو' : 'MARKET BRIEFINGS'}</div><h2 class="section-title">{fa ? 'گزارش‌های بازار' : 'Market reports'}</h2></div><p class="section-note">{fa ? 'گزارش‌های منتشرشده از پنل مدیریت' : 'Published research from the editorial desk'}</p></div><div class="article-grid market-report-grid">{marketReports.map((item) => <article class="article-card market-report-card"><div class="meta">{item.asset} · {item.timeframe} · {item.bias}</div><h3>{fa ? item.title_fa : item.title_en}</h3><p>{fa ? item.summary_fa : item.summary_en}</p><span class="report-date">{adminDate(item)}</span></article>)}</div></div></section>}
+    <section class="section market-reports-section" id="live-market-reports" hidden><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'دیدگاه و سناریو' : 'MARKET BRIEFINGS'}</div><h2 class="section-title">{fa ? 'گزارش‌های بازار' : 'Market reports'}</h2></div><p class="section-note">{fa ? 'گزارش‌های منتشرشده از میز تحریریه' : 'Published research from the editorial desk'}</p></div><div class="article-grid market-report-grid" id="live-market-report-grid"></div></div></section>
     <section class="about-band" id="about"><div class="shell about-grid"><div><div class="section-kicker">{fa ? 'درباره نویسنده' : 'THE AUTHOR'}</div><h2>{fa ? 'وحید زمانی' : 'Vahid Zamani'}</h2></div><div><p class="about-copy">{fa ? 'این وب‌سایت فضای شخصی من برای ثبت تحلیل‌ها، تجربه‌ها و آموخته‌ها در بازارهای مالی است. از بازار رمزارز و فارکس تا ساختار قیمت، نقدینگی، مدیریت سرمایه و روان‌شناسی معامله‌گری. اینجا قرار نیست آینده را قطعی پیش‌بینی کنیم؛ قرار است دقیق‌تر فکر کنیم و برای عدم‌قطعیت آماده باشیم.' : 'This is my independent space for documenting research, observations and lessons from financial markets — from crypto and FX to price structure, liquidity, risk and trading psychology. The goal is not to predict the future with certainty, but to think clearly and prepare for uncertainty.'}</p><div class="principles"><span>{fa ? 'تحلیل مستقل' : 'Independent research'}</span><span>{fa ? 'سناریو به‌جای پیش‌گویی' : 'Scenarios over predictions'}</span><span>{fa ? 'مدیریت ریسک' : 'Risk management'}</span></div></div></div></section>
     <section class="shell contact-section" id="markets"><div><div class="section-kicker">{fa ? 'در تماس باشیم' : 'CONTINUE THE CONVERSATION'}</div><h2>{fa ? 'برای گفت‌وگو و همکاری' : 'Let’s connect.'}</h2><p>{fa ? 'برای پیشنهاد موضوع، گفت‌وگو یا همکاری پیام بفرستید.' : 'For editorial ideas, conversations or collaboration, get in touch.'}</p></div><a class="contact-large" href="mailto:hello@vahidzamani.com">{fa ? 'ارسال ایمیل' : 'Send an email'} <span>↗</span></a></section>
   </main>
+
+<script>
+const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+const lang = document.querySelector('main[data-lang]')?.dataset.lang || 'fa';
+const fa = lang === 'fa';
+const dateLabel = (value) => {
+  const date = new Date(value || '');
+  return Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', {year:'numeric',month:'long',day:'numeric'}).format(date);
+};
+const node = (tag, className, text) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+fetch(CONTENT_API, {cache:'no-store'}).then(r => {
+  if (!r.ok) throw new Error('content API ' + r.status);
+  return r.json();
+}).then(payload => {
+  const existing = new Set([...document.querySelectorAll('[data-admin-slug]')].map(el => el.dataset.adminSlug));
+  const liveArticles = document.getElementById('live-admin-articles');
+  (Array.isArray(payload.articles) ? payload.articles : []).filter(item => item.slug && !existing.has(item.slug)).forEach(item => {
+    const card = node('article','article-card admin-article-card');
+    card.dataset.adminSlug = item.slug;
+    if (typeof item.cover_image === 'string' && /^https?:\/\//i.test(item.cover_image)) {
+      const image = node('img','admin-card-image');
+      image.src = item.cover_image; image.alt = ''; image.loading = 'lazy'; card.append(image);
+    }
+    card.append(node('div','meta',(fa ? 'یادداشت منتشرشده' : 'PUBLISHED ARTICLE') + ' · ' + dateLabel(item.published_at || item.created_at)));
+    card.append(node('h3','',fa ? item.title_fa : item.title_en));
+    card.append(node('p','',fa ? item.excerpt_fa : item.excerpt_en));
+    const link = node('a','text-link',fa ? 'مطالعه مقاله ↗' : 'Read article ↗');
+    link.href = '/' + lang + '/read/?slug=' + encodeURIComponent(item.slug);
+    card.append(link); liveArticles.append(card);
+  });
+  const reports = Array.isArray(payload.markets) ? payload.markets : [];
+  const section = document.getElementById('live-market-reports');
+  const grid = document.getElementById('live-market-report-grid');
+  if (reports.length && section && grid) {
+    section.hidden = false;
+    reports.forEach(item => {
+      const card = node('article','article-card market-report-card');
+      card.append(node('div','meta',[item.asset,item.timeframe,item.bias].filter(Boolean).join(' · ')));
+      card.append(node('h3','',fa ? item.title_fa : item.title_en));
+      card.append(node('p','',fa ? item.summary_fa : item.summary_en));
+      card.append(node('span','report-date',dateLabel(item.published_at || item.created_at)));
+      grid.append(card);
+    });
+  }
+}).catch(error => console.warn('Live editorial content could not be refreshed:', error));
+</script>
+
 </Base>
 <style>
 .admin-article-card{overflow:hidden}.admin-card-image{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:18px;border:1px solid var(--line)}.report-date{display:block;color:var(--muted);font-size:11px;margin-top:18px}.market-reports-section{border-top:1px solid var(--line);padding-top:70px}.market-report-card{background:rgba(255,255,255,.018)}

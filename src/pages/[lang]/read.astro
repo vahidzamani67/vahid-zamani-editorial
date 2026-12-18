@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+export function getStaticPaths() {
+  return [{ params: { lang: 'fa' } }, { params: { lang: 'en' } }];
+}
+const { lang } = Astro.params;
+const fa = lang === 'fa';
+---
+<Base lang={lang} title={fa ? 'مقاله | وحید زمانی' : 'Article | Vahid Zamani'} description={fa ? 'یادداشت‌ها و تحلیل‌های مستقل بازار.' : 'Independent market research and analysis.'}>
+  <main class="reader-page" data-lang={lang}>
+    <article class="reader-shell">
+      <a class="reader-back" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>
+      <header class="reader-hero">
+        <div class="reader-kicker" id="reader-meta">VZ / EDITORIAL</div>
+        <h1 id="reader-title">{fa ? 'در حال دریافت مقاله…' : 'Loading article…'}</h1>
+        <p id="reader-excerpt"></p>
+      </header>
+      <div class="reader-body prose" id="reader-body" aria-live="polite"></div>
+      <footer class="reader-footer">VZ · {fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</footer>
+    </article>
+  </main>
+</Base>
+<script>
+const API='https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+const lang=document.querySelector('.reader-page')?.dataset.lang||'fa',fa=lang==='fa';
+const title=document.getElementById('reader-title'),excerpt=document.getElementById('reader-excerpt'),body=document.getElementById('reader-body'),meta=document.getElementById('reader-meta');
+const escapeHtml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function inline(s){
+ let x=escapeHtml(s);
+ x=x.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,label,url)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>');
+ x=x.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+ return x;
+}
+function renderMarkdown(source){
+ const blocks=String(source||'').replace(/\r/g,'').split(/\n{2,}/);
+ return blocks.map(block=>{
+  const lines=block.split('\n');
+  if(/^### /.test(block))return '<h3>'+inline(block.slice(4))+'</h3>';
+  if(/^## /.test(block))return '<h2>'+inline(block.slice(3))+'</h2>';
+  if(/^# /.test(block))return '<h2>'+inline(block.slice(2))+'</h2>';
+  if(/^---+$/.test(block.trim()))return '<hr>';
+  if(lines.every(line=>/^\s*[-*]\s+/.test(line)))return '<ul>'+lines.map(line=>'<li>'+inline(line.replace(/^\s*[-*]\s+/,''))+'</li>').join('')+'</ul>';
+  if(lines.every(line=>/^\s*\d+[.)]\s+/.test(line)))return '<ol>'+lines.map(line=>'<li>'+inline(line.replace(/^\s*\d+[.)]\s+/,''))+'</li>').join('')+'</ol>';
+  return '<p>'+lines.map(inline).join('<br>')+'</p>';
+ }).join('');
+}
+const slug=new URLSearchParams(location.search).get('slug');
+if(!slug){title.textContent=fa?'شناسه مقاله مشخص نیست':'Article not specified';body.textContent=fa?'لطفاً از فهرست مقالات وارد شوید.':'Please open an article from the journal.';}
+else fetch(API,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('API '+r.status);return r.json();}).then(data=>{
+ const article=(data.articles||[]).find(item=>item.slug===slug);
+ if(!article)throw new Error('Article not found');
+ title.textContent=fa?article.title_fa:article.title_en;
+ excerpt.textContent=fa?article.excerpt_fa:article.excerpt_en;
+ meta.textContent=(fa?'مقاله منتشرشده':'PUBLISHED ARTICLE')+' · '+new Intl.DateTimeFormat(fa?'fa-IR':'en-US',{year:'numeric',month:'long',day:'numeric'}).format(new Date(article.published_at||article.created_at));
+ body.innerHTML=renderMarkdown(fa?article.body_fa:article.body_en);
+ document.title=(fa?article.title_fa:article.title_en)+' | Vahid Zamani';
+}).catch(error=>{title.textContent=fa?'مقاله در دسترس نیست':'Article unavailable';body.textContent=fa?'مقاله پیدا نشد یا سرویس محتوا موقتاً در دسترس نیست.':'The article could not be found or the content service is temporarily unavailable.';console.warn(error);});
+</script>
+<style>
+.reader-page{min-height:100vh;padding:clamp(110px,14vw,170px) 24px 70px;background:radial-gradient(ellipse at 50% 0%,rgba(55,116,145,.12),transparent 38%)}
+.reader-shell{max-width:1000px;margin:auto}.reader-back{display:inline-flex;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:52px}
+.reader-hero{max-width:850px;margin:0 auto 58px;text-align:center}.reader-kicker{color:var(--gold-light);font-size:10px;letter-spacing:2px}.reader-hero h1{font:500 clamp(36px,6vw,68px)/1.3 var(--serif);margin:22px 0}.reader-hero p{color:var(--muted);font-size:16px;line-height:2}
+.reader-body{max-width:760px;margin:auto;font-size:16px;line-height:2.15;color:var(--text)}.reader-body h2{font:500 30px/1.5 var(--serif);margin:2em 0 .8em}.reader-body h3{font:500 23px/1.5 var(--serif);margin:1.7em 0 .7em}.reader-body p{margin:0 0 1.4em}.reader-body a{color:var(--gold-light)}.reader-body ul,.reader-body ol{padding-inline-start:1.5em;margin:0 0 1.5em}.reader-body li{margin:.4em 0}.reader-body hr{border:0;border-top:1px solid var(--line);margin:2em 0}.reader-body code{padding:.1em .35em;background:rgba(255,255,255,.06);border-radius:4px}
+.reader-footer{max-width:760px;margin:70px auto 0;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+</style>
