@@ -49,6 +49,7 @@ const symbols = 'BINANCE:BTCUSDT,BINANCE:ETHUSDT,BINANCE:BNBUSDT,FX:EURUSD,CMCMA
       ticker.setAttribute('symbols', widgetMount.dataset.symbols || '');
       ticker.setAttribute('direction', 'vertical');
       ticker.setAttribute('hide-chart', '');
+      ticker.setAttribute('item-size', 'compact');
       ticker.setAttribute('theme', 'dark');
       ticker.setAttribute('transparent', '');
       const fallback = document.createElement('p');
