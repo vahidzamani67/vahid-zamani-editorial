@@ -1,0 +1,21 @@
+/* VZ — The Market Observatory / homepage-only design layer */
+.hero{background:radial-gradient(ellipse at 72% 48%,rgba(13,87,94,.22),transparent 42%),#07111b}
+.hero:before{background:none!important;animation:none!important;transform:none!important}
+.hero:after{z-index:-1;background:linear-gradient(90deg,rgba(3,10,17,.82),rgba(3,10,17,.30) 58%,rgba(3,10,17,.10)),linear-gradient(0deg,rgba(3,10,17,.78),transparent 58%),linear-gradient(180deg,rgba(3,10,17,.42),transparent 28%)}
+html[dir='rtl'] .hero:after{background:linear-gradient(270deg,rgba(3,10,17,.82),rgba(3,10,17,.30) 58%,rgba(3,10,17,.10)),linear-gradient(0deg,rgba(3,10,17,.78),transparent 58%),linear-gradient(180deg,rgba(3,10,17,.42),transparent 28%)}
+.hero-content,.scroll-cue,.hero-index{position:relative;z-index:2}
+.hero-eyebrow{color:#75ded4}
+.hero-primary{box-shadow:0 10px 34px rgba(65,204,190,.12)}
+.hero-primary:hover{background:#79e0d5}
+.hero-secondary{border-color:rgba(117,222,212,.55)}
+.hero-index{color:rgba(151,215,211,.68)}
+.ticker{background:#08141f;border-color:rgba(130,184,195,.15)}
+.ticker-label,.section-kicker,.meta{color:#79cfc8}
+.featured{border-color:rgba(130,184,195,.16);background:linear-gradient(120deg,#102532,#091722)}
+.featured-copy{position:relative}
+.featured-copy:before{content:'VZ / RESEARCH';position:absolute;top:22px;inset-inline-end:24px;color:rgba(117,222,212,.35);font:9px/1.2 'DM Sans',sans-serif;letter-spacing:2px}
+.text-link{color:#79d8ce}
+.article-card:hover{border-color:rgba(117,222,212,.45)}
+.about-band{border-color:rgba(130,184,195,.15)}
+@media(max-width:900px){.hero:after{background:linear-gradient(0deg,rgba(3,10,17,.88),rgba(3,10,17,.28) 75%),linear-gradient(180deg,rgba(3,10,17,.46),transparent 30%)}}
+@media(prefers-reduced-motion:reduce){.hero,.hero *,.featured,.article-card{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
