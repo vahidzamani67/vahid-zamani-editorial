@@ -1,7 +1,9 @@
 # Short Pages hostname
 
-The Cloudflare Pages project `vahid` serves the same GitHub repository and uses the existing Astro build settings (`npm run build` → `dist`).
+Primary short production hostname: `https://vz-byg.pages.dev`
 
-Current short production hostname: `https://vahid-1he.pages.dev`
+Cloudflare Pages project: `vz`; it uses this repository's Astro build (`npm run build` → `dist`).
 
-The original `vahid-zamani-editorial.pages.dev` project is retained as a fallback until the new hostname is verified.
+Fallback short hostname: `https://vahid-1he.pages.dev`
+
+Original project `vahid-zamani-editorial.pages.dev` remains available as a backup until the new hostname is verified.
