@@ -2,10 +2,11 @@
 const { lang = 'en' } = Astro.props;
 const fa = lang === 'fa';
 ---
-<div class="market-globe" data-lang={lang} dir={fa ? 'rtl' : 'ltr'} role="group" aria-label={fa ? 'نقاط تعاملی بازارها' : 'Interactive market points'}>
+<div class="market-globe" data-lang={lang} dir={fa ? 'rtl' : 'ltr'} aria-hidden="true">
   <div class="market-globe-fallback" aria-hidden="true"></div>
   <canvas class="market-globe-canvas" data-market-globe={lang} aria-hidden="true"></canvas>
-
+</div>
+<div class="market-globe-interactions" data-market-globe-interactions data-lang={lang} dir={fa ? 'rtl' : 'ltr'} role="group" aria-label={fa ? 'نقاط تعاملی بازارها' : 'Interactive market points'}>
   <button class="market-globe-node market-globe-node--crypto" type="button" data-market-node="crypto"
     data-node-title={fa ? 'رمزارزها' : 'CRYPTO'}
     data-node-copy={fa ? 'ساختار قیمت، نقدینگی و جریان سرمایه در دارایی‌های دیجیتال.' : 'Price structure, liquidity and capital flows across digital assets.'}
@@ -39,6 +40,7 @@ const fa = lang === 'fa';
 </div>
 <script>
   const canvas = document.querySelector('[data-market-globe]');
+  const interactions = document.querySelector('[data-market-globe-interactions]');
   if (canvas instanceof HTMLCanvasElement) {
     const root = canvas.closest('.market-globe');
     const lowPower = matchMedia('(max-width: 700px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -197,12 +199,17 @@ const fa = lang === 'fa';
         const resizer = new ResizeObserver(resize);
         resizer.observe(root);
         resize();
-        root.addEventListener('pointermove',(event) => {
-          const bounds = root.getBoundingClientRect();
+        const hero = root.closest('.hero');
+        hero?.addEventListener('pointermove',(event) => {
+          const bounds = hero.getBoundingClientRect();
           pointerX = ((event.clientX-bounds.left)/bounds.width-.5)*2;
           pointerY = ((event.clientY-bounds.top)/bounds.height-.5)*-2;
           root.style.setProperty('--globe-pointer-x',pointerX.toFixed(3));
           root.style.setProperty('--globe-pointer-y',pointerY.toFixed(3));
+          if (interactions instanceof HTMLElement) {
+            interactions.style.setProperty('--globe-pointer-x',pointerX.toFixed(3));
+            interactions.style.setProperty('--globe-pointer-y',pointerY.toFixed(3));
+          }
           if (reduced) draw();
         },{passive:true});
         canvas.addEventListener('webglcontextlost',(event) => {
@@ -223,10 +230,10 @@ const fa = lang === 'fa';
       root.dataset.webgl = 'unavailable';
     }
 
-    const nodes = [...(root?.querySelectorAll('[data-market-node]') || [])];
-    const detail = root?.querySelector('[data-market-globe-detail]');
-    const title = root?.querySelector('[data-market-detail-title]');
-    const copy = root?.querySelector('[data-market-detail-copy]');
+    const nodes = [...(interactions?.querySelectorAll('[data-market-node]') || [])];
+    const detail = interactions?.querySelector('[data-market-globe-detail]');
+    const title = interactions?.querySelector('[data-market-detail-title]');
+    const copy = interactions?.querySelector('[data-market-detail-copy]');
     nodes.forEach((button) => {
       button.addEventListener('click',() => {
         const wasActive = button.getAttribute('aria-expanded') === 'true';
@@ -249,6 +256,7 @@ const fa = lang === 'fa';
 </script>
 <style>
 .market-globe{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;isolation:isolate}
+.market-globe-interactions{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
 .market-globe:before{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 52% 48%,rgba(54,191,178,.075),transparent 43%),linear-gradient(180deg,rgba(4,13,22,.08),transparent 42%,rgba(4,13,22,.22));pointer-events:none}
 .market-globe-canvas{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;opacity:1}
 .market-globe-fallback{position:absolute;top:50%;right:-2vw;width:min(68vw,900px);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;opacity:.88;background:radial-gradient(circle at 36% 31%,rgba(111,225,208,.34),rgba(25,116,121,.23) 23%,rgba(8,47,61,.30) 47%,rgba(3,13,22,.04) 69%,transparent 72%);box-shadow:inset -34px -26px 85px rgba(1,7,13,.82),inset 12px 8px 42px rgba(99,228,211,.13),0 0 145px rgba(31,159,157,.18)}
@@ -267,16 +275,16 @@ const fa = lang === 'fa';
 .market-globe-node--fx{top:20%;left:42%}
 .market-globe-node--gold{top:72%;left:43%}
 .market-globe-node--macro{top:68%;left:10%}
-.market-globe[data-lang='en'] .market-globe-node--crypto{left:auto;right:13%}
-.market-globe[data-lang='en'] .market-globe-node--fx{left:auto;right:42%}
-.market-globe[data-lang='en'] .market-globe-node--gold{left:auto;right:43%}
-.market-globe[data-lang='en'] .market-globe-node--macro{left:auto;right:10%}
+.market-globe-interactions[data-lang='en'] .market-globe-node--crypto{left:auto;right:13%}
+.market-globe-interactions[data-lang='en'] .market-globe-node--fx{left:auto;right:42%}
+.market-globe-interactions[data-lang='en'] .market-globe-node--gold{left:auto;right:43%}
+.market-globe-interactions[data-lang='en'] .market-globe-node--macro{left:auto;right:10%}
 .market-globe-detail{position:absolute;z-index:4;bottom:clamp(28px,6vh,64px);left:clamp(18px,7vw,105px);width:min(260px,34vw);padding:16px 18px;border:1px solid rgba(117,222,212,.26);border-inline-start:2px solid #65d5ca;background:rgba(5,17,27,.88);box-shadow:0 16px 50px rgba(0,0,0,.22);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:7px;pointer-events:none}
 .market-globe-detail[hidden]{display:none}
 .market-globe-detail-kicker{font:700 8px/1.4 'DM Sans',sans-serif;letter-spacing:1.6px;color:#75d8cf}
 .market-globe-detail strong{font-size:15px;color:#f0f7f5}
 .market-globe-detail>span:last-child{font-size:11px;line-height:1.8;color:#a9bcc4}
-.market-globe[data-lang='en'] .market-globe-detail{left:auto;right:clamp(18px,7vw,105px)}
+.market-globe-interactions[data-lang='en'] .market-globe-detail{left:auto;right:clamp(18px,7vw,105px)}
 @media(max-width:900px){.market-globe-fallback{width:82vw;right:-16vw}.market-globe[data-lang='fa'] .market-globe-fallback{left:-16vw;right:auto}}
 @media(max-width:700px){
   .market-globe-fallback{width:94vw;right:-28vw;top:31%;opacity:.72}
@@ -290,11 +298,11 @@ const fa = lang === 'fa';
   .market-globe-node--fx{top:34%;left:43%}
   .market-globe-node--gold{top:45%;left:14%}
   .market-globe-node--macro{top:55%;left:43%}
-  .market-globe[data-lang='en'] .market-globe-node--crypto{left:auto;right:13%}
-  .market-globe[data-lang='en'] .market-globe-node--fx{left:auto;right:43%}
-  .market-globe[data-lang='en'] .market-globe-node--gold{left:auto;right:14%}
-  .market-globe[data-lang='en'] .market-globe-node--macro{left:auto;right:43%}
-  .market-globe-detail,.market-globe[data-lang='en'] .market-globe-detail{left:16px;right:auto;bottom:22px;width:min(220px,58vw);padding:12px 14px}
+  .market-globe-interactions[data-lang='en'] .market-globe-node--crypto{left:auto;right:13%}
+  .market-globe-interactions[data-lang='en'] .market-globe-node--fx{left:auto;right:43%}
+  .market-globe-interactions[data-lang='en'] .market-globe-node--gold{left:auto;right:14%}
+  .market-globe-interactions[data-lang='en'] .market-globe-node--macro{left:auto;right:43%}
+  .market-globe-detail,.market-globe-interactions[data-lang='en'] .market-globe-detail{left:16px;right:auto;bottom:22px;width:min(220px,58vw);padding:12px 14px}
 }
 @media(prefers-reduced-motion:reduce){.market-globe-canvas{display:none!important}.market-globe-fallback{opacity:.92!important}.market-globe-node{transition:none;transform:translate(-50%,-50%)}}
 </style>
