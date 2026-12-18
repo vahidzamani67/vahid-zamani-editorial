@@ -14,7 +14,7 @@ const symbols = 'BINANCE:BTCUSDT,BINANCE:ETHUSDT,BINANCE:BNBUSDT,FX:EURUSD,COMEX
     </div>
 
     <div class="market-tv-frame">
-      <div class="market-tv-widget" data-market-widget data-symbols={symbols} data-fallback={fa ? 'بارگذاری داده‌های بازار ممکن نشد. دوباره صفحه را باز کنید یا مستقیماً TradingView را ببینید.' : 'Market data could not be loaded. Refresh the page or open TradingView directly.'} role="region" aria-label={fa ? 'ویجت قیمت بازارها از TradingView' : 'TradingView market quotes'}>
+      <div class="market-tv-widget" data-market-widget data-symbols={symbols} data-fallback={fa ? 'بارگذاری داده‌های بازار ممکن نشد. دوباره صفحه را باز کنید یا مستقیماً TradingView را ببینید.' : 'Market data could not be loaded. Refresh the page or open TradingView directly.'} data-loading={fa ? 'در حال بارگذاری قیمت‌ها…' : 'Loading market quotes…'} role="region" aria-label={fa ? 'ویجت قیمت بازارها از TradingView' : 'TradingView market quotes'}>
         <div class="market-tv-placeholder">
           <span class="market-tv-kicker">TRADINGVIEW / MARKET DATA</span>
           <strong>{fa ? 'نمای بازار آماده بارگذاری است' : 'Market view is ready to load'}</strong>
