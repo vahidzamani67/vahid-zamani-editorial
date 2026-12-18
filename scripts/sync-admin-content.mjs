@@ -44,8 +44,8 @@ for (const article of articles) {
       `const title = ${JSON.stringify(title)};`,
       `const description = ${JSON.stringify(description || title)};`,
       '---',
-      `<Base lang="${lang}" title={`${title} | Vahid Zamani`} description={description}>`,
-      `  <AdminArticle article={article} lang="${lang}" />`,
+      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description}>',
+      '  <AdminArticle article={article} lang="' + lang + '" />',
       '</Base>',
       ''
     ].join('\n');
