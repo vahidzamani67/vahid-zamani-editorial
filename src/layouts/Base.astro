@@ -206,6 +206,44 @@ const nav = isFa
     @media (prefers-reduced-motion: reduce) {
       *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
+  
+    /* VZ editorial hierarchy — additive refinements */
+    .section { padding: clamp(76px, 8vw, 112px) 0; }
+    .section-head { margin-bottom: 38px; }
+    .section-title { font-size: clamp(34px, 4.3vw, 52px); line-height: 1.14; letter-spacing: -.8px; }
+    .section-note { max-width: 390px; font-size: 12px; line-height: 2; }
+    .featured { min-height: 420px; grid-template-columns: 1.08fr .92fr; }
+    .featured-visual { min-height: 390px; background-position: center 50%; }
+    .featured-copy { padding: clamp(32px, 5vw, 66px); }
+    .featured h3 { max-width: 570px; font-size: clamp(28px, 3.1vw, 42px); line-height: 1.28; text-wrap: balance; }
+    .featured p { max-width: 48ch; font-size: 13px; line-height: 2.05; }
+    .article-grid { gap: 18px; margin-top: 20px; }
+    .article-card { min-height: 270px; padding: 28px; }
+    .article-card h3 { font-size: clamp(20px, 1.7vw, 23px); line-height: 1.48; text-wrap: balance; }
+    .article-card p { max-width: 44ch; font-size: 12.5px; line-height: 2; }
+    .about-band { padding: 96px 0; }
+    .about-grid { gap: clamp(44px, 8vw, 112px); }
+    .about-grid h2 { max-width: 420px; font-size: clamp(34px, 4.3vw, 52px); line-height: 1.22; }
+    .about-copy { font-size: 13.5px; line-height: 2.2; }
+    .contact-section { padding: 88px 0; }
+    .contact-section h2 { font-size: clamp(32px, 3.8vw, 46px); line-height: 1.2; }
+    .article-body { max-width: 790px; padding-top: 164px; padding-bottom: 100px; }
+    .article-body h1 { line-height: 1.28; text-wrap: balance; }
+    .article-body .prose { font-size: 16px; line-height: 2.15; }
+    .prose h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.4; }
+    .prose h3 { font-size: clamp(20px, 2.4vw, 28px); line-height: 1.45; }
+    .prose p { margin: 1.25em 0; }
+    .prose img { display: block; border-radius: 3px; margin: 2em auto; }
+    .text-link { transition: color .2s, transform .2s; }
+    .text-link:hover { color: #9be7df; transform: translateX(2px); }
+    a:focus-visible, button:focus-visible { outline: 2px solid #83e3d9; outline-offset: 4px; }
+    body[dir="rtl"] .section-title, body[dir="rtl"] .featured h3, body[dir="rtl"] .article-card h3, body[dir="rtl"] .about-grid h2, body[dir="rtl"] .contact-section h2, body[dir="rtl"] .article-body h1, body[dir="rtl"] .prose h2, body[dir="rtl"] .prose h3 { letter-spacing: 0; line-height: 1.75; }
+    body[dir="rtl"] .featured h3, body[dir="rtl"] .article-card h3, body[dir="rtl"] .about-grid h2, body[dir="rtl"] .contact-section h2, body[dir="rtl"] .article-body h1 { font-family: var(--persian); }
+    body[dir="rtl"] .meta { letter-spacing: 0; }
+    @media(max-width:900px) { .section { padding: 78px 0; } .featured { grid-template-columns: 1fr; } .featured-visual { min-height: 290px; } .about-grid { gap: 28px; } .about-band { padding: 76px 0; } .article-body { padding-top: 140px; } }
+    @media(max-width:600px) { .section { padding: 60px 0; } .section-head { margin-bottom: 24px; } .section-title { font-size: clamp(30px, 8vw, 38px); } .featured-visual { min-height: 220px; } .featured-copy { padding: 25px; } .featured h3 { font-size: 25px; line-height: 1.5; } .article-grid { gap: 10px; } .article-card { min-height: 0; padding: 22px; } .article-card h3 { font-size: 20px; line-height: 1.65; } .article-card p { font-size: 12px; line-height: 1.95; } .about-band { padding: 64px 0; } .about-grid h2 { font-size: 34px; } .about-copy { font-size: 12px; line-height: 2.15; } .contact-section { padding: 58px 0; } .article-body { padding: 125px 18px 70px; } .article-body h1 { font-size: 32px; line-height: 1.65; } .article-body .prose { font-size: 14px; line-height: 2.15; } body[dir="rtl"] .article-body h1 { line-height: 1.75; } }
+    @media(prefers-reduced-motion:reduce) { .article-card:hover, .text-link:hover { transform: none; } }
+
   </style>
 </head>
 <body dir={isFa ? 'rtl' : 'ltr'}>
