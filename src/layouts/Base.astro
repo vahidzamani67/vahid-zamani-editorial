@@ -229,10 +229,10 @@ const nav = isFa
         <div class="panel-kicker">MARKET INTELLIGENCE / 01</div>
         <div class="discover-grid">
           <div class="panel-links">
-            <a class="panel-link" href={`/${lang}/#journal`}><span>{isFa ? 'ساختار بازار' : 'Market Structure'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/#journal`}><span>{isFa ? 'نقدینگی و پرایس اکشن' : 'Liquidity & Price Action'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/#journal`}><span>{isFa ? 'اقتصاد کلان' : 'Macroeconomics'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/#journal`}><span>{isFa ? 'مدیریت ریسک' : 'Risk Management'}</span><span>↗</span></a>
+            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'ساختار بازار' : 'Market Structure'}</span><span>↗</span></a>
+            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'نقدینگی و پرایس اکشن' : 'Liquidity & Price Action'}</span><span>↗</span></a>
+            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'اقتصاد کلان' : 'Macroeconomics'}</span><span>↗</span></a>
+            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'مدیریت ریسک' : 'Risk Management'}</span><span>↗</span></a>
           </div>
           <div class="panel-image"><span class="panel-image-label">{isFa ? 'درک عمیق‌تر از حرکت بازار' : 'A deeper view of market movements'}</span></div>
         </div>
@@ -240,17 +240,17 @@ const nav = isFa
       <div class="panel-content" data-content="journal">
         <div class="panel-kicker">THE JOURNAL / 02</div>
         <div class="journey-cards">
-          <a class="journey-card" href={`/${lang}/#journal`}><span>{isFa ? 'تحلیل و دیدگاه' : 'Analysis & Perspective'}</span></a>
-          <a class="journey-card" href={`/${lang}/#journal`}><span>{isFa ? 'یادداشت‌های بازار' : 'Market Notes'}</span></a>
+          <a class="journey-card" href={`/${lang}/markets/`}><span>{isFa ? 'تحلیل و دیدگاه' : 'Analysis & Perspective'}</span></a>
+          <a class="journey-card" href={`/${lang}/markets/`}><span>{isFa ? 'یادداشت‌های بازار' : 'Market Notes'}</span></a>
         </div>
       </div>
       <div class="panel-content" data-content="markets">
         <div class="panel-kicker">MARKET COVERAGE / 03</div>
         <div class="region-list">
-          <a href={`/${lang}/#journal`}>{isFa ? 'رمزارزها' : 'Digital Assets'} ↗</a>
-          <a href={`/${lang}/#journal`}>{isFa ? 'فارکس' : 'Foreign Exchange'} ↗</a>
-          <a href={`/${lang}/#journal`}>{isFa ? 'طلا و کالاها' : 'Gold & Commodities'} ↗</a>
-          <a href={`/${lang}/#journal`}>{isFa ? 'اقتصاد جهانی' : 'Global Macro'} ↗</a>
+          <a href={`/${lang}/markets/`}>{isFa ? 'رمزارزها' : 'Digital Assets'} ↗</a>
+          <a href={`/${lang}/markets/`}>{isFa ? 'فارکس' : 'Foreign Exchange'} ↗</a>
+          <a href={`/${lang}/markets/`}>{isFa ? 'طلا و کالاها' : 'Gold & Commodities'} ↗</a>
+          <a href={`/${lang}/markets/`}>{isFa ? 'اقتصاد جهانی' : 'Global Macro'} ↗</a>
         </div>
       </div>
       <div class="panel-content" data-content="about">
@@ -259,9 +259,9 @@ const nav = isFa
       </div>
     </div>
     <nav class="mobile-sheet" id="mobile-sheet" aria-label={isFa ? 'منوی موبایل' : 'Mobile navigation'}>
-      <a href={`/${lang}/#journal`}>{isFa ? 'کاوش و تحلیل‌ها' : 'Discover & Research'} <span>↗</span></a>
-      <a href={`/${lang}/#journal`}>{isFa ? 'یادداشت‌ها' : 'Journal'} <span>↗</span></a>
-      <a href={`/${lang}/#markets`}>{isFa ? 'بازارها' : 'Markets'} <span>↗</span></a>
+      <a href={`/${lang}/markets/`}>{isFa ? 'کاوش و تحلیل‌ها' : 'Discover & Research'} <span>↗</span></a>
+      <a href={`/${lang}/markets/`}>{isFa ? 'یادداشت‌ها' : 'Journal'} <span>↗</span></a>
+      <a href={`/${lang}/markets/`}>{isFa ? 'بازارها' : 'Markets'} <span>↗</span></a>
       <a href={`/${lang}/#about`}>{isFa ? 'درباره من' : 'About'} <span>↗</span></a>
       <a href={isFa ? '/en/' : '/fa/'}>{isFa ? 'English' : 'فارسی'} <span>↗</span></a>
     </nav>
