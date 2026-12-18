@@ -41,7 +41,9 @@ const fa = lang === 'fa';
   const canvas = document.querySelector('[data-market-globe]');
   if (canvas instanceof HTMLCanvasElement) {
     const root = canvas.closest('.market-globe');
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' });
+    const lowPower = matchMedia('(max-width: 700px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const gl = lowPower ? null : canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' });
+    if (root && lowPower) root.dataset.renderMode = 'static';
     if (root && gl) {
       const vertex = `attribute vec2 p; varying vec2 uv; void main(){ uv=p*.5+.5; gl_Position=vec4(p,0.,1.); }`;
       const fragment = `
@@ -279,7 +281,8 @@ const fa = lang === 'fa';
 @media(max-width:700px){
   .market-globe-fallback{width:94vw;right:-28vw;top:31%;opacity:.72}
   .market-globe[data-lang='fa'] .market-globe-fallback{left:-28vw;right:auto}
-  .market-globe-canvas{opacity:.82}
+  .market-globe-canvas{display:none;opacity:.82}
+  .market-globe-fallback{opacity:.92}
   .market-globe:before{background:linear-gradient(180deg,rgba(4,13,22,.02),rgba(4,13,22,.10) 32%,rgba(4,13,22,.52) 78%)}
   .market-globe-node{padding:6px 8px;gap:6px;background:rgba(5,18,27,.56)}
   .market-globe-node-label{font-size:7px}
