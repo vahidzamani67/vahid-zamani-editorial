@@ -3,7 +3,8 @@
 .hero:before{background:none!important;animation:none!important;transform:none!important}
 .hero:after{z-index:1;background:linear-gradient(90deg,rgba(3,10,17,.86),rgba(3,10,17,.34) 56%,rgba(3,10,17,.08)),linear-gradient(0deg,rgba(3,10,17,.82),transparent 58%),linear-gradient(180deg,rgba(3,10,17,.42),transparent 28%)}
 html[dir='rtl'] .hero:after{background:linear-gradient(270deg,rgba(3,10,17,.86),rgba(3,10,17,.34) 56%,rgba(3,10,17,.08)),linear-gradient(0deg,rgba(3,10,17,.82),transparent 58%),linear-gradient(180deg,rgba(3,10,17,.42),transparent 28%)}
-.hero-content,.scroll-cue,.hero-index{position:relative;z-index:2}
+.hero-content{position:relative;z-index:3}
+.scroll-cue,.hero-index{z-index:3}
 .hero-content{padding-bottom:clamp(108px,13vh,158px)}
 .hero-eyebrow{color:#83e3d9}
 .hero h1{max-width:720px;text-wrap:balance;text-shadow:0 8px 40px rgba(0,0,0,.22)}
