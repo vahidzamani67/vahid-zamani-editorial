@@ -31,16 +31,22 @@ for (const article of articles) {
   for (const lang of ['fa', 'en']) {
     const title = lang === 'fa' ? article.title_fa : article.title_en;
     if (!title) continue;
+    const description = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
     const routeDir = path.resolve(`src/pages/${lang}/articles`);
     await mkdir(routeDir, { recursive: true });
     const relativePath = `src/pages/${lang}/articles/${slug}.astro`;
     const routePath = path.resolve(relativePath);
     const pageSource = [
       '---',
+      "import Base from '../../../layouts/Base.astro';",
       "import AdminArticle from '../../../components/AdminArticle.astro';",
       `const article = ${JSON.stringify(article)};`,
+      `const title = ${JSON.stringify(title)};`,
+      `const description = ${JSON.stringify(description || title)};`,
       '---',
-      `<AdminArticle article={article} lang="${lang}" />`,
+      `<Base lang="${lang}" title={`${title} | Vahid Zamani`} description={description}>`,
+      `  <AdminArticle article={article} lang="${lang}" />`,
+      '</Base>',
       ''
     ].join('\n');
     await writeFile(routePath, pageSource, 'utf8');
