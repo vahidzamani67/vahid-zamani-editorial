@@ -31,10 +31,10 @@ const fa = lang === 'fa';
     <span class="market-globe-node-dot"></span><span class="market-globe-node-label">MACRO</span>
   </button>
 
-  <div class="market-globe-detail" id="market-globe-detail" role="status" aria-live="polite" hidden>
+  <div class="market-globe-detail" id="market-globe-detail" data-market-globe-detail role="status" aria-live="polite" hidden>
     <span class="market-globe-detail-kicker">VZ / MARKET SYSTEMS</span>
-    <strong data-node-title></strong>
-    <span data-node-copy></span>
+    <strong data-market-detail-title></strong>
+    <span data-market-detail-copy></span>
   </div>
 </div>
 <script>
@@ -223,8 +223,8 @@ const fa = lang === 'fa';
 
     const nodes = [...(root?.querySelectorAll('[data-market-node]') || [])];
     const detail = root?.querySelector('[data-market-globe-detail]');
-    const title = root?.querySelector('[data-node-title]');
-    const copy = root?.querySelector('[data-node-copy]');
+    const title = root?.querySelector('[data-market-detail-title]');
+    const copy = root?.querySelector('[data-market-detail-copy]');
     nodes.forEach((button) => {
       button.addEventListener('click',() => {
         const wasActive = button.getAttribute('aria-expanded') === 'true';
