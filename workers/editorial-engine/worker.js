@@ -58,7 +58,12 @@ async function run(env,kind,slot){
    await env.DB.prepare("INSERT INTO market_reports(asset,timeframe,bias,title_fa,title_en,summary_fa,summary_en,body_fa,body_en,status,published_at,updated_at) VALUES(?,'4H',?,?,?,?,?,?,?,'published',?,CURRENT_TIMESTAMP)").bind("BTC/ETH/BNB",d.bias,d.title_fa,d.title_en,d.summary_fa,d.summary_en,d.body_fa+note,d.body_en+note,iso()).run();
   }
   await env.DB.prepare("UPDATE ai_editorial_runs SET status='published',title=?,finished_at=CURRENT_TIMESTAMP WHERE slot_key=?").bind(d.title_fa,key).run();
-  return {published:true,kind,title:d.title_fa,date:day};
+  let rebuild=null;
+  if(kind==="article"&&env.PAGES_DEPLOY_HOOK_URL){
+   try{const response=await fetch(env.PAGES_DEPLOY_HOOK_URL,{method:"POST",signal:AbortSignal.timeout(12000)});rebuild={triggered:response.ok,status:response.status};if(!response.ok)console.error("VZ_PAGES_REBUILD_FAILED",response.status,(await response.text()).slice(0,300));}
+   catch(error){rebuild={triggered:false,error:String(error?.message||error).slice(0,200)};console.error("VZ_PAGES_REBUILD_FAILED",rebuild.error);}
+  }
+  return {published:true,kind,title:d.title_fa,date:day,rebuild};
  }catch(e){
   await env.DB.prepare("UPDATE ai_editorial_runs SET status='failed',error=?,finished_at=CURRENT_TIMESTAMP WHERE slot_key=?").bind(String(e?.message||e).slice(0,500),key).run();
   throw e;

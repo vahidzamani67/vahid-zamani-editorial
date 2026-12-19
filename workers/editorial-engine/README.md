@@ -2,18 +2,16 @@
 
 Cloudflare Worker that publishes bilingual editorial articles and a daily market report into the existing `vahid-editorial-admin` D1 CMS.
 
-## Daily schedule
+## Daily schedule (Asia/Tehran)
 
-All cron expressions are UTC. Tehran is UTC+03:30:
-
-| UTC | Tehran | Task |
+| UTC cron | Tehran | Task |
 |---|---:|---|
 | `30 5 * * *` | 09:00 | Article 1 |
 | `30 10 * * *` | 14:00 | Article 2 |
 | `30 15 * * *` | 19:00 | BTC/ETH/BNB 4H market report |
 | `30 16 * * *` | 20:00 | Article 3; first retries failed article slots |
 
-The article target is three per Tehran calendar day. The engine deduplicates source URLs used by published AI articles in the preceding 24 hours, sorts RSS candidates by publication date, and retries AI JSON generation once. If fresh source material or valid model output is insufficient, it withholds publication instead of fabricating an article.
+Target: three unique articles per Tehran calendar day. RSS candidates are sorted by publication date, and source URLs used by recent AI articles are excluded for 24 hours. AI JSON generation retries once. If there is not enough fresh source material or valid model output, publication is withheld instead of fabricating content.
 
 ## Sources
 
@@ -23,19 +21,18 @@ The article target is three per Tehran calendar day. The engine deduplicates sou
 - The Block RSS
 - Bitcoin Magazine RSS
 
-RSS availability and editorial suitability can vary. Every generated article must retain source links and pass the minimum field/length checks in the Worker before publication.
-
 ## Bindings and secrets
 
 - `AI`: Cloudflare Workers AI binding; model `@cf/google/gemma-4-26b-a4b-it`.
 - `DB`: D1 database binding to `vahid-editorial-admin`.
-- `EDITORIAL_RUN_KEY`: secret text used to authorize `POST /run`; never store its value in source control.
+- `EDITORIAL_RUN_KEY`: secret used to authorize `POST /run`.
+- `PAGES_DEPLOY_HOOK_URL`: optional secret; after an article is inserted and marked published, the Worker sends an HTTP POST to trigger the Cloudflare Pages preview build. Set this to a deploy hook configured for branch `feature/market-observatory-mvp1`. Never commit the URL or its token.
 
 ## Endpoints
 
 - `GET /health`: service and configured daily limits.
 - `GET /status`: current Tehran-day run counts by content type and status.
-- `POST /run?kind=article|market`: manual run, requires `Authorization: Bearer <EDITORIAL_RUN_KEY>`.
+- `POST /run?kind=article|market`: manual run; requires `Authorization: Bearer <EDITORIAL_RUN_KEY>`.
 
 ## Deploy
 
@@ -43,8 +40,8 @@ RSS availability and editorial suitability can vary. Every generated article mus
 npx wrangler deploy --config wrangler.toml
 ```
 
-Configure the `EDITORIAL_RUN_KEY` secret separately before relying on manual runs. Cron triggers are declared in `wrangler.toml` and also configured on the deployed Worker.
+The Cron Triggers are declared in `wrangler.toml` and configured on the deployed Worker.
 
-## Website integration note
+## Website integration
 
-Published records are exposed by the existing admin Worker public content endpoint. The Astro site syncs those records at build time to generate bilingual static article routes, sitemap entries and `llms.txt`. A Pages preview deploy hook is required after each successful article publication so those static routes are rebuilt; the hook URL must be stored as a Worker secret and must never be committed here.
+The existing admin Worker exposes published records to Astro. The Pages build syncs those records into bilingual static article routes, sitemap entries and `llms.txt`. The optional deploy hook rebuilds the preview after each successful article publication. Without `PAGES_DEPLOY_HOOK_URL`, CMS publishing still succeeds but the static website rebuild must be triggered separately.
