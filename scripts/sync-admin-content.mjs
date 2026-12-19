@@ -88,7 +88,9 @@ llmsLines.push('', '## Editorial principles', '- Content is informational and sc
 await mkdir(path.resolve('public'), { recursive: true });
 const headersPath = path.resolve('public/_headers');
 if (process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main') {
-  await writeFile(headersPath, '/*\\n  X-Robots-Tag: noindex, nofollow\\n', 'utf8');
+  await writeFile(headersPath, `/*
+  X-Robots-Tag: noindex, nofollow
+`, 'utf8');
 } else {
   await rm(headersPath, { force: true });
 }
