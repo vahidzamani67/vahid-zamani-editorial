@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { readFile } from 'node:fs/promises';
 
 const SITE = 'https://vahid-zamani-editorial.pages.dev';
+const generatedAdminPages = import.meta.glob('./{fa,en}/articles/*.astro');
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged);
@@ -15,19 +15,12 @@ export const GET: APIRoute = async () => {
       const fileName = post.id.split('/').pop() || post.id;
       const slug = post.data.slug || fileName.replace(/\.mdx?$/, '');
       return { path: `/${post.data.lang}/articles/${slug}/`, lastmod: post.data.date.toISOString(), changefreq: 'monthly', priority: '0.7' };
+    }),
+    ...Object.keys(generatedAdminPages).flatMap((file) => {
+      const match = file.match(/^\.\/(fa|en)\/articles\/([a-z0-9-]+)\.astro$/);
+      return match ? [{ path: `/${match[1]}/articles/${match[2]}/`, changefreq: 'weekly', priority: '0.8' }] : [];
     })
   ];
-
-  try {
-    const manifest = JSON.parse(await readFile(new URL('../data/admin-route-manifest.json', import.meta.url), 'utf8'));
-    for (const route of manifest) {
-      if (typeof route !== 'string') continue;
-      const match = route.match(/^src\/pages\/(fa|en)\/articles\/([a-z0-9-]+)\.astro$/);
-      if (match) urls.push({ path: `/${match[1]}/articles/${match[2]}/`, changefreq: 'weekly', priority: '0.8' });
-    }
-  } catch {
-    // The manifest is created by the prebuild CMS sync; an absent file in local dev is safe.
-  }
 
   const unique = [...new Map(urls.map((item) => [item.path, item])).values()];
   const nl = String.fromCharCode(10);
