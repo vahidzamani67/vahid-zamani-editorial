@@ -6,6 +6,7 @@ const fa = lang === 'fa';
   <div class="market-globe-fallback" aria-hidden="true"></div>
   <canvas class="market-globe-canvas" data-market-globe={lang} aria-hidden="true"></canvas>
   <img class="market-globe-portrait" src="/images/vahid-market-globe.avif" alt="" aria-hidden="true" loading="eager" decoding="async" fetchpriority="high" />
+  <canvas class="market-globe-portrait-pixels" data-portrait-pixels aria-hidden="true"></canvas>
 </div>
 <div class="market-globe-interactions" data-market-globe-interactions data-lang={lang} dir={fa ? 'rtl' : 'ltr'} role="group" aria-label={fa ? 'نقاط تعاملی بازارها' : 'Interactive market points'}>
   <button class="market-globe-node market-globe-node--crypto" type="button" data-market-node="crypto"
@@ -42,6 +43,74 @@ const fa = lang === 'fa';
 <script>
   const canvas = document.querySelector('[data-market-globe]');
   const interactions = document.querySelector('[data-market-globe-interactions]');
+  const portrait = document.querySelector('.market-globe-portrait');
+  const pixelCanvas = document.querySelector('[data-portrait-pixels]');
+  if (portrait instanceof HTMLImageElement && pixelCanvas instanceof HTMLCanvasElement) {
+    const pixelContext = pixelCanvas.getContext('2d', { willReadFrequently: true });
+    const pixelRoot = pixelCanvas.closest('.market-globe');
+    const pixelHero = pixelRoot?.closest('.hero');
+    const pixelSource = document.createElement('canvas');
+    const sourceContext = pixelSource.getContext('2d', { willReadFrequently: true });
+    const reducePixelMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let pointer = null, waveStarted = 0, waveFrame = 0, sourcePixels = null;
+    let pixelWidth = 0, pixelHeight = 0, active = false;
+    const preparePixels = () => {
+      if (!portrait.naturalWidth || !pixelContext || !sourceContext) return;
+      const mobile = matchMedia('(max-width: 700px)').matches;
+      pixelWidth = mobile ? 132 : 196;
+      pixelHeight = Math.max(1, Math.round(pixelWidth * portrait.naturalHeight / portrait.naturalWidth));
+      pixelCanvas.width = pixelWidth;
+      pixelCanvas.height = pixelHeight;
+      pixelSource.width = pixelWidth;
+      pixelSource.height = pixelHeight;
+      sourceContext.clearRect(0, 0, pixelWidth, pixelHeight);
+      sourceContext.drawImage(portrait, 0, 0, pixelWidth, pixelHeight);
+      sourcePixels = sourceContext.getImageData(0, 0, pixelWidth, pixelHeight);
+      pixelContext.putImageData(sourcePixels, 0, 0);
+      pixelRoot?.classList.add('has-pixel-portrait');
+    };
+    const renderPixels = (now = performance.now()) => {
+      if (!sourcePixels || !pixelContext) return;
+      const output = pixelContext.createImageData(pixelWidth, pixelHeight);
+      const src = sourcePixels.data, dst = output.data;
+      const elapsed = now - waveStarted;
+      const decay = pointer && !reducePixelMotion ? Math.exp(-Math.max(0, elapsed) / 1050) : 0;
+      const px = pointer ? pointer.x * pixelWidth : -1000;
+      const py = pointer ? pointer.y * pixelHeight : -1000;
+      for (let y = 0; y < pixelHeight; y++) {
+        for (let x = 0; x < pixelWidth; x++) {
+          const dx = x - px, dy = y - py;
+          const distance = Math.sqrt(dx * dx + dy * dy) || 0.001;
+          const envelope = Math.exp(-distance / 42) * decay;
+          const ripple = Math.sin(distance * 0.24 - elapsed * 0.019) * 8.5 * envelope;
+          const secondary = Math.sin(distance * 0.12 - elapsed * 0.012) * 3.2 * envelope;
+          const offset = (ripple + secondary) / distance;
+          const sx = Math.max(0, Math.min(pixelWidth - 1, Math.round(x - dx * offset)));
+          const sy = Math.max(0, Math.min(pixelHeight - 1, Math.round(y - dy * offset)));
+          const from = (sy * pixelWidth + sx) * 4, to = (y * pixelWidth + x) * 4;
+          dst[to] = src[from]; dst[to + 1] = src[from + 1];
+          dst[to + 2] = src[from + 2]; dst[to + 3] = src[from + 3];
+        }
+      }
+      pixelContext.putImageData(output, 0, 0);
+      if (decay > 0.025 && active) waveFrame = requestAnimationFrame(renderPixels);
+      else { active = false; pointer = null; }
+    };
+    const triggerWave = (event) => {
+      if (!pixelCanvas.width || reducePixelMotion) return;
+      const bounds = pixelCanvas.getBoundingClientRect();
+      pointer = { x: Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)), y: Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height)) };
+      waveStarted = performance.now();
+      active = true;
+      cancelAnimationFrame(waveFrame);
+      waveFrame = requestAnimationFrame(renderPixels);
+    };
+    if (portrait.complete) preparePixels();
+    else portrait.addEventListener('load', preparePixels, { once: true });
+    if (pixelHero) pixelHero.addEventListener('pointermove', triggerWave, { passive: true });
+    if (pixelRoot) new ResizeObserver(() => { preparePixels(); }).observe(pixelRoot);
+    window.addEventListener('pagehide', () => cancelAnimationFrame(waveFrame), { once: true });
+  }
   if (canvas instanceof HTMLCanvasElement) {
     const root = canvas.closest('.market-globe');
     const lowPower = matchMedia('(max-width: 700px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -307,11 +376,14 @@ const fa = lang === 'fa';
 }
 @media(prefers-reduced-motion:reduce){.market-globe-canvas{display:none!important}.market-globe-fallback{opacity:.92!important}.market-globe-node{transition:none;transform:translate(-50%,-50%)}}
 
-.market-globe-portrait{position:absolute;z-index:2;top:50%;right:-1.5vw;width:min(64vw,850px);height:auto;max-height:96%;object-fit:contain;transform:translateY(-50%);opacity:.96;pointer-events:none;filter:drop-shadow(0 18px 52px rgba(0,0,0,.42));animation:portrait-orbit-float 10s ease-in-out infinite}
-.market-globe[data-lang='fa'] .market-globe-portrait{right:auto;left:-1.5vw}
+.market-globe-portrait{position:absolute;z-index:2;top:50%;right:7vw;width:min(39vw,520px);height:auto;max-height:78%;object-fit:contain;transform:translateY(-50%);opacity:.96;pointer-events:none;filter:drop-shadow(0 18px 52px rgba(0,0,0,.42));animation:portrait-orbit-float 10s ease-in-out infinite}
+.market-globe[data-lang='fa'] .market-globe-portrait{right:auto;left:7vw}
+.market-globe-portrait-pixels{position:absolute;z-index:3;top:50%;right:7vw;width:min(39vw,520px);height:auto;max-height:78%;object-fit:contain;transform:translateY(-50%);image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 18px 52px rgba(0,0,0,.42));opacity:0;transition:opacity .35s ease}
+.market-globe[data-lang='fa'] .market-globe-portrait-pixels{right:auto;left:7vw}
+.market-globe.has-pixel-portrait .market-globe-portrait{opacity:0} .market-globe.has-pixel-portrait .market-globe-portrait-pixels{opacity:.96}
 .market-globe-canvas{opacity:.30}
 @keyframes portrait-orbit-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
-@media(max-width:900px){.market-globe-portrait{width:min(78vw,680px);right:-12vw}.market-globe[data-lang='fa'] .market-globe-portrait{left:-12vw;right:auto}}
-@media(max-width:700px){.market-globe-portrait{top:34%;width:108vw;max-width:none;max-height:72%;right:-27vw;opacity:.82}.market-globe[data-lang='fa'] .market-globe-portrait{left:-27vw;right:auto}.market-globe-canvas{opacity:.12}}
-@media(prefers-reduced-motion:reduce){.market-globe-portrait{animation:none!important;translate:none!important}}
+@media(max-width:900px){.market-globe-portrait,.market-globe-portrait-pixels{width:min(52vw,420px);right:3vw}.market-globe[data-lang='fa'] .market-globe-portrait,.market-globe[data-lang='fa'] .market-globe-portrait-pixels{left:3vw;right:auto}}
+@media(max-width:700px){.market-globe-portrait,.market-globe-portrait-pixels{top:36%;width:min(66vw,300px);max-width:none;max-height:58%;right:2vw;opacity:.84}.market-globe[data-lang='fa'] .market-globe-portrait,.market-globe[data-lang='fa'] .market-globe-portrait-pixels{left:2vw;right:auto}.market-globe-canvas{opacity:.12}}
+@media(prefers-reduced-motion:reduce){.market-globe-portrait{animation:none!important;translate:none!important}.market-globe-portrait-pixels{image-rendering:auto;opacity:0!important}.market-globe.has-pixel-portrait .market-globe-portrait{opacity:.96!important}}
 </style>
