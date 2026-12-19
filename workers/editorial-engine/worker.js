@@ -86,7 +86,7 @@ export default {
   return json({error:"not found"},404);
  },
  async scheduled(event,env,ctx){
-  const slot=event.cron==="30 5 * * *"?"article-am":event.cron==="30 10 * * *"?"article-pm":event.cron==="30 15 * * *"?"market-daily":event.cron==="30 16 * * *"?"article-night":null;
+  const slot=event.cron==="30 5 * * *"?"article-am":event.cron==="30 10 * * *"?"article-pm":event.cron==="30 15 * * *"?"market-daily":event.cron==="50 15 * * *"?"article-night":null;
   if(!slot)return;
   if(slot==="article-night"){
    ctx.waitUntil((async()=>{

@@ -9,7 +9,7 @@ Cloudflare Worker that publishes bilingual editorial articles and a daily market
 | `30 5 * * *` | 09:00 | Article 1 |
 | `30 10 * * *` | 14:00 | Article 2 |
 | `30 15 * * *` | 19:00 | BTC/ETH/BNB 4H market report |
-| `30 16 * * *` | 20:00 | Article 3; first retries failed article slots |
+| `50 15 * * *` | 19:20 | Article 3; first retries failed article slots |
 
 Target: three unique articles per Tehran calendar day. RSS candidates are sorted by publication date, and source URLs used by recent AI articles are excluded for 24 hours. AI JSON generation retries once. If there is not enough fresh source material or valid model output, publication is withheld instead of fabricating content.
 
