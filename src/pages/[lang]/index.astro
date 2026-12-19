@@ -19,6 +19,21 @@ const featured = posts.find((post) => post.data.featured) || posts[0];
 const rest = posts.filter((post) => post.id !== featured?.id);
 const fmt = (date) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
 
+const faFaq = [
+  { question: 'این وب‌سایت درباره چه موضوعاتی است؟', answer: 'یادداشت‌ها و تحلیل‌های مستقل درباره بازار رمزارز، بیت‌کوین، اتریوم، فارکس، طلا، اقتصاد کلان، ساختار بازار و مدیریت ریسک.' },
+  { question: 'آیا مطالب سایت سیگنال خریدوفروش هستند؟', answer: 'خیر. مطالب برای اطلاع‌رسانی و بررسی سناریوهای بازار منتشر می‌شوند و جایگزین تحقیق مستقل یا تصمیم‌گیری شخصی نیستند.' },
+  { question: 'داده‌های زنده بازار از کجا می‌آیند؟', answer: 'ویجت رسمی TradingView برای نمایش بازار استفاده می‌شود. زمان و شرایط داده می‌تواند با توجه به نماد و بازار متفاوت باشد.' },
+  { question: 'رویکرد تحلیلی سایت چیست؟', answer: 'تمرکز بر درک زمینه بازار، ساختار قیمت، عوامل کلان و مدیریت ریسک است؛ نه پیش‌بینی قطعی آینده.' }
+];
+const enFaq = [
+  { question: 'What topics does this website cover?', answer: 'Independent perspectives on cryptocurrency, Bitcoin, Ethereum, FX, gold, macroeconomics, market structure and risk management.' },
+  { question: 'Are the articles buy or sell signals?', answer: 'No. Articles are informational and discuss market context and scenarios; they are not a substitute for independent research or personal decisions.' },
+  { question: 'Where does live market data come from?', answer: 'The website uses official TradingView widgets. Data timing and availability may vary by symbol and market.' },
+  { question: 'What is the editorial approach?', answer: 'The focus is on market context, price structure, macro factors and risk management rather than certain predictions.' }
+];
+const faq = fa ? faFaq : enFaq;
+
+
 let adminArticles = [];
 let marketReports = [];
 try {
@@ -39,7 +54,7 @@ const adminDate = (item) => {
   return Number.isNaN(value.valueOf()) ? '' : fmt(value);
 };
 ---
-<Base lang={lang} title={fa ? 'وحید زمانی | بازار، ایده و انضباط' : 'Vahid Zamani | Markets, Ideas & Discipline'} description={fa ? 'دیدگاه‌ها و مقاله‌های مستقل درباره ترید و بازارهای مالی.' : 'Independent writing on trading and financial markets.'}>
+<Base lang={lang} title={fa ? 'وحید زمانی | بازار، ایده و انضباط' : 'Vahid Zamani | Markets, Ideas & Discipline'} description={fa ? 'دیدگاه‌ها و مقاله‌های مستقل درباره ترید و بازارهای مالی.' : 'Independent writing on trading and financial markets.'} faqData={faq}>
   <main data-lang={lang}>
     <section class="hero" aria-label={fa ? 'معرفی وب‌سایت وحید زمانی' : 'Vahid Zamani market journal'}>
       <MarketGlobe lang={lang} />
@@ -65,6 +80,7 @@ const adminDate = (item) => {
     </div></section>
     <section class="section market-reports-section" id="live-market-reports" hidden><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'دیدگاه و سناریو' : 'MARKET BRIEFINGS'}</div><h2 class="section-title">{fa ? 'گزارش‌های بازار' : 'Market reports'}</h2></div><p class="section-note">{fa ? 'گزارش‌های منتشرشده از میز تحریریه' : 'Published research from the editorial desk'}</p></div><div class="article-grid market-report-grid" id="live-market-report-grid"></div></div></section>
     <section class="about-band" id="about"><div class="shell about-grid"><div class="about-identity"><div class="section-kicker">{fa ? 'درباره نویسنده' : 'THE AUTHOR'}</div><div class="about-photo-frame"><img class="about-photo" src="https://unavatar.io/x/vahidzamani67" alt={fa ? 'عکس پروفایل وحید زمانی' : 'Vahid Zamani profile photo'} loading="lazy" referrerpolicy="no-referrer" /></div><h2>{fa ? 'وحید زمانی' : 'Vahid Zamani'}</h2><div class="about-socials"><a href="mailto:vahidzamani198867@gmail.com" aria-label="Email">✉ <span>{fa ? 'ایمیل' : 'Email'}</span></a><a href="https://x.com/vahidzamani67" target="_blank" rel="noopener noreferrer" aria-label="X profile">𝕏 <span>@vahidzamani67</span></a><a href="https://t.me/vahidzamanix" target="_blank" rel="noopener noreferrer" aria-label="Telegram">➤ <span>{fa ? 'کانال تلگرام' : 'Telegram channel'}</span></a></div></div><div><p class="about-copy">{fa ? 'این وب‌سایت فضای شخصی من برای ثبت تحلیل‌ها، تجربه‌ها و آموخته‌ها در بازارهای مالی است. از بازار رمزارز و فارکس تا ساختار قیمت، نقدینگی، مدیریت سرمایه و روان‌شناسی معامله‌گری. اینجا قرار نیست آینده را قطعی پیش‌بینی کنیم؛ قرار است دقیق‌تر فکر کنیم و برای عدم‌قطعیت آماده باشیم.' : 'This is my independent space for documenting research, observations and lessons from financial markets — from crypto and FX to price structure, liquidity, risk and trading psychology. The goal is not to predict the future with certainty, but to think clearly and prepare for uncertainty.'}</p><div class="principles"><span>{fa ? 'تحلیل مستقل' : 'Independent research'}</span><span>{fa ? 'سناریو به‌جای پیش‌گویی' : 'Scenarios over predictions'}</span><span>{fa ? 'مدیریت ریسک' : 'Risk management'}</span></div></div></div></section>
+    <section class="section faq-section" id="faq"><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'پاسخ‌های روشن' : 'CLEAR ANSWERS'}</div><h2 class="section-title">{fa ? 'پرسش‌های رایج' : 'Frequently asked questions'}</h2></div><p class="section-note">{fa ? 'درباره موضوعات، منابع داده و رویکرد تحلیلی این وب‌سایت.' : 'About the topics, data sources and editorial approach.'}</p></div><div class="faq-list">{faq.map((item) => <details class="faq-item"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div></div></section>
     <section class="shell contact-section" id="markets"><div><div class="section-kicker">{fa ? 'در تماس باشیم' : 'CONTINUE THE CONVERSATION'}</div><h2>{fa ? 'برای گفت‌وگو و همکاری' : 'Let’s connect.'}</h2><p>{fa ? 'برای پیشنهاد موضوع، گفت‌وگو یا همکاری پیام بفرستید.' : 'For editorial ideas, conversations or collaboration, get in touch.'}</p></div><a class="contact-large" href="mailto:vahidzamani198867@gmail.com">{fa ? 'ارسال ایمیل' : 'Send an email'} <span>↗</span></a></section>
   </main>
 
@@ -122,4 +138,7 @@ fetch(CONTENT_API, {cache:'no-store'}).then(r => {
 </Base>
 <style>
 .admin-article-card{overflow:hidden}.admin-card-image{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:18px;border:1px solid var(--line)}.report-date{display:block;color:var(--muted);font-size:11px;margin-top:18px}.market-reports-section{border-top:1px solid var(--line);padding-top:70px}.market-report-card{background:rgba(255,255,255,.018)}.about-identity{display:flex;flex-direction:column;align-items:flex-start}.about-photo-frame{width:min(100%,260px);aspect-ratio:4/5;margin-top:18px;overflow:hidden;border:1px solid rgba(227,197,142,.52);border-radius:18px;background:#102332;box-shadow:0 20px 55px rgba(0,0,0,.28)}.about-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center 35%;filter:saturate(.82);transition:transform .5s ease}.about-photo-frame:hover .about-photo{transform:scale(1.035)}.about-identity h2{margin:16px 0 13px}.about-socials{display:flex;flex-wrap:wrap;gap:9px}.about-socials a{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(255,255,255,.17);border-radius:999px;color:#e6ece9;font-size:11px;transition:border-color .2s,background .2s,color .2s}.about-socials a:hover{border-color:var(--gold);background:rgba(198,163,107,.1);color:var(--gold-light)}.about-socials a:first-child{direction:ltr}@media(max-width:600px){.about-photo-frame{width:min(100%,220px)}.about-socials{gap:7px}.about-socials a{font-size:10px;padding:8px 10px}}
+</style>
+<style>
+.faq-section{border-top:1px solid var(--line)}.faq-list{max-width:900px;margin:0 auto;display:grid;gap:10px}.faq-item{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.018);padding:0 20px}.faq-item summary{cursor:pointer;list-style:none;padding:19px 32px 19px 0;position:relative;font-size:14px;font-weight:600}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary:after{content:'+';position:absolute;inset-inline-end:0;color:var(--gold-light);font-size:20px;top:13px}.faq-item[open] summary:after{content:'−'}.faq-item p{margin:0;padding:0 0 20px;color:var(--muted);font-size:13px;line-height:2;max-width:760px}
 </style>

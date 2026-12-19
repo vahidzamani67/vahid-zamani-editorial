@@ -1,9 +1,10 @@
 ---
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage = 'https://vahid-zamani-editorial.pages.dev/images/vahid-market-globe.avif', structuredData, noindex = false, alternateFa, alternateEn } = Astro.props;
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage = 'https://vahid-zamani-editorial.pages.dev/images/vahid-market-globe.avif', structuredData, noindex = false, alternateFa, alternateEn, faqData } = Astro.props;
 const isFa = lang === 'fa';
 const personId = 'https://vahid-zamani-editorial.pages.dev/#person';
 const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/', image: ogImage, description: isFa ? 'پژوهشگر مستقل بازارهای مالی و نویسنده یادداشت‌های تحلیلی درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.' : 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': 'https://vahid-zamani-editorial.pages.dev/#website', url: 'https://vahid-zamani-editorial.pages.dev/', name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
 const jsonLd = structuredData || defaultStructuredData;
+const faqJsonLd = Array.isArray(faqData) && faqData.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqData.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) } : undefined;
 const localePath = Astro.url.pathname.replace(/^\/(fa|en)(?=\/|$)/, '') || '/';
 const hasStableCanonical = !Astro.url.pathname.endsWith('/read/');
 const canonicalUrl = hasStableCanonical && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
@@ -52,6 +53,7 @@ const nav = isFa
   {finalEnAlternate && <link rel="alternate" hreflang="x-default" href={finalEnAlternate} />}
   <title>{title}</title>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd).replace(/</g, '\\u003c')}></script>}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
