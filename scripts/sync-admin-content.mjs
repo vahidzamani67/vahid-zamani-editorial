@@ -80,6 +80,7 @@ for (const article of articles) {
     const title = lang === 'fa' ? article.title_fa : article.title_en;
     if (!title) continue;
     const excerpt = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
+    if (!cleanText(excerpt) || cleanText(excerpt) === cleanText(title)) continue;
     llmsLines.push(`- ${cleanText(title)} — ${cleanText(excerpt)} (${`https://vahid-zamani-editorial.pages.dev/${lang}/articles/${slug}/`})`);
   }
 }
