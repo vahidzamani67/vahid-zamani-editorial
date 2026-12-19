@@ -1,6 +1,9 @@
 ---
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website' } = Astro.props;
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage = 'https://vahid-zamani-editorial.pages.dev/images/vahid-market-globe.avif', structuredData, noindex = false } = Astro.props;
 const isFa = lang === 'fa';
+const personId = 'https://vahid-zamani-editorial.pages.dev/#person';
+const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/', image: ogImage, description: isFa ? 'پژوهشگر مستقل بازارهای مالی و نویسنده یادداشت‌های تحلیلی درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.' : 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': 'https://vahid-zamani-editorial.pages.dev/#website', url: 'https://vahid-zamani-editorial.pages.dev/', name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
+const jsonLd = structuredData || defaultStructuredData;
 const localePath = Astro.url.pathname.replace(/^\/(fa|en)(?=\/|$)/, '') || '/';
 const hasStableCanonical = !Astro.url.pathname.endsWith('/read/');
 const canonicalUrl = hasStableCanonical && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
@@ -28,12 +31,16 @@ const nav = isFa
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#07111b" />
   <meta name="description" content={description} />
+  <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
   <meta property="og:site_name" content="Vahid Zamani" />
   <meta property="og:type" content={ogType} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:locale" content={isFa ? 'fa_IR' : 'en_US'} />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:alt" content={isFa ? 'وحید زمانی — دیدگاه مستقل درباره بازارهای مالی' : 'Vahid Zamani — independent market perspectives'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={ogImage} />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
@@ -42,6 +49,7 @@ const nav = isFa
   {enAlternate && <link rel="alternate" hreflang="en" href={enAlternate} />}
   {enAlternate && <link rel="alternate" hreflang="x-default" href={enAlternate} />}
   <title>{title}</title>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
