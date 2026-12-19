@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { lang } = Astro.params;
 const fa = lang === 'fa';
 ---
-<Base lang={lang} title={fa ? 'مقاله | وحید زمانی' : 'Article | Vahid Zamani'} description={fa ? 'یادداشت‌ها و تحلیل‌های مستقل بازار.' : 'Independent market research and analysis.'} ogType="article">
+<Base lang={lang} title={fa ? 'مقاله | وحید زمانی' : 'Article | Vahid Zamani'} description={fa ? 'یادداشت‌ها و تحلیل‌های مستقل بازار.' : 'Independent market research and analysis.'} ogType="article" noindex={true}>
   <main class="reader-page" data-lang={lang}>
     <article class="reader-shell">
       <a class="reader-back" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>

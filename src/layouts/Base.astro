@@ -1,5 +1,5 @@
 ---
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage = 'https://vahid-zamani-editorial.pages.dev/images/vahid-market-globe.avif', structuredData, noindex = false } = Astro.props;
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage = 'https://vahid-zamani-editorial.pages.dev/images/vahid-market-globe.avif', structuredData, noindex = false, alternateFa, alternateEn } = Astro.props;
 const isFa = lang === 'fa';
 const personId = 'https://vahid-zamani-editorial.pages.dev/#person';
 const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/', image: ogImage, description: isFa ? 'پژوهشگر مستقل بازارهای مالی و نویسنده یادداشت‌های تحلیلی درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.' : 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': 'https://vahid-zamani-editorial.pages.dev/#website', url: 'https://vahid-zamani-editorial.pages.dev/', name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
@@ -10,6 +10,8 @@ const canonicalUrl = hasStableCanonical && Astro.site ? new URL(Astro.url.pathna
 const hasLocalePair = localePath === '/' || localePath === '/markets/';
 const faAlternate = hasLocalePair && Astro.site ? new URL(`/fa${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
 const enAlternate = hasLocalePair && Astro.site ? new URL(`/en${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
+const finalFaAlternate = alternateFa || faAlternate;
+const finalEnAlternate = alternateEn || enAlternate;
 const nav = isFa
   ? [
       { id: 'discover', label: 'کاوش', kicker: 'MARKET INTELLIGENCE' },
@@ -45,9 +47,9 @@ const nav = isFa
   <meta name="twitter:description" content={description} />
   {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
   {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-  {faAlternate && <link rel="alternate" hreflang="fa-IR" href={faAlternate} />}
-  {enAlternate && <link rel="alternate" hreflang="en" href={enAlternate} />}
-  {enAlternate && <link rel="alternate" hreflang="x-default" href={enAlternate} />}
+  {finalFaAlternate && <link rel="alternate" hreflang="fa-IR" href={finalFaAlternate} />}
+  {finalEnAlternate && <link rel="alternate" hreflang="en" href={finalEnAlternate} />}
+  {finalEnAlternate && <link rel="alternate" hreflang="x-default" href={finalEnAlternate} />}
   <title>{title}</title>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">

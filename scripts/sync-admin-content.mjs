@@ -43,8 +43,12 @@ for (const article of articles) {
       `const article = ${JSON.stringify(article)};`,
       `const title = ${JSON.stringify(title)};`,
       `const description = ${JSON.stringify(description || title)};`,
+      `const publishedAt = new Date(article.published_at || article.created_at);`,
+      `const articleImage = typeof article.cover_image === 'string' && article.cover_image.startsWith('https://') ? article.cover_image : undefined;`,
+      `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://vahid-zamani-editorial.pages.dev').href;`,
+      `const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: publishedAt.toISOString(), author: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')}, ...(articleImage ? { image: articleImage } : {}) };`,
       '---',
-      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description}>',
+      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description} ogType="article" ogImage={articleImage} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://vahid-zamani-editorial.pages.dev").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://vahid-zamani-editorial.pages.dev").href}>',
       '  <AdminArticle article={article} lang="' + lang + '" />',
       '</Base>',
       ''
