@@ -11,7 +11,7 @@ export const GET: APIRoute = async () => {
     { path: '/fa/markets/', changefreq: 'daily', priority: '0.9' },
     { path: '/en/markets/', changefreq: 'daily', priority: '0.9' },
     ...posts.map((post) => ({
-      path: `/${post.data.lang}/articles/${post.data.slug || post.id.replace(/\\.mdx?$/, '').split('/').pop()}/`,
+      path: `/${post.data.lang}/articles/${post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop()}/`,
       lastmod: post.data.date.toISOString(),
       changefreq: 'monthly',
       priority: '0.7'
