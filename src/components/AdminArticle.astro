@@ -37,6 +37,7 @@ const flushList = () => {
   list = null;
 };
 const lines = String(body || '').replace(/\r/g, '').split('\n');
+const hasLevelTwoHeading = lines.some((line) => /^##\s+/.test(line.trim()));
 for (let index = 0; index < lines.length; index += 1) {
   const line = lines[index].trim();
   if (!line) { flushParagraph(); flushList(); continue; }
@@ -47,7 +48,7 @@ for (let index = 0; index < lines.length; index += 1) {
     flushParagraph(); flushList();
     const level = heading ? heading[1].length : 2;
     const text = heading ? heading[2] : numberedHeading ? line : line;
-    blocks.push({ type: 'heading', level: level === 3 ? 3 : 2, parts: inlineParts(text) });
+    blocks.push({ type: 'heading', level: level === 3 && hasLevelTwoHeading ? 3 : 2, parts: inlineParts(text) });
     continue;
   }
 
