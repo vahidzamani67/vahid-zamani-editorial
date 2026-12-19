@@ -86,6 +86,12 @@ for (const article of articles) {
 }
 llmsLines.push('', '## Editorial principles', '- Content is informational and scenario-based; it does not promise certain market outcomes.', '- Market widgets are provided by TradingView; data timing and availability vary by instrument and venue.', '- Attribute claims to their cited sources and distinguish reported facts from editorial interpretation.', '');
 await mkdir(path.resolve('public'), { recursive: true });
+const headersPath = path.resolve('public/_headers');
+if (process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main') {
+  await writeFile(headersPath, '/*\\n  X-Robots-Tag: noindex, nofollow\\n', 'utf8');
+} else {
+  await rm(headersPath, { force: true });
+}
 await writeFile(path.resolve('public/llms.txt'), llmsLines.join('\n'), 'utf8');
 
 await mkdir(path.dirname(manifestPath), { recursive: true });
