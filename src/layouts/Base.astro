@@ -1,7 +1,7 @@
 ---
 import { env } from 'node:process';
 const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, structuredData, noindex = false, alternateFa, alternateEn, faqData } = Astro.props;
-const siteOrigin = Astro.site?.origin || 'https://vz-byg.pages.dev';
+const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
 const ogImage = ogImageProp || new URL('/images/vahid-market-globe.avif', siteOrigin).href;
 const deploymentBranch = env.CF_PAGES_BRANCH;
 const isPreviewBuild = Boolean(deploymentBranch && deploymentBranch !== 'main');

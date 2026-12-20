@@ -5,22 +5,26 @@ import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged);
-  return posts.map((post) => ({
-    params: { lang: post.data.lang, slug: post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop() },
-    props: { post }
-  }));
+  const slugOf = (post) => post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop();
+  return posts.map((post) => {
+    const slug = slugOf(post);
+    const translated = posts.find((candidate) => candidate.data.lang !== post.data.lang && slugOf(candidate) === slug);
+    const faPath = post.data.lang === 'fa' ? '/fa/articles/' + slug + '/' : translated ? '/fa/articles/' + slug + '/' : undefined;
+    const enPath = post.data.lang === 'en' ? '/en/articles/' + slug + '/' : translated ? '/en/articles/' + slug + '/' : undefined;
+    return { params: { lang: post.data.lang, slug }, props: { post, alternateFa: faPath ? new URL(faPath, import.meta.env.SITE || 'https://www.vzamani1988.ir').href : undefined, alternateEn: enPath ? new URL(enPath, import.meta.env.SITE || 'https://www.vzamani1988.ir').href : undefined } };
+  });
 }
 
-const { post } = Astro.props;
+const { post, alternateFa, alternateEn } = Astro.props;
 const lang = post.data.lang;
 const fa = lang === 'fa';
 const { Content } = await render(post);
 const date = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(post.data.date);
 const articleUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
-const personUrl = new URL('/#person', Astro.site || 'https://vz-byg.pages.dev').href;
+const personUrl = new URL('/#person', Astro.site || 'https://www.vzamani1988.ir').href;
 const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.description, datePublished: post.data.date.toISOString(), author: { '@type': 'Person', name: post.data.author, url: personUrl }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: personUrl }, mainEntityOfPage: articleUrl, inLanguage: fa ? 'fa-IR' : 'en', articleSection: post.data.category, ...(post.data.coverImage ? { image: new URL(post.data.coverImage, Astro.site).href } : {}) };
 ---
-<Base lang={lang} title={`${post.data.title} | Vahid Zamani`} description={post.data.description} ogType="article" ogImage={post.data.coverImage || undefined} structuredData={articleSchema}>
+<Base lang={lang} title={`${post.data.title} | Vahid Zamani`} description={post.data.description} ogType="article" ogImage={post.data.coverImage || undefined} structuredData={articleSchema} alternateFa={alternateFa} alternateEn={alternateEn}>
   <main class="article-page">
     <div class="article-shell">
       <a class="back-link" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>

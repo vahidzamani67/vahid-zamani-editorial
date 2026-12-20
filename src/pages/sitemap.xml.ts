@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
-const SITE = import.meta.env.SITE || 'https://vz-byg.pages.dev';
+const SITE = import.meta.env.SITE || 'https://www.vzamani1988.ir';
 const generatedAdminPages = import.meta.glob('./{fa,en}/articles/*.astro');
 
 export const GET: APIRoute = async () => {

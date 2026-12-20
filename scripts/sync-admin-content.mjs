@@ -45,10 +45,10 @@ for (const article of articles) {
       `const description = ${JSON.stringify(description || title)};`,
       `const publishedAt = new Date(article.published_at || article.created_at);`,
       `const articleImage = typeof article.cover_image === 'string' && article.cover_image.startsWith('https://') ? article.cover_image : undefined;`,
-      `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://vahid-zamani-editorial.pages.dev').href;`,
-      `const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: publishedAt.toISOString(), author: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')}, ...(articleImage ? { image: articleImage } : {}) };`,
+      `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://www.vzamani1988.ir').href;`,
+      `const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: publishedAt.toISOString(), author: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')}, ...(articleImage ? { image: articleImage } : {}) };`,
       '---',
-      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description} ogType="article" ogImage={articleImage} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://vahid-zamani-editorial.pages.dev").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://vahid-zamani-editorial.pages.dev").href}>',
+      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description} ogType="article" ogImage={articleImage} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://www.vzamani1988.ir").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://www.vzamani1988.ir").href}>',
       '  <AdminArticle article={article} lang="' + lang + '" />',
       '</Base>',
       ''
@@ -65,11 +65,11 @@ const llmsLines = [
   '> Independent market research and editorial perspectives on digital assets, foreign exchange, gold, macroeconomics, market structure and risk management.',
   '',
   '## Primary pages',
-  '- Persian home: https://vahid-zamani-editorial.pages.dev/fa/',
-  '- English home: https://vahid-zamani-editorial.pages.dev/en/',
-  '- Persian markets: https://vahid-zamani-editorial.pages.dev/fa/markets/',
-  '- English markets: https://vahid-zamani-editorial.pages.dev/en/markets/',
-  '- Sitemap: https://vahid-zamani-editorial.pages.dev/sitemap.xml',
+  '- Persian home: https://www.vzamani1988.ir/fa/',
+  '- English home: https://www.vzamani1988.ir/en/',
+  '- Persian markets: https://www.vzamani1988.ir/fa/markets/',
+  '- English markets: https://www.vzamani1988.ir/en/markets/',
+  '- Sitemap: https://www.vzamani1988.ir/sitemap.xml',
   '',
   '## Published articles'
 ];
@@ -81,7 +81,7 @@ for (const article of articles) {
     if (!title) continue;
     const excerpt = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
     if (!cleanText(excerpt) || cleanText(excerpt) === cleanText(title)) continue;
-    llmsLines.push(`- ${cleanText(title)} — ${cleanText(excerpt)} (${`https://vahid-zamani-editorial.pages.dev/${lang}/articles/${slug}/`})`);
+    llmsLines.push(`- ${cleanText(title)} — ${cleanText(excerpt)} (${`https://www.vzamani1988.ir/${lang}/articles/${slug}/`})`);
   }
 }
 llmsLines.push('', '## Editorial principles', '- Content is informational and scenario-based; it does not promise certain market outcomes.', '- Market widgets are provided by TradingView; data timing and availability vary by instrument and venue.', '- Attribute claims to their cited sources and distinguish reported facts from editorial interpretation.', '');
