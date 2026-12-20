@@ -32,6 +32,13 @@ Last verified: 2026-12-20
 - Verified preview SEO: `noindex, nofollow`, canonical URLs point to `vz-byg.pages.dev`, language alternates are present, Open Graph image and JSON-LD use the canonical host.
 - Verified `robots.txt` and `sitemap.xml` return HTTP 200 and use the canonical host.
 - Verified report timestamp rendering: e.g. `2026-12-19T15:30:42.710Z` displays as `۲۸ آذر ۱۴۰۵، ۱۹:۰۰ به وقت تهران`.
+- Browser responsive checks at 360, 390, 768, 1024 and 1440 px found no horizontal overflow.
+- Keyboard activation with Enter worked for the main Markets navigation, an interactive market node, and the TradingView load button.
+- Reduced-motion emulation hid the WebGL canvas, retained the static fallback, and disabled the portrait animation.
+- Simulated WebGL unavailability retained the static fallback and set the expected unavailable state.
+- The TradingView widget loaded successfully after keyboard activation.
+- Browser check reported zero console errors and zero failed resource requests.
+- Screenshot-level visual review at all target widths remains pending.
 
 ## Runtime and content checks
 
@@ -46,7 +53,7 @@ Last verified: 2026-12-20
 
 1. Review the legacy Bitcoin explainer and verify its historical claims.
 2. Verify the 19:20 Tehran retry slot after it runs.
-3. Complete responsive, keyboard, reduced-motion, and WebGL-fallback checks on the MVP1 preview.
+3. Complete screenshot-level visual review at the required responsive widths.
 4. Review the branch against `main`, then create a draft PR when ready; do not merge without approval.
 5. If a custom domain is selected, connect it to the primary `vz` Pages project and set `SITE_URL` before changing canonical/DNS configuration.
 6. Consolidate duplicate Pages projects only after confirming the primary project and fallback-retention requirements.
@@ -61,3 +68,4 @@ Last verified: 2026-12-20
 - `fix: align article metadata with the canonical host`
 - `fix: noindex preview root and update canonical URL`
 - `docs: record canonical Pages hostname and custom-domain status`
+- `docs: record verified MVP1 implementation status`
