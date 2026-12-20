@@ -1,0 +1,163 @@
+---
+/**
+ * Scroll-driven ambient particle field for the Vahid Zamani editorial site.
+ * Mount once in Base.astro, directly inside <body>, before the site header.
+ */
+---
+<canvas class="vz-particle-field" data-vz-particles aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.querySelector('[data-vz-particles]');
+  if (canvas instanceof HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (ctx) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const palette = ['#8bd4d0', '#b9e9e3', '#ffffff', '#4faaa9', '#9dbbd0'];
+      const weights = [0.38, 0.25, 0.12, 0.15, 0.10];
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const gaussian = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+      let width = 0, height = 0, dpr = 1, mobile = false;
+      let particles = [], shapes = [], raf = 0, last = 0;
+      let scrollTarget = window.scrollY, scrollSmooth = window.scrollY;
+      let pointerX = 0, pointerY = 0, pointerTargetX = 0, pointerTargetY = 0;
+      let visible = true;
+
+      const spherePoint = (radius) => {
+        const u = rand(-1, 1), angle = rand(0, Math.PI * 2);
+        const ring = Math.sqrt(1 - u * u);
+        return [radius * ring * Math.cos(angle), radius * u, radius * ring * Math.sin(angle)];
+      };
+      const makeShape = (builder) => {
+        const data = new Float32Array(particles.length * 3);
+        for (let i = 0; i < particles.length; i++) {
+          const p = builder(i, i / particles.length);
+          data[i * 3] = p[0]; data[i * 3 + 1] = p[1]; data[i * 3 + 2] = p[2];
+        }
+        return data;
+      };
+      const buildShapes = () => {
+        const count = mobile ? 430 : 900;
+        particles = Array.from({ length: count }, () => {
+          const r = Math.random(); let sum = 0, color = 0;
+          for (let i = 0; i < weights.length; i++) { sum += weights[i]; if (r <= sum) { color = i; break; } }
+          return { size: rand(0.65, mobile ? 1.45 : 1.8), color, phase: rand(0, Math.PI * 2), delay: Math.random(), glow: Math.random() < 0.055 };
+        });
+        const orb = makeShape((i, f) => {
+          if (f < .72) return spherePoint(.78 + gaussian() * .055);
+          const a = rand(0, Math.PI * 2), radius = 1.02;
+          return [Math.cos(a) * radius, Math.sin(a) * .28 + gaussian() * .018, Math.sin(a) * .82];
+        });
+        const chart = makeShape((i, f) => {
+          if (f < .78) {
+            const col = Math.floor(Math.random() * 9), x = -.92 + col * .23;
+            const base = -.58 + col * .105, top = base + rand(.10, .34);
+            return [x + gaussian() * .045, rand(base, top), gaussian() * .045];
+          }
+          const x = rand(-1, 1); return [x, -.48 + (x + 1) * .55 + gaussian() * .025, gaussian() * .04];
+        });
+        const cloud = makeShape(() => [rand(-1.55, 1.55), rand(-.92, .92), gaussian() * .3]);
+        const globe = makeShape((i, f) => {
+          if (f < .58) return spherePoint(.86 + gaussian() * .025);
+          if (f < .82) {
+            const lat = Math.floor(rand(-4, 5)) * Math.PI / 9, a = rand(0, Math.PI * 2);
+            return [.86 * Math.cos(lat) * Math.cos(a), .86 * Math.sin(lat), .86 * Math.cos(lat) * Math.sin(a)];
+          }
+          const a = rand(0, Math.PI * 2); return [Math.cos(a) * 1.05, Math.sin(a) * .24, Math.sin(a) * .55];
+        });
+        const spiral = makeShape((i, f) => {
+          if (f < .84) {
+            const radius = Math.pow(Math.random(), .62) * 1.28;
+            const angle = (i % 3) * Math.PI * 2 / 3 + radius * 2.45 + gaussian() * .3;
+            return [Math.cos(angle) * radius, Math.sin(angle) * radius * .5 + gaussian() * .06, gaussian() * .24];
+          }
+          const p = spherePoint(Math.abs(gaussian()) * .25); return p;
+        });
+        shapes = [orb, chart, cloud, globe, spiral];
+      };
+      const resize = () => {
+        width = window.innerWidth; height = window.innerHeight;
+        mobile = width < 760;
+        dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.5);
+        canvas.width = Math.max(1, Math.round(width * dpr));
+        canvas.height = Math.max(1, Math.round(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildShapes();
+        draw(performance.now());
+      };
+      const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const draw = (now) => {
+        if (!visible || document.hidden) return;
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        scrollSmooth += (scrollTarget - scrollSmooth) * (reduced ? 1 : .095);
+        pointerX += (pointerTargetX - pointerX) * .045;
+        pointerY += (pointerTargetY - pointerY) * .045;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
+        const progress = Math.max(0, Math.min(.9999, scrollSmooth / maxScroll)) * (shapes.length - 1);
+        const index = Math.min(shapes.length - 2, Math.floor(progress));
+        const morph = reduced ? 0 : ease(progress - index);
+        const a = shapes[index], b = shapes[index + 1];
+        const centerX = width * (mobile ? .5 : lerp([.72, .32, .5, .72, .5][index], [.32, .5, .72, .5, .5][index], morph));
+        const centerY = height * (mobile ? .62 : .53) + pointerY;
+        const scale = Math.min(width, height) * (mobile ? .31 : .34) * (index === 2 ? 1.08 : 1);
+        const alpha = mobile ? .34 : .48;
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i], j = i * 3;
+          const t = Math.max(0, Math.min(1, (morph - p.delay * .28) / .72));
+          let x = lerp(a[j], b[j], t), y = lerp(a[j + 1], b[j + 1], t), z = lerp(a[j + 2], b[j + 2], t);
+          if (!reduced) { x += Math.sin(now * .00055 + p.phase) * .008; y += Math.cos(now * .00048 + p.phase * 1.3) * .008; }
+          const angle = reduced ? 0 : now * .00008;
+          const rx = x * Math.cos(angle) + z * Math.sin(angle);
+          const rz = -x * Math.sin(angle) + z * Math.cos(angle);
+          const depth = 1 + rz * .13;
+          const px = centerX + (rx * scale * depth) + pointerX;
+          const py = centerY - (y * scale * depth);
+          const twinkle = reduced ? 1 : .72 + .28 * Math.sin(now * .002 + p.phase * 2);
+          const radius = p.size * twinkle * (1 + rz * .08);
+          ctx.globalAlpha = alpha * (.58 + .42 * Math.max(0, depth));
+          ctx.fillStyle = palette[p.color];
+          ctx.beginPath(); ctx.arc(px, py, radius, 0, Math.PI * 2); ctx.fill();
+          if (p.glow && !mobile) {
+            ctx.globalAlpha = .12;
+            ctx.beginPath(); ctx.arc(px, py, radius * 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (!reduced) raf = requestAnimationFrame(draw);
+      };
+      const onScroll = () => { scrollTarget = window.scrollY; if (reduced) draw(performance.now()); };
+      const onPointer = (event) => {
+        pointerTargetX = (event.clientX / Math.max(1, width) - .5) * (mobile ? 5 : 15);
+        pointerTargetY = (event.clientY / Math.max(1, height) - .5) * (mobile ? 4 : 10);
+      };
+      const onVisibility = () => {
+        visible = !document.hidden;
+        cancelAnimationFrame(raf);
+        if (visible && !reduced) raf = requestAnimationFrame(draw);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('pointermove', onPointer, { passive: true });
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('pagehide', () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('pointermove', onPointer);
+        document.removeEventListener('visibilitychange', onVisibility);
+      }, { once: true });
+      if (!reduced) raf = requestAnimationFrame(draw);
+    }
+  }
+</script>
+
+<style is:global>
+  body > main{position:relative;z-index:1}
+  body > .site-header{z-index:50}
+  body > .site-footer{position:relative;z-index:1}
+  .hero{background:transparent!important}
+  .vz-particle-field{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none;opacity:1;contain:strict}
+  @media(prefers-reduced-motion:reduce){.vz-particle-field{opacity:.28}}
+</style>

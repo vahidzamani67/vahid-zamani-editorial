@@ -1,6 +1,7 @@
 ---
+import ParticleField from '../components/three/ParticleField.astro';
 import { env } from 'node:process';
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, structuredData, noindex = false, alternateFa, alternateEn, faqData } = Astro.props;
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, structuredData, noindex = false, alternateFa, alternateEn, faqData, showParticles = false } = Astro.props;
 const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
 const ogImage = ogImageProp || new URL('/images/vahid-market-globe.avif', siteOrigin).href;
 const deploymentBranch = env.CF_PAGES_BRANCH;
@@ -291,6 +292,7 @@ const nav = isFa
   </style>
 </head>
 <body dir={isFa ? 'rtl' : 'ltr'}>
+  {showParticles && <ParticleField />}
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href={`/${lang}/`} aria-label="Vahid Zamani home">
