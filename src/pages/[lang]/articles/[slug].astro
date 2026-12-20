@@ -15,9 +15,10 @@ const { post } = Astro.props;
 const lang = post.data.lang;
 const fa = lang === 'fa';
 const { Content } = await render(post);
-const date = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(post.data.date);
+const date = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(post.data.date);
 const articleUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
-const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.description, datePublished: post.data.date.toISOString(), author: { '@type': 'Person', name: post.data.author, url: 'https://vahid-zamani-editorial.pages.dev/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://vahid-zamani-editorial.pages.dev/#person' }, mainEntityOfPage: articleUrl, inLanguage: fa ? 'fa-IR' : 'en', articleSection: post.data.category, ...(post.data.coverImage ? { image: new URL(post.data.coverImage, Astro.site).href } : {}) };
+const personUrl = new URL('/#person', Astro.site || 'https://vz-byg.pages.dev').href;
+const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.description, datePublished: post.data.date.toISOString(), author: { '@type': 'Person', name: post.data.author, url: personUrl }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: personUrl }, mainEntityOfPage: articleUrl, inLanguage: fa ? 'fa-IR' : 'en', articleSection: post.data.category, ...(post.data.coverImage ? { image: new URL(post.data.coverImage, Astro.site).href } : {}) };
 ---
 <Base lang={lang} title={`${post.data.title} | Vahid Zamani`} description={post.data.description} ogType="article" ogImage={post.data.coverImage || undefined} structuredData={articleSchema}>
   <main class="article-page">
