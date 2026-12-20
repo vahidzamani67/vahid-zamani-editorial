@@ -1,11 +1,20 @@
-# Short Pages hostname
+# Production domain
 
-Primary short production hostname and canonical base URL: `https://vz-byg.pages.dev`.
+Canonical production hostname: `https://www.vzamani1988.ir`.
 
-Cloudflare Pages project: `vz`; it uses this repository's Astro build (`npm run build` → `dist`).
+Cloudflare Pages project: `vz`; repository: `vahidzamani67/vahid-zamani-editorial`; production branch: `main`.
 
-Fallback short hostname: `https://vahid-1he.pages.dev`.
+Both custom domains are attached and active:
+- `https://www.vzamani1988.ir`
+- `https://vzamani1988.ir`
 
-Legacy backup: `https://vahid-zamani-editorial.pages.dev` remains available, but should not be used for canonical links.
+Both hostnames returned HTTP 200 on the Persian homepage during release verification. The website canonical metadata, Open Graph URLs, language alternates and sitemap use the `www` hostname.
 
-Custom domain: not connected yet. When a custom domain is ready, set the Pages build variable `SITE_URL` to that origin before switching DNS/canonical URLs.
+Pages production build variable:
+- `SITE_URL=https://www.vzamani1988.ir`
+
+Short Pages hostname retained as a technical fallback: `https://vz-byg.pages.dev`.
+
+Legacy backup project hostname: `https://vahid-zamani-editorial.pages.dev`. Do not use it for canonical links.
+
+The duplicate Pages projects `vahid` and `vahid-zamani-editorial` remain untouched until their retention requirements are confirmed.

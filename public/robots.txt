@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vz-byg.pages.dev/sitemap.xml
+Sitemap: https://www.vzamani1988.ir/sitemap.xml
