@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://vz-byg.pages.dev/sitemap.xml

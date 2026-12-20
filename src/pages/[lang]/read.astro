@@ -1,4 +1,5 @@
 ---
+import '../../styles/editorial-refinement.css';
 import Base from '../../layouts/Base.astro';
 export function getStaticPaths() {
   return [{ params: { lang: 'fa' } }, { params: { lang: 'en' } }];
@@ -6,7 +7,7 @@ export function getStaticPaths() {
 const { lang } = Astro.params;
 const fa = lang === 'fa';
 ---
-<Base lang={lang} title={fa ? 'مقاله | وحید زمانی' : 'Article | Vahid Zamani'} description={fa ? 'یادداشت‌ها و تحلیل‌های مستقل بازار.' : 'Independent market research and analysis.'}>
+<Base lang={lang} title={fa ? 'مقاله | وحید زمانی' : 'Article | Vahid Zamani'} description={fa ? 'یادداشت‌ها و تحلیل‌های مستقل بازار.' : 'Independent market research and analysis.'} ogType="article" noindex={true}>
   <main class="reader-page" data-lang={lang}>
     <article class="reader-shell">
       <a class="reader-back" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>
@@ -52,7 +53,7 @@ else fetch(API,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('API '+r.st
  if(!article)throw new Error('Article not found');
  title.textContent=fa?article.title_fa:article.title_en;
  excerpt.textContent=fa?article.excerpt_fa:article.excerpt_en;
- if(typeof article.cover_image==='string' && /^https:\/\//i.test(article.cover_image)){cover.src=article.cover_image;cover.alt=fa?'تصویر شاخص مقاله':'Article cover image';coverWrap.hidden=false;cover.addEventListener('error',()=>{coverWrap.hidden=true;},{once:true});}else{cover.src='https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=1800&q=85';cover.alt=fa?'تصویر بازار رمزارز':'Crypto market visual';coverWrap.hidden=false;}
+ if(typeof article.cover_image==='string' && /^https:\/\//i.test(article.cover_image)){cover.src=article.cover_image;cover.alt=fa?'تصویر شاخص مقاله':'Article cover image';coverWrap.hidden=false;cover.addEventListener('error',()=>{coverWrap.hidden=true;},{once:true});}else{cover.removeAttribute('src');coverWrap.hidden=true;}
  meta.textContent=(fa?'مقاله منتشرشده':'PUBLISHED ARTICLE')+' · '+new Intl.DateTimeFormat(fa?'fa-IR':'en-US',{year:'numeric',month:'long',day:'numeric'}).format(new Date(article.published_at||article.created_at));
  body.innerHTML=renderMarkdown(fa?article.body_fa:article.body_en);
  document.title=(fa?article.title_fa:article.title_en)+' | Vahid Zamani';
