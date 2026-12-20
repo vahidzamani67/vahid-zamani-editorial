@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import MarketGlobe from '../../components/three/MarketGlobe.astro';
+import '../../styles/market-observatory.css';
 import { getCollection } from 'astro:content';
 
 const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
@@ -40,6 +42,7 @@ const adminDate = (item) => {
 <Base lang={lang} title={fa ? 'وحید زمانی | بازار، ایده و انضباط' : 'Vahid Zamani | Markets, Ideas & Discipline'} description={fa ? 'دیدگاه‌ها و مقاله‌های مستقل درباره ترید و بازارهای مالی.' : 'Independent writing on trading and financial markets.'}>
   <main data-lang={lang}>
     <section class="hero" aria-label={fa ? 'معرفی وب‌سایت وحید زمانی' : 'Vahid Zamani market journal'}>
+      <MarketGlobe lang={lang} />
       <div class="hero-content">
         <div class="hero-eyebrow">{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'INDEPENDENT MARKET PERSPECTIVES'}</div>
         <h1>{fa ? <>بازار را بخوان؛<br />نه اینکه حدس بزنی.</> : <>Read the market.<br />Don’t guess it.</>}</h1>
