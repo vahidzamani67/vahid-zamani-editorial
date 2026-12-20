@@ -29,11 +29,11 @@ html[dir='rtl'] .hero:after{background:linear-gradient(270deg,rgba(3,10,17,.86),
 
 /* Mobile hero clarity: keep the 3D artwork in its own upper visual zone. */
 @media(max-width:700px){
-  .market-globe-fallback{top:23%;right:-8vw;width:64vw;opacity:.52}
-  .market-globe[data-lang='fa'] .market-globe-fallback{left:-8vw;right:auto}
-  .market-globe-portrait,.market-globe-portrait-pixels{top:23%;width:min(48vw,210px);max-height:40%;right:4vw;opacity:.48}
-  .market-globe[data-lang='fa'] .market-globe-portrait,.market-globe[data-lang='fa'] .market-globe-portrait-pixels{left:4vw;right:auto}
-  .market-globe-interactions .market-globe-node{display:none}
-  .market-globe-interactions .market-globe-detail{display:none!important}
-  .hero-content{position:relative;z-index:5}
+  .hero .market-globe .market-globe-fallback{top:23%!important;right:-8vw!important;width:64vw!important;opacity:.52!important}
+  .hero .market-globe[data-lang='fa'] .market-globe-fallback{left:-8vw!important;right:auto!important}
+  .hero .market-globe .market-globe-portrait,.hero .market-globe .market-globe-portrait-pixels{top:23%!important;width:min(48vw,210px)!important;max-height:40%!important;right:4vw!important;opacity:.48!important}
+  .hero .market-globe[data-lang='fa'] .market-globe-portrait,.hero .market-globe[data-lang='fa'] .market-globe-portrait-pixels{left:4vw!important;right:auto!important}
+  .hero .market-globe-interactions .market-globe-node{display:none!important}
+  .hero .market-globe-interactions .market-globe-detail{display:none!important}
+  .hero .hero-content{position:relative;z-index:5}
 }
