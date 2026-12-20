@@ -10,7 +10,11 @@ Last verified: 2026-12-20
 - Pull request: not created; changes remain in preview until reviewed and merged.
 - Primary Cloudflare Pages project: `vz`
 - Canonical production hostname: `https://vz-byg.pages.dev`
-- Custom domain: not connected in Cloudflare. Whether a domain has been purchased separately is not verified.
+- Custom domain zone: `vzamani1988.ir` is active in the same Cloudflare account; nameservers are `uma.ns.cloudflare.com` and `weston.ns.cloudflare.com`.
+- Cloudflare Pages custom domain `www.vzamani1988.ir`: active; HTTPS homepage and Persian route verified HTTP 200.
+- Apex `vzamani1988.ir`: attached to Pages and DNS CNAME points to `vz-byg.pages.dev`, but Cloudflare Pages domain verification remains pending; apex currently returns HTTP 522 and must not be treated as live yet.
+- DNS CNAME records for apex and `www` were added in the `vzamani1988.ir` zone.
+- Pages production build variable `SITE_URL=https://www.vzamani1988.ir` is configured for the next production build that uses the MVP1 canonical-origin code. Current production branch remains `main`; no merge or production code deployment was performed.
 - Other Pages projects connected to the same repository: `vahid` and `vahid-zamani-editorial`. They are retained as fallback/legacy projects; no project was deleted.
 
 ## Verified implementation
@@ -55,8 +59,10 @@ Last verified: 2026-12-20
 2. Verify the 19:20 Tehran retry slot after it runs.
 3. Complete screenshot-level visual review at the required responsive widths.
 4. Review the branch against `main`, then create a draft PR when ready; do not merge without approval.
-5. If a custom domain is selected, connect it to the primary `vz` Pages project and set `SITE_URL` before changing canonical/DNS configuration.
-6. Consolidate duplicate Pages projects only after confirming the primary project and fallback-retention requirements.
+5. Resolve apex domain validation/HTTP 522; `www.vzamani1988.ir` is the verified live hostname.
+6. Merge the reviewed MVP1 branch only after approval so the production build uses the configured `SITE_URL` and canonical metadata.
+7. Consolidate duplicate Pages projects only after confirming the primary project and fallback-retention requirements.
+
 
 ## Change record
 
