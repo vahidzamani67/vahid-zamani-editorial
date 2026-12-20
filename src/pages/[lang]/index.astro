@@ -66,20 +66,6 @@ const adminDate = (item) => {
       </div>
       <div class="scroll-cue">{fa ? 'برای کشف بیشتر اسکرول کنید' : 'SCROLL TO EXPLORE'}</div><div class="hero-index">VZ / 001 — MARKETS IN PERSPECTIVE</div>
     </section>
-    <section class="frame-story" aria-label={fa ? 'روایت تصویری' : 'Visual sequence'}>
-      <div class="shell">
-        <div class="frame-story-top"><div><div class="section-kicker">{fa ? 'قاب‌های منتخب' : 'SELECTED FRAMES'}</div><h2 class="section-title">{fa ? 'روایت تصویری' : 'A visual sequence'}</h2></div><p class="frame-story-note">{fa ? 'هفت قاب منتخب از ویدیوی اصلی، در دل صفحه اصلی.' : 'Seven selected frames from the original video, integrated into the homepage.'}</p></div>
-        <div class="frame-story-grid">
-          <figure class="frame-shot frame-shot--lead"><img src="/images/collective-wisdom-01.webp" alt={fa ? 'نمای آغازین تجربه تصویری' : 'Opening view of the digital experience'} width="1404" height="832" loading="lazy" decoding="async" /></figure>
-          <figure class="frame-shot"><img src="/images/collective-wisdom-03.webp" alt={fa ? 'نمای نزدیک گرافیک ذرات' : 'Close view of the particle graphic'} width="1404" height="832" loading="lazy" decoding="async" /></figure>
-          <figure class="frame-shot"><img src="/images/collective-wisdom-06.webp" alt={fa ? 'لامپ ساخته‌شده از ذرات نور' : 'A lightbulb formed from luminous particles'} width="1404" height="832" loading="lazy" decoding="async" /></figure>
-          <figure class="frame-shot frame-shot--wide"><img src="/images/collective-wisdom-08.webp" alt={fa ? 'نمای جهان دیجیتال' : 'A digital-world visual'} width="1404" height="832" loading="lazy" decoding="async" /></figure>
-          <figure class="frame-shot"><img src="/images/collective-wisdom-09.webp" alt={fa ? 'بخش معرفی تیم' : 'Team introduction section'} width="1404" height="832" loading="lazy" decoding="async" /></figure>
-          <figure class="frame-shot"><img src="/images/collective-wisdom-12.webp" alt={fa ? 'بخش معرفی سرمایه‌گذاران' : 'Investor introduction section'} width="1404" height="832" loading="lazy" decoding="async" /></figure>
-          <figure class="frame-shot frame-shot--wide"><img src="/images/collective-wisdom-15.webp" alt={fa ? 'نمای پایانی تجربه تصویری' : 'Closing view of the visual experience'} width="1404" height="832" loading="lazy" decoding="async" /></figure>
-        </div>
-      </div>
-    </section>
     <div class="ticker"><div class="shell ticker-inner"><span class="ticker-label">{fa ? 'حوزه‌های تمرکز' : 'AREAS OF FOCUS'}</span><div class="ticker-items"><span>{fa ? 'ساختار بازار' : 'Market Structure'}</span><span>{fa ? 'رمزارز' : 'Digital Assets'}</span><span>{fa ? 'فارکس' : 'FX'}</span><span>{fa ? 'اقتصاد کلان' : 'Macro'}</span><span>{fa ? 'مدیریت ریسک' : 'Risk'}</span></div></div></div>
     <MarketSnapshot lang={lang} />
     <section class="section" id="journal"><div class="shell">
@@ -229,17 +215,4 @@ fetch(CONTENT_API, {cache:'no-store'}).then(r => {
 </style>
 <style>
 .faq-section{border-top:1px solid var(--line)}.faq-list{max-width:900px;margin:0 auto;display:grid;gap:10px}.faq-item{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.018);padding:0 20px}.faq-item summary{cursor:pointer;list-style:none;padding:19px 32px 19px 0;position:relative;font-size:14px;font-weight:600}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary:after{content:'+';position:absolute;inset-inline-end:0;color:var(--gold-light);font-size:20px;top:13px}.faq-item[open] summary:after{content:'−'}.faq-item p{margin:0;padding:0 0 20px;color:var(--muted);font-size:13px;line-height:2;max-width:760px}
-</style>
-
-<style>
-.frame-story{position:relative;padding:clamp(72px,9vw,128px) 0;background:radial-gradient(ellipse at 82% 18%,rgba(139,212,208,.075),transparent 34%),linear-gradient(180deg,#081521 0%,#07111b 100%);border-top:1px solid rgba(139,212,208,.12);border-bottom:1px solid rgba(220,234,235,.10);overflow:hidden}
-.frame-story-top{display:flex;align-items:end;justify-content:space-between;gap:32px;margin-bottom:clamp(26px,4vw,48px)}
-.frame-story-top .section-title{margin-bottom:0}.frame-story-note{max-width:390px;margin:0;color:var(--muted);font-size:12px;line-height:2}
-.frame-story-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.frame-shot{grid-column:span 5;position:relative;aspect-ratio:1.6875;margin:0;overflow:hidden;border:1px solid rgba(164,196,205,.18);border-radius:16px;background:#0b1b28;box-shadow:0 20px 55px rgba(0,0,0,.2)}
-.frame-shot--lead,.frame-shot--wide{grid-column:span 7}.frame-shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .4s ease;filter:saturate(.92) contrast(1.025)}
-.frame-shot:hover img{transform:scale(1.035);filter:saturate(1.04) contrast(1.04)}.frame-shot:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.025)}
-@media(max-width:760px){.frame-story{padding:68px 0}.frame-story-top{align-items:flex-start;flex-direction:column;gap:12px}.frame-story-note{max-width:560px}.frame-story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.frame-shot,.frame-shot--lead,.frame-shot--wide{grid-column:span 1;border-radius:11px}.frame-shot:first-child,.frame-shot:last-child{grid-column:span 2}}
-@media(max-width:420px){.frame-story-grid{grid-template-columns:1fr}.frame-shot,.frame-shot--lead,.frame-shot--wide,.frame-shot:first-child,.frame-shot:last-child{grid-column:span 1}}
-@media(prefers-reduced-motion:reduce){.frame-shot img{transition:none}}
 </style>
