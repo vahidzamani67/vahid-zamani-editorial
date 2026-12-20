@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vahid-zamani-editorial.pages.dev/sitemap.xml
+Sitemap: https://vz-byg.pages.dev/sitemap.xml
