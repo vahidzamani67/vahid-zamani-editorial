@@ -23,7 +23,17 @@ html[dir='rtl'] .hero:after{background:linear-gradient(270deg,rgba(3,10,17,.86),
 .about-band{border-color:rgba(130,184,195,.15)}
 @media(max-width:900px){.hero:after{background:linear-gradient(0deg,rgba(3,10,17,.90),rgba(3,10,17,.30) 75%),linear-gradient(180deg,rgba(3,10,17,.46),transparent 30%)}.hero-content{padding-bottom:clamp(116px,14vh,150px)}}
 @media(max-width:600px){.hero h1{max-width:100%;text-shadow:0 6px 28px rgba(0,0,0,.3)}.hero-copy{max-width:100%;font-size:12px}.hero-ctas{gap:17px;margin-top:25px}.hero-content{padding-bottom:126px}.hero:after{background:linear-gradient(0deg,rgba(3,10,17,.94),rgba(3,10,17,.42) 72%),linear-gradient(180deg,rgba(3,10,17,.30),transparent 30%)}html[dir='rtl'] .hero:after{background:linear-gradient(0deg,rgba(3,10,17,.94),rgba(3,10,17,.42) 72%),linear-gradient(180deg,rgba(3,10,17,.30),transparent 30%)}}
-@media(prefers-reduced-motion:reduce){.hero,.hero *,.featured,.article-card{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 .market-globe-interactions[data-lang='fa'] .market-globe-node-label{font-family:var(--persian,sans-serif);font-size:10px;letter-spacing:0}
 .market-globe-interactions[data-lang='fa'] .market-globe-detail-kicker{font-family:var(--persian,sans-serif);font-size:9px;letter-spacing:0}
+
+/* Mobile hero clarity: keep the 3D artwork in its own upper visual zone. */
+@media(max-width:700px){
+  .market-globe-fallback{top:23%;right:-8vw;width:64vw;opacity:.52}
+  .market-globe[data-lang='fa'] .market-globe-fallback{left:-8vw;right:auto}
+  .market-globe-portrait,.market-globe-portrait-pixels{top:23%;width:min(48vw,210px);max-height:40%;right:4vw;opacity:.48}
+  .market-globe[data-lang='fa'] .market-globe-portrait,.market-globe[data-lang='fa'] .market-globe-portrait-pixels{left:4vw;right:auto}
+  .market-globe-interactions .market-globe-node{display:none}
+  .market-globe-interactions .market-globe-detail{display:none!important}
+  .hero-content{position:relative;z-index:5}
+}
