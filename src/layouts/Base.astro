@@ -1,6 +1,24 @@
 ---
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en' } = Astro.props;
+import { env } from 'node:process';
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, structuredData, noindex = false, alternateFa, alternateEn, faqData } = Astro.props;
+const siteOrigin = Astro.site?.origin || 'https://vz-byg.pages.dev';
+const ogImage = ogImageProp || new URL('/images/vahid-market-globe.avif', siteOrigin).href;
+const deploymentBranch = env.CF_PAGES_BRANCH;
+const isPreviewBuild = Boolean(deploymentBranch && deploymentBranch !== 'main');
+const shouldNoindex = noindex || isPreviewBuild;
 const isFa = lang === 'fa';
+const personId = `${siteOrigin}/#person`;
+const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: `${siteOrigin}/`, image: ogImage, description: isFa ? 'پژوهشگر مستقل بازارهای مالی و نویسنده یادداشت‌های تحلیلی درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.' : 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': `${siteOrigin}/#website`, url: `${siteOrigin}/`, name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
+const jsonLd = structuredData || defaultStructuredData;
+const faqJsonLd = Array.isArray(faqData) && faqData.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqData.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) } : undefined;
+const localePath = Astro.url.pathname.replace(/^\/(fa|en)(?=\/|$)/, '') || '/';
+const hasStableCanonical = !Astro.url.pathname.endsWith('/read/');
+const canonicalUrl = hasStableCanonical && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const hasLocalePair = localePath === '/' || localePath === '/markets/';
+const faAlternate = hasLocalePair && Astro.site ? new URL(`/fa${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
+const enAlternate = hasLocalePair && Astro.site ? new URL(`/en${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
+const finalFaAlternate = alternateFa || faAlternate;
+const finalEnAlternate = alternateEn || enAlternate;
 const nav = isFa
   ? [
       { id: 'discover', label: 'کاوش', kicker: 'MARKET INTELLIGENCE' },
@@ -22,7 +40,26 @@ const nav = isFa
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#07111b" />
   <meta name="description" content={description} />
+  <meta name="robots" content={shouldNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+  <meta property="og:site_name" content="Vahid Zamani" />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:locale" content={isFa ? 'fa_IR' : 'en_US'} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:alt" content={isFa ? 'وحید زمانی — دیدگاه مستقل درباره بازارهای مالی' : 'Vahid Zamani — independent market perspectives'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+  {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+  {finalFaAlternate && <link rel="alternate" hreflang="fa-IR" href={finalFaAlternate} />}
+  {finalEnAlternate && <link rel="alternate" hreflang="en" href={finalEnAlternate} />}
+  {finalEnAlternate && <link rel="alternate" hreflang="x-default" href={finalEnAlternate} />}
   <title>{title}</title>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd).replace(/</g, '\\u003c')}></script>}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -206,6 +243,51 @@ const nav = isFa
     @media (prefers-reduced-motion: reduce) {
       *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
+  
+    /* VZ editorial hierarchy — additive refinements */
+    .section { padding: clamp(76px, 8vw, 112px) 0; }
+    .section-head { margin-bottom: 38px; }
+    .section-title { font-size: clamp(34px, 4.3vw, 52px); line-height: 1.14; letter-spacing: -.8px; }
+    .section-note { max-width: 390px; font-size: 12px; line-height: 2; }
+    .featured { min-height: 420px; grid-template-columns: 1.08fr .92fr; }
+    .featured-visual { min-height: 390px; background-position: center 50%; }
+    .featured-copy { padding: clamp(32px, 5vw, 66px); }
+    .featured h3 { max-width: 570px; font-size: clamp(28px, 3.1vw, 42px); line-height: 1.28; text-wrap: balance; }
+    .featured p { max-width: 48ch; font-size: 13px; line-height: 2.05; }
+    .article-grid { gap: 18px; margin-top: 20px; }
+    .article-card { min-height: 270px; padding: 28px; }
+    .article-card h3 { font-size: clamp(20px, 1.7vw, 23px); line-height: 1.48; text-wrap: balance; }
+    .article-card p { max-width: 44ch; font-size: 12.5px; line-height: 2; }
+    .about-band { padding: 96px 0; }
+    .about-grid { gap: clamp(44px, 8vw, 112px); }
+    .about-grid h2 { max-width: 420px; font-size: clamp(34px, 4.3vw, 52px); line-height: 1.22; }
+    .about-copy { font-size: 13.5px; line-height: 2.2; }
+    .contact-section { padding: 88px 0; }
+    .contact-section h2 { font-size: clamp(32px, 3.8vw, 46px); line-height: 1.2; }
+    .article-body { max-width: 790px; padding-top: 164px; padding-bottom: 100px; }
+    .article-body h1 { line-height: 1.28; text-wrap: balance; }
+    .article-body .prose { font-size: 16px; line-height: 2.15; }
+    .prose h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.4; }
+    .prose h3 { font-size: clamp(20px, 2.4vw, 28px); line-height: 1.45; }
+    .prose p { margin: 1.25em 0; }
+    .prose img { display: block; border-radius: 3px; margin: 2em auto; }
+    .text-link { transition: color .2s, transform .2s; }
+    .text-link:hover { color: #9be7df; transform: translateX(2px); }
+    a:focus-visible, button:focus-visible { outline: 2px solid #83e3d9; outline-offset: 4px; }
+    body[dir="rtl"] .section-title, body[dir="rtl"] .featured h3, body[dir="rtl"] .article-card h3, body[dir="rtl"] .about-grid h2, body[dir="rtl"] .contact-section h2, body[dir="rtl"] .article-body h1, body[dir="rtl"] .prose h2, body[dir="rtl"] .prose h3 { letter-spacing: 0; line-height: 1.75; }
+    body[dir="rtl"] .featured h3, body[dir="rtl"] .article-card h3, body[dir="rtl"] .about-grid h2, body[dir="rtl"] .contact-section h2, body[dir="rtl"] .article-body h1 { font-family: var(--persian); }
+    body[dir="rtl"] .meta { letter-spacing: 0; }
+    @media(max-width:900px) { .section { padding: 78px 0; } .featured { grid-template-columns: 1fr; } .featured-visual { min-height: 290px; } .about-grid { gap: 28px; } .about-band { padding: 76px 0; } .article-body { padding-top: 140px; } }
+    @media(max-width:600px) { .section { padding: 60px 0; } .section-head { margin-bottom: 24px; } .section-title { font-size: clamp(30px, 8vw, 38px); } .featured-visual { min-height: 220px; } .featured-copy { padding: 25px; } .featured h3 { font-size: 25px; line-height: 1.5; } .article-grid { gap: 10px; } .article-card { min-height: 0; padding: 22px; } .article-card h3 { font-size: 20px; line-height: 1.65; } .article-card p { font-size: 12px; line-height: 1.95; } .about-band { padding: 64px 0; } .about-grid h2 { font-size: 34px; } .about-copy { font-size: 12px; line-height: 2.15; } .contact-section { padding: 58px 0; } .article-body { padding: 125px 18px 70px; } .article-body h1 { font-size: 32px; line-height: 1.65; } .article-body .prose { font-size: 14px; line-height: 2.15; } body[dir="rtl"] .article-body h1 { line-height: 1.75; } }
+    @media(prefers-reduced-motion:reduce) { .article-card:hover, .text-link:hover { transform: none; } }
+
+  
+    /* Subtle scroll reveals — progressively enhanced, never required for content visibility */
+    html.has-reveal .reveal-on-scroll { opacity: 0; transform: translate3d(0,16px,0); transition: opacity .68s cubic-bezier(.2,.65,.3,1), transform .68s cubic-bezier(.2,.65,.3,1); transition-delay: var(--reveal-delay,0ms); }
+    html.has-reveal .reveal-on-scroll.is-revealed { opacity: 1; transform: translate3d(0,0,0); }
+    html.has-reveal .article-card.reveal-on-scroll.is-revealed:hover { transform: translateY(-5px); }
+    @media(prefers-reduced-motion:reduce) { html.has-reveal .reveal-on-scroll, html.has-reveal .reveal-on-scroll.is-revealed { opacity: 1; transform: none; transition: none; } }
+
   </style>
 </head>
 <body dir={isFa ? 'rtl' : 'ltr'}>
@@ -313,6 +395,39 @@ const nav = isFa
       mobileSheet.classList.remove('is-open');
       mobileToggle?.setAttribute('aria-expanded', 'false');
     }));
+  </script>
+
+  <script>
+    (() => {
+      const selector = '.section-head, .featured, .article-card, .market-snapshot-head, .market-quote-card, .about-grid, .contact-section, .report-card, .empty-state';
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('has-reveal');
+      let sequence = 0;
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -7% 0px' });
+      const reveal = (node) => {
+        if (!(node instanceof Element)) return;
+        const targets = [];
+        if (node.matches(selector)) targets.push(node);
+        node.querySelectorAll(selector).forEach((item) => targets.push(item));
+        targets.forEach((item) => {
+          if (item.classList.contains('reveal-on-scroll')) return;
+          item.classList.add('reveal-on-scroll');
+          item.style.setProperty('--reveal-delay', `${(sequence++ % 4) * 55}ms`);
+          observer.observe(item);
+        });
+      };
+      reveal(document.body);
+      const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(reveal)));
+      mutations.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('pagehide', () => { observer.disconnect(); mutations.disconnect(); }, { once: true });
+    })();
   </script>
 </body>
 </html>

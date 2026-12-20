@@ -1,0 +1,124 @@
+---
+const { lang = 'en' } = Astro.props;
+const fa = lang === 'fa';
+---
+<section class="market-snapshot-section" aria-labelledby="market-snapshot-title">
+  <div class="shell">
+    <div class="market-snapshot-head">
+      <div>
+        <div class="section-kicker">MARKET SNAPSHOT / 02</div>
+        <h2 id="market-snapshot-title">{fa ? 'نمای زنده بازار' : 'Markets in motion'}</h2>
+      </div>
+      <p>{fa ? 'مروری بر دارایی‌های دیجیتال، ارز، طلا و شاخص‌های اصلی؛ داده‌ها مستقیماً توسط TradingView ارائه می‌شوند.' : 'A cross-market view of digital assets, FX, gold and major indices, powered directly by TradingView.'}</p>
+    </div>
+
+    <div class="market-tv-frame">
+      <div class="market-tv-widget" data-market-widget data-fallback={fa ? 'بارگذاری داده‌های بازار ممکن نشد. دوباره صفحه را باز کنید یا مستقیماً TradingView را ببینید.' : 'Market data could not be loaded. Refresh the page or open TradingView directly.'} data-loading={fa ? 'در حال بارگذاری قیمت‌ها…' : 'Loading market quotes…'} role="region" aria-label={fa ? 'ویجت قیمت بازارها از TradingView' : 'TradingView market quotes'}>
+        <div class="market-tv-placeholder">
+          <span class="market-tv-kicker">TRADINGVIEW / MARKET DATA</span>
+          <strong>{fa ? 'نمای بازار آماده بارگذاری است' : 'Market view is ready to load'}</strong>
+          <p>{fa ? 'با انتخاب دکمه، ویجت رسمی قیمت‌ها از TradingView بارگذاری می‌شود.' : 'Select the button to load the official TradingView market widget.'}</p>
+          <button class="market-tv-load" type="button" data-market-load>{fa ? 'نمایش قیمت‌های بازار' : 'Load market quotes'}</button>
+        </div>
+      </div>
+      <div class="market-tv-attribution">
+        <span>{fa ? 'منبع داده و نمایش قیمت: TradingView' : 'Market data and quotes by TradingView'}</span>
+        <a href="https://www.tradingview.com/widget/" target="_blank" rel="noopener noreferrer">{fa ? 'درباره ویجت‌ها ↗' : 'About TradingView widgets ↗'}</a>
+      </div>
+    </div>
+
+    <div class="market-snapshot-footnote">
+      <span>{fa ? 'سطح و زمان ثبت داده هر نماد بسته به بازار متفاوت است؛ برای جزئیات دقیق، صفحه همان نماد را در TradingView ببینید.' : 'Quote timing and data level vary by market; open each instrument on TradingView for exact details.'}</span>
+      <span>{fa ? 'این بخش برای اطلاع‌رسانی است، نه سیگنال معاملاتی.' : 'For market context only — not a trading signal.'}</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const widgetMount = document.querySelector('[data-market-widget]');
+  const loadButton = widgetMount?.querySelector('[data-market-load]');
+  if (widgetMount instanceof HTMLElement && loadButton instanceof HTMLButtonElement) {
+    let started = false;
+    const loadMarketWidget = () => {
+      if (started) return;
+      started = true;
+      loadButton.disabled = true;
+      loadButton.textContent = widgetMount.dataset.loading || 'Loading market quotes…';
+
+      const container = document.createElement('div');
+      container.className = 'tradingview-widget-container';
+      const widget = document.createElement('div');
+      widget.className = 'tradingview-widget-container__widget';
+      const copyright = document.createElement('div');
+      copyright.className = 'tradingview-widget-copyright';
+      const credit = document.createElement('a');
+      credit.href = 'https://www.tradingview.com/';
+      credit.target = '_blank';
+      credit.rel = 'noopener nofollow';
+      credit.textContent = 'Market data by TradingView';
+      copyright.append(credit);
+      container.append(widget, copyright);
+
+      const fallback = document.createElement('p');
+      fallback.className = 'market-tv-fallback';
+      fallback.textContent = widgetMount.dataset.fallback || 'Market data is unavailable.';
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+      script.textContent = JSON.stringify({
+        symbols: [
+          { proName: 'BINANCE:BTCUSDT', title: 'BTC' },
+          { proName: 'BINANCE:ETHUSDT', title: 'ETH' },
+          { proName: 'BINANCE:BNBUSDT', title: 'BNB' },
+          { proName: 'FX:EURUSD', title: 'EUR/USD' },
+          { proName: 'CMCMARKETS:GOLD', title: 'GOLD' },
+          { proName: 'FOREXCOM:SPXUSD', title: 'S&P 500' },
+          { proName: 'FOREXCOM:NSXUSD', title: 'US 100' }
+        ],
+        showSymbolLogo: true,
+        colorTheme: 'dark',
+        isTransparent: true,
+        displayMode: 'adaptive',
+        locale: 'en'
+      });
+      script.onerror = () => {
+        widgetMount.replaceChildren(fallback);
+        widgetMount.dataset.widgetStatus = 'unavailable';
+      };
+      script.onload = () => { widgetMount.dataset.widgetStatus = 'loaded'; };
+      container.append(script);
+      widgetMount.replaceChildren(container);
+    };
+    loadButton.addEventListener('click', loadMarketWidget);
+  }
+</script>
+
+<style>
+.market-snapshot-section{padding:66px 0 72px;background:linear-gradient(180deg,#091722,#08131d);border-block:1px solid rgba(130,184,195,.13)}
+.market-snapshot-head{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:25px}
+.market-snapshot-head h2{font:500 clamp(30px,4.2vw,44px)/1.25 var(--serif);margin:10px 0 0;color:#edf4f3}
+.market-snapshot-head p{max-width:430px;margin:0;color:#a8b8c0;font-size:12px;line-height:2}
+.market-tv-frame{border:1px solid rgba(130,184,195,.16);background:linear-gradient(145deg,rgba(16,36,49,.94),rgba(7,19,29,.96));padding:18px;box-shadow:0 18px 54px rgba(0,0,0,.16)}
+.market-tv-widget{min-height:82px;width:100%;overflow:hidden}
+.tradingview-widget-container{width:100%;min-height:64px}
+.tradingview-widget-container__widget{width:100%;min-height:64px}
+.tradingview-widget-copyright{padding:4px 2px 0;text-align:end;font:8px/1.3 'DM Sans',sans-serif;color:#78909a}
+.tradingview-widget-copyright a{color:#80cfc8;text-decoration:none}
+.market-tv-placeholder{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px;color:#a8bac2}
+.market-tv-kicker{font:700 9px/1.3 'DM Sans',sans-serif;letter-spacing:2px;color:#7bd6ce}
+.market-tv-placeholder strong{font-size:19px;color:#e8f2ef;font-weight:600}
+.market-tv-placeholder p{max-width:440px;font-size:11px;line-height:1.9}
+.market-tv-fallback{padding:24px;color:#c2d2d5;font-size:12px;line-height:1.9}
+.market-tv-attribution{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 0;color:#8da1aa;font:9px/1.5 'DM Sans',sans-serif}
+.market-tv-attribution a{color:#8adbd2;text-decoration:none}
+.market-tv-attribution a:hover{color:#c0f4ec}
+.market-snapshot-footnote{display:flex;justify-content:space-between;gap:18px;margin-top:17px;color:#7f929d;font-size:9px;line-height:1.8}
+@media(max-width:700px){.market-snapshot-section{padding:50px 0 55px}.market-snapshot-head{align-items:start;flex-direction:column;gap:10px}.market-snapshot-head p{max-width:100%}.market-tv-frame{padding:10px}.market-tv-widget{min-height:82px}.market-tv-placeholder{min-height:82px;padding:20px}.market-tv-placeholder strong{font-size:17px}.market-tv-attribution{align-items:flex-start;flex-direction:column;gap:6px}.market-snapshot-footnote{flex-direction:column;gap:5px}}
+
+.market-tv-load{margin-top:10px;padding:12px 20px;border:1px solid rgba(117,222,212,.48);background:rgba(33,126,126,.16);color:#dff8f3;font:600 11px/1.4 var(--sans);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.market-tv-load:hover{background:rgba(47,158,151,.28);border-color:#83e3d9;transform:translateY(-1px)}
+.market-tv-load:focus-visible{outline:2px solid #83e3d9;outline-offset:4px}
+.market-tv-load:disabled{opacity:.65;cursor:wait;transform:none}
+
+</style>

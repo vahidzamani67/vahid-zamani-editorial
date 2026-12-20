@@ -1,0 +1,182 @@
+/* VZ Editorial refinement — shared by market, CMS reader and local article pages */
+.markets-page .markets-hero,
+.markets-page .markets-hero::before {
+  background-image: none !important;
+}
+.markets-page .markets-hero {
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(62, 185, 177, .13), transparent 34%),
+    radial-gradient(ellipse at 18% 8%, rgba(92, 121, 171, .10), transparent 32%),
+    linear-gradient(115deg, #07111b 0%, #0a1a27 58%, #091521 100%);
+  border-bottom-color: rgba(139, 212, 208, .16);
+}
+.markets-page .markets-hero .shell { position: relative; }
+.markets-page .markets-hero .shell::after {
+  content: "VZ / MARKET OBSERVATORY";
+  display: block;
+  margin-top: 44px;
+  color: rgba(139, 212, 208, .48);
+  font: 9px/1.4 'DM Sans', sans-serif;
+  letter-spacing: 2.2px;
+}
+.markets-page .report-meta { align-items: center; gap: 0; }
+.markets-page .report-meta span {
+  border: 0;
+  border-radius: 0;
+  padding: 2px 11px;
+  color: #9bded7;
+  font: 600 10px/1.5 'DM Sans', 'Vazirmatn', sans-serif;
+  letter-spacing: .04em;
+  background: transparent;
+}
+.markets-page .report-meta span:first-child { padding-inline-start: 0; }
+.markets-page .report-meta span + span { border-inline-start: 1px solid rgba(139, 212, 208, .24); }
+.markets-page .report-date { margin-top: 20px; font-size: 10px; letter-spacing: .02em; }
+.markets-page .report-card {
+  position: relative;
+  border-color: rgba(164, 196, 205, .14);
+  background: linear-gradient(145deg, rgba(17, 37, 51, .72), rgba(7, 18, 28, .94));
+  transition: border-color .24s ease, background .24s ease, transform .24s ease;
+}
+.markets-page .report-card:hover {
+  border-color: rgba(117, 222, 212, .42);
+  background: linear-gradient(145deg, rgba(20, 47, 61, .86), rgba(7, 18, 28, .96));
+  transform: translateY(-2px);
+}
+.markets-page .report-card:focus-within,
+.markets-page a:focus-visible { outline: 2px solid #79d8ce; outline-offset: 4px; }
+.markets-page .report-card h3 { max-width: 34ch; text-wrap: pretty; }
+.markets-page .disclaimer { max-width: 760px; border-inline-start: 2px solid rgba(198, 163, 107, .55); padding-inline-start: 14px; }
+
+.article-page,
+.reader-page {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(55, 116, 145, .13), transparent 38%),
+    radial-gradient(ellipse at 92% 32%, rgba(43, 136, 133, .055), transparent 28%),
+    #07111b;
+}
+.article-page .article-shell,
+.reader-page .reader-shell { max-width: 1120px; }
+.article-page .back-link,
+.reader-page .reader-back {
+  color: #a9b9bf;
+  transition: color .2s ease;
+}
+.article-page .back-link:hover,
+.reader-page .reader-back:hover { color: #8bd4d0; }
+.article-page .article-hero,
+.reader-page .reader-hero { max-width: 880px; margin-bottom: clamp(42px, 6vw, 68px); }
+.article-page .article-kicker,
+.reader-page .reader-kicker {
+  color: #9bb0b8;
+  font: 600 10px/1.7 'DM Sans', 'Vazirmatn', sans-serif;
+  letter-spacing: .12em;
+}
+.article-page .article-kicker span:first-child { color: #8bd4d0; }
+.article-page .article-hero h1,
+.reader-page .reader-hero h1 {
+  color: #f1f5f4;
+  font-weight: 600;
+  text-wrap: balance;
+  letter-spacing: -.035em;
+}
+html[dir='rtl'] .article-page .article-hero h1,
+html[dir='rtl'] .reader-page .reader-hero h1 { letter-spacing: 0; line-height: 1.55; }
+.article-page .article-deck,
+.reader-page .reader-hero > p {
+  color: #aebdc2;
+  max-width: 700px;
+  line-height: 2.05;
+}
+.article-page .article-author { margin-top: 30px; }
+.article-page .author-mark {
+  border-color: rgba(139, 212, 208, .35);
+  color: #8bd4d0;
+  background: rgba(11, 29, 41, .6);
+}
+.article-page .article-cover,
+.reader-page .reader-cover-wrap {
+  border: 1px solid rgba(164, 196, 205, .16);
+  background: #0b1b28;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .28);
+}
+.article-page .article-cover img,
+.reader-page .reader-cover { display: block; width: 100%; object-fit: cover; }
+.article-page .article-cover img { max-height: 620px; }
+.article-page .article-layout { grid-template-columns: 190px minmax(0, 720px); gap: clamp(32px, 6vw, 82px); }
+.article-page .article-aside {
+  border-top-color: rgba(139, 212, 208, .25);
+  background: linear-gradient(180deg, rgba(13, 31, 43, .38), transparent 75%);
+}
+.article-page .article-aside span { color: #8bd4d0; }
+.article-page .article-content,
+.reader-page .reader-body {
+  color: #d8e1e2;
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 2.15;
+  overflow-wrap: anywhere;
+}
+.article-page .article-content :global(p),
+.reader-page .reader-body p { margin: 0 0 1.55em; }
+.article-page .article-content :global(h2),
+.reader-page .reader-body h2 {
+  color: #f1f5f4;
+  font-weight: 600;
+  margin: 2.15em 0 .72em;
+  text-wrap: balance;
+}
+.article-page .article-content :global(h3),
+.reader-page .reader-body h3 {
+  color: #e5eeee;
+  font-weight: 600;
+  margin: 1.8em 0 .65em;
+}
+.article-page .article-content :global(blockquote),
+.reader-page .reader-body blockquote {
+  border-inline-start: 2px solid #64c8c0;
+  background: rgba(15, 39, 51, .48);
+  padding: 18px 22px;
+  color: #b9c9cd;
+}
+.article-page .article-content :global(a),
+.reader-page .reader-body a { color: #8bd4d0; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.article-page .article-content :global(a:hover),
+.reader-page .reader-body a:hover { color: #c0f1e9; }
+.article-page .article-content :global(img),
+.reader-page .reader-body img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.article-page .article-content :global(pre),
+.reader-page .reader-body pre { max-width: 100%; overflow-x: auto; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #091722; }
+.article-page .article-content :global(code),
+.reader-page .reader-body code { color: #b9e7df; }
+.article-page .article-content :global(hr),
+.reader-page .reader-body hr { border: 0; border-top: 1px solid var(--line); margin: 2.3em 0; }
+.article-page .article-content :global(li),
+.reader-page .reader-body li { padding-inline-start: .25em; margin: .45em 0; }
+.article-page .article-content :global(table),
+.reader-page .reader-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.article-page .article-content :global(th), .article-page .article-content :global(td),
+.reader-page .reader-body th, .reader-page .reader-body td { border: 1px solid var(--line); padding: 9px 12px; text-align: start; }
+.article-page .article-end { border-top-color: rgba(139, 212, 208, .2); }
+.article-page .article-end span { color: #8bd4d0; }
+.article-page .article-footer,
+.reader-page .reader-footer { border-top-color: rgba(164, 196, 205, .16); }
+.article-page a:focus-visible,
+.reader-page a:focus-visible { outline: 2px solid #79d8ce; outline-offset: 4px; border-radius: 3px; }
+.reader-page .reader-body { min-height: 180px; }
+.reader-page .reader-body:empty::before { content: ' '; display: block; width: min(100%, 620px); height: 9px; border-radius: 9px; background: rgba(164, 196, 205, .10); box-shadow: 0 28px 0 rgba(164, 196, 205, .07), 0 56px 0 rgba(164, 196, 205, .06); }
+
+@media (max-width: 760px) {
+  .markets-page .markets-hero .shell::after { margin-top: 30px; font-size: 8px; }
+  .markets-page .report-meta span { padding-inline: 8px; font-size: 9px; }
+  .article-page .article-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .article-page .article-aside { order: 2; position: static; padding: 16px 0 0; background: none; }
+  .article-page .article-cover { margin-bottom: 42px; }
+  .article-page .article-content, .reader-page .reader-body { font-size: 16px; line-height: 2.05; }
+  .article-page .article-content :global(h2), .reader-page .reader-body h2 { font-size: 25px; }
+  .article-page .article-content :global(blockquote), .reader-page .reader-body blockquote { padding: 14px 16px; }
+  .reader-page .reader-hero { margin-bottom: 38px; }
+  .reader-page .reader-back, .article-page .back-link { margin-bottom: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .markets-page .report-card, .article-page a, .reader-page a { transition: none !important; }
+}
