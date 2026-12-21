@@ -317,10 +317,10 @@ const nav = isFa
         <div class="panel-kicker">MARKET INTELLIGENCE / 01</div>
         <div class="discover-grid">
           <div class="panel-links">
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'ساختار بازار' : 'Market Structure'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'نقدینگی و پرایس اکشن' : 'Liquidity & Price Action'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'اقتصاد کلان' : 'Macroeconomics'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'مدیریت ریسک' : 'Risk Management'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/markets/crypto/'}><span>{isFa ? 'ساختار بازار' : 'Market Structure'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/markets/crypto/'}><span>{isFa ? 'نقدینگی و پرایس اکشن' : 'Liquidity & Price Action'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/markets/macro/'}><span>{isFa ? 'اقتصاد کلان' : 'Macroeconomics'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/risk-management/'}><span>{isFa ? 'مدیریت ریسک' : 'Risk Management'}</span><span>↗</span></a>
           </div>
           <div class="panel-image"><span class="panel-image-label">{isFa ? 'درک عمیق‌تر از حرکت بازار' : 'A deeper view of market movements'}</span></div>
         </div>
@@ -335,10 +335,10 @@ const nav = isFa
       <div class="panel-content" data-content="markets">
         <div class="panel-kicker">MARKET COVERAGE / 03</div>
         <div class="region-list">
-          <a href={`/${lang}/markets/`}>{isFa ? 'رمزارزها' : 'Digital Assets'} ↗</a>
-          <a href={`/${lang}/markets/`}>{isFa ? 'فارکس' : 'Foreign Exchange'} ↗</a>
-          <a href={`/${lang}/markets/`}>{isFa ? 'طلا و کالاها' : 'Gold & Commodities'} ↗</a>
-          <a href={`/${lang}/markets/`}>{isFa ? 'اقتصاد جهانی' : 'Global Macro'} ↗</a>
+          <a href={'/' + lang + '/markets/crypto/'}>{isFa ? 'رمزارزها' : 'Digital Assets'} ↗</a>
+          <a href={'/' + lang + '/markets/forex/'}>{isFa ? 'فارکس' : 'Foreign Exchange'} ↗</a>
+          <a href={'/' + lang + '/markets/gold/'}>{isFa ? 'طلا و کالاها' : 'Gold & Commodities'} ↗</a>
+          <a href={'/' + lang + '/markets/macro/'}>{isFa ? 'اقتصاد جهانی' : 'Global Macro'} ↗</a>
         </div>
       </div>
       <div class="panel-content" data-content="about">

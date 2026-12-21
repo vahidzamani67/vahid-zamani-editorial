@@ -11,6 +11,16 @@ export const GET: APIRoute = async () => {
     { path: '/en/', changefreq: 'weekly', priority: '1.0' },
     { path: '/fa/markets/', changefreq: 'daily', priority: '0.9' },
     { path: '/en/markets/', changefreq: 'daily', priority: '0.9' },
+    ...['crypto', 'forex', 'gold', 'macro'].flatMap((topic) => [
+      { path: '/fa/markets/' + topic + '/', changefreq: 'weekly', priority: '0.8' },
+      { path: '/en/markets/' + topic + '/', changefreq: 'weekly', priority: '0.8' }
+    ]),
+    { path: '/fa/risk-management/', changefreq: 'monthly', priority: '0.7' },
+    { path: '/en/risk-management/', changefreq: 'monthly', priority: '0.7' },
+    { path: '/fa/about/', changefreq: 'monthly', priority: '0.6' },
+    { path: '/en/about/', changefreq: 'monthly', priority: '0.6' },
+    { path: '/fa/editorial-policy/', changefreq: 'monthly', priority: '0.5' },
+    { path: '/en/editorial-policy/', changefreq: 'monthly', priority: '0.5' },
     ...posts.map((post) => {
       const fileName = post.id.split('/').pop() || post.id;
       const slug = post.data.slug || fileName.replace(/\.mdx?$/, '');

@@ -9,6 +9,10 @@ export function getStaticPaths() {
 }
 const { lang } = Astro.params;
 const fa = lang === 'fa';
+const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
+const hubUrl = new URL('/' + lang + '/markets/', siteOrigin).href;
+const topicList = [{slug:'crypto',fa:'رمزارزها',en:'Digital assets'},{slug:'forex',fa:'فارکس',en:'Foreign exchange'},{slug:'gold',fa:'طلا و کالاها',en:'Gold & commodities'},{slug:'macro',fa:'اقتصاد کلان',en:'Macroeconomics'}];
+const marketHubSchema = {'@context':'https://schema.org','@graph':[{'@type':'CollectionPage','@id':hubUrl+'#collection',name:fa?'بازارها':'Markets',description:fa?'مرجع موضوعی برای شناخت بازار رمزارز، فارکس، طلا و اقتصاد کلان.':'A topic hub for digital assets, FX, gold and macroeconomics.',url:hubUrl,inLanguage:fa?'fa-IR':'en'},{'@type':'ItemList',itemListElement:topicList.map((topic,index)=>({'@type':'ListItem',position:index+1,name:fa?topic.fa:topic.en,url:new URL('/'+lang+'/markets/'+topic.slug+'/',siteOrigin).href}))}]};
 let reports = [];
 try {
   const response = await fetch(CONTENT_API, { headers: { 'cache-control': 'no-cache' } });
@@ -47,7 +51,7 @@ const copy = fa ? {
   disclaimer: 'These reports are for educational and informational purposes only and are not investment advice or trading signals.'
 };
 ---
-<Base lang={lang} title={fa ? 'بازارها | وحید زمانی' : 'Markets | Vahid Zamani'} description={copy.intro}>
+<Base lang={lang} title={fa ? 'بازارها | وحید زمانی' : 'Markets | Vahid Zamani'} description={copy.intro} structuredData={marketHubSchema}>
   <main class="markets-page">
     <section class="markets-hero">
       <div class="shell">
@@ -57,6 +61,7 @@ const copy = fa ? {
         <div class="hero-rule"><span></span><small>{fa ? 'تحلیل مستقل · سناریو · انضباط' : 'INDEPENDENT RESEARCH · SCENARIOS · DISCIPLINE'}</small></div>
       </div>
     </section>
+    <section class="topic-hub shell" aria-labelledby="topic-hub-title"><div class="section-head"><div><div class="kicker">{fa ? 'موضوعات بازار' : 'EXPLORE BY TOPIC'}</div><h2 id="topic-hub-title">{fa ? 'از هر بازار، یک مسیر مستقل' : 'Explore each market in depth'}</h2></div></div><div class="topic-grid">{topicList.map((topic)=><a class="topic-card" href={'/'+lang+'/markets/'+topic.slug+'/'}><strong>{fa?topic.fa:topic.en}</strong><span>{fa?'مشاهده راهنمای موضوعی':'Explore topic'} ↗</span></a>)}<a class="topic-card" href={'/'+lang+'/risk-management/'}><strong>{fa?'مدیریت ریسک':'Risk management'}</strong><span>{fa?'چارچوب کنترل ریسک':'Risk framework'} ↗</span></a></div></section>
     <MarketSnapshot lang={lang} />
     <section class="reports shell">
       <div class="section-head">
@@ -158,4 +163,5 @@ body[dir="rtl"] .markets-hero h1, body[dir="rtl"] .report-card h3 { letter-spaci
 @media(max-width:900px) { .markets-hero { padding-top: 160px; } .reports { padding-top: 68px; } }
 @media(max-width:650px) { .markets-hero { padding: 138px 0 52px; } .markets-hero h1 { font-size: clamp(38px,10vw,52px); line-height: 1.45; } .markets-hero p { font-size: 12px; } .reports { padding-top: 56px; padding-bottom: 66px; } .report-card { min-height: 0; padding: 22px; } .report-card h3 { font-size: 21px; line-height: 1.7; } .report-card p { font-size: 12px; line-height: 1.95; } }
 
+.topic-hub{padding-top:55px;padding-bottom:35px}.topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.topic-card{display:flex;flex-direction:column;justify-content:space-between;gap:25px;min-height:130px;padding:20px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(17,37,51,.7),rgba(8,20,30,.8));transition:border-color .2s,transform .2s}.topic-card:hover{border-color:var(--gold);transform:translateY(-3px)}.topic-card strong{font-size:16px}.topic-card span{font-size:10px;color:var(--gold-light)}
 </style>
