@@ -44,11 +44,21 @@ for (const article of articles) {
       `const title = ${JSON.stringify(title)};`,
       `const description = ${JSON.stringify(description || title)};`,
       `const publishedAt = new Date(article.published_at || article.created_at);`,
-      `const articleImage = typeof article.cover_image === 'string' && article.cover_image.startsWith('https://') ? article.cover_image : undefined;`,
+      `const modifiedAt = new Date(article.updated_at || article.published_at || article.created_at);`,
+      `const isImageUrl = (value) => {
+        if (typeof value !== 'string') return false;
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:' && (/\\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname) || url.hostname === 'images.unsplash.com');
+        } catch { return false; }
+      };
+      const articleImage = isImageUrl(article.cover_image) ? article.cover_image : (slug.includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
+      const modifiedAt = new Date(article.updated_at || article.published_at || article.created_at);
+      article.cover_image = articleImage;`,
       `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://www.vzamani1988.ir').href;`,
-      `const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: publishedAt.toISOString(), author: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')}, ...(articleImage ? { image: articleImage } : {}) };`,
+      `const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: modifiedAt.toISOString(), author: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')}, ...(articleImage ? { image: articleImage } : {}) };`,
       '---',
-      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description} ogType="article" ogImage={articleImage} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://www.vzamani1988.ir").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://www.vzamani1988.ir").href}>',
+      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description} ogType="article" ogImage={new URL(articleImage, "https://www.vzamani1988.ir").href} ogImageAlt={title} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://www.vzamani1988.ir").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://www.vzamani1988.ir").href}>',
       '  <AdminArticle article={article} lang="' + lang + '" />',
       '</Base>',
       ''

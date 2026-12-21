@@ -1,9 +1,10 @@
 ---
 import ParticleField from '../components/three/ParticleField.astro';
 import { env } from 'node:process';
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, structuredData, noindex = false, alternateFa, alternateEn, faqData, showParticles = false } = Astro.props;
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, ogImageAlt: ogImageAltProp, structuredData, noindex = false, alternateFa, alternateEn, faqData, showParticles = false } = Astro.props;
 const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
 const ogImage = ogImageProp || new URL('/images/vahid-market-globe.avif', siteOrigin).href;
+const ogImageAlt = ogImageAltProp || (isFa ? 'وحید زمانی — پژوهش مستقل بازارهای مالی' : 'Vahid Zamani — independent financial market research');
 const deploymentBranch = env.CF_PAGES_BRANCH;
 const isPreviewBuild = Boolean(deploymentBranch && deploymentBranch !== 'main');
 const shouldNoindex = noindex || isPreviewBuild;
@@ -48,9 +49,12 @@ const nav = isFa
   <meta property="og:description" content={description} />
   <meta property="og:locale" content={isFa ? 'fa_IR' : 'en_US'} />
   <meta property="og:image" content={ogImage} />
-  <meta property="og:image:alt" content={isFa ? 'وحید زمانی — دیدگاه مستقل درباره بازارهای مالی' : 'Vahid Zamani — independent market perspectives'} />
+  <meta property="og:image:alt" content={ogImageAlt} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={ogImageAlt} />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
