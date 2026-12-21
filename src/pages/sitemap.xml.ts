@@ -24,7 +24,7 @@ export const GET: APIRoute = async () => {
     ...posts.map((post) => {
       const fileName = post.id.split('/').pop() || post.id;
       const slug = post.data.slug || fileName.replace(/\.mdx?$/, '');
-      return { path: `/${post.data.lang}/articles/${slug}/`, lastmod: post.data.date.toISOString(), changefreq: 'monthly', priority: '0.7' };
+      return { path: `/${post.data.lang}/articles/${slug}/`, lastmod: (post.data.updatedAt || post.data.date).toISOString(), changefreq: 'monthly', priority: '0.7' };
     }),
     ...Object.keys(generatedAdminPages).flatMap((file) => {
       const match = file.match(/^\.\/(fa|en)\/articles\/([a-z0-9-]+)\.astro$/);

@@ -10,6 +10,7 @@ const posts = defineCollection({
     updatedAt: z.coerce.date().optional(),
     lang: z.enum(['fa', 'en']),
     category: z.string(),
+    tags: z.array(z.string()).optional(),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     coverImage: z.string().optional(),
