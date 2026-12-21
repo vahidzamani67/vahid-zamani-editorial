@@ -21,6 +21,10 @@ export const GET: APIRoute = async () => {
     { path: '/en/about/', changefreq: 'monthly', priority: '0.6' },
     { path: '/fa/editorial-policy/', changefreq: 'monthly', priority: '0.5' },
     { path: '/en/editorial-policy/', changefreq: 'monthly', priority: '0.5' },
+    { path: '/fa/academy/', changefreq: 'monthly', priority: '0.8' },
+    { path: '/fa/academy/courses/money-and-value/', changefreq: 'monthly', priority: '0.8' },
+    { path: '/fa/academy/lessons/a1/', changefreq: 'monthly', priority: '0.7' },
+    { path: '/fa/academy/money-and-value/', changefreq: 'monthly', priority: '0.9' },
     ...posts.map((post) => {
       const fileName = post.id.split('/').pop() || post.id;
       const slug = post.data.slug || fileName.replace(/\.mdx?$/, '');
