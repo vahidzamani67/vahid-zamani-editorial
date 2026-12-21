@@ -5,7 +5,7 @@ const SITE = (import.meta.env.SITE || 'https://www.vzamani1988.ir').replace(/\/$
 const escapeXml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged);
   const items = posts
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
     .map((post) => {
