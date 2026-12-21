@@ -27,6 +27,7 @@ const {course}=Astro.props;
     </div></section>
     <section class="academy-section"><div class="academy-wrap">
       <div class="academy-section-head"><div><span class="academy-kicker">COURSE CONTENT</span><h2>سرفصل درس‌ها</h2></div><p>درس‌ها را به‌ترتیب دنبال کن؛ هرکدام یک مفهوم مشخص را با مثال و جمع‌بندی توضیح می‌دهد.</p></div>
+      {course.code === 'A' && <a class="academy-text-link" href="/fa/academy/money-and-value/">مشاهده نسخه تعاملی کامل دوره پول و ارزش ↗</a>}
       <div class="academy-lesson-list">
         {course.lessons.map(([code,title],i)=><a class="academy-lesson-row" href={`/fa/academy/lessons/${code.toLowerCase()}/`}>
           <span class="academy-lesson-number">{String(i+1).padStart(2,'0')}</span><span class="academy-lesson-code">{code}</span><strong>{title}</strong><span class="academy-lesson-duration">حدود ۶۰ ثانیه</span><b>↗</b>
