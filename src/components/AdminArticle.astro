@@ -5,10 +5,15 @@ const title = fa ? article.title_fa : article.title_en;
 const description = fa ? article.excerpt_fa : article.excerpt_en;
 const body = fa ? article.body_fa : article.body_en;
 const cover = article.cover_image;
-const validCover = typeof cover === 'string' && /^https?:\/\//i.test(cover) && (/^https:\/\/images\.unsplash\.com\//i.test(cover) || /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(cover));
+const coverUrl = typeof cover === 'string' ? (() => { try { return new URL(cover, 'https://www.vzamani1988.ir'); } catch { return null; } })() : null;
+const localCover = Boolean(coverUrl && coverUrl.origin === 'https://www.vzamani1988.ir' && (coverUrl.pathname.startsWith('/images/') || coverUrl.pathname.startsWith('/uploads/')) && ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'].some((ext) => coverUrl.pathname.toLowerCase().endsWith(ext)));
+const validCover = Boolean(coverUrl && coverUrl.protocol === 'https:' && (localCover || coverUrl.hostname === 'images.unsplash.com' || ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'].some((ext) => coverUrl.pathname.toLowerCase().endsWith(ext))));
 const rawDate = article.published_at || article.created_at;
 const dateValue = new Date(rawDate);
 const date = Number.isNaN(dateValue.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(dateValue);
+const rawUpdatedDate = article.updated_at || rawDate;
+const updatedValue = new Date(rawUpdatedDate);
+const updatedDate = Number.isNaN(updatedValue.valueOf()) ? date : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(updatedValue);
 
 const inlineParts = (value) => {
   const parts = [];
@@ -86,14 +91,15 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
   <div class="article-shell">
     <a class="back-link" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>
     <header class="article-hero">
-      <div class="article-kicker"><span>{fa ? 'یادداشت بازار' : 'Market Journal'}</span><i></i><span>{date}</span><i></i><span>{fa ? `${readingMinutes} دقیقه مطالعه` : `${readingMinutes} min read`}</span></div>
+      <div class="article-kicker"><span>{fa ? 'یادداشت بازار' : 'Market Journal'}</span><i></i><span>{date}</span><i></i><span>{fa ? 'به‌روزرسانی: ' + updatedDate : 'Updated: ' + updatedDate}</span><i></i><span>{fa ? 'مطالعه: ' + readingMinutes + ' دقیقه' : 'Read time: ' + readingMinutes + ' min'}</span></div>
       <h1>{title}</h1>
       {description && <p class="article-deck">{description}</p>}
       <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
     </header>
+    <section class="article-summary"><strong>{fa ? 'خلاصه این یادداشت' : 'At a glance'}</strong><p>{description}</p></section>
     {validCover && <figure class="article-cover"><img src={cover} alt={title} loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
     <div class="article-layout">
-      <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
+      <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><nav class="article-toc" id="article-toc" aria-label={fa ? 'فهرست مطالب' : 'Table of contents'}><strong>{fa ? 'فهرست مطالب' : 'IN THIS ARTICLE'}</strong><div></div></nav><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
       <article class="article-content">
         {blocks.map((block) => block.type === 'heading' ? (block.level === 3 ? <h3>{block.parts.map((part) => part.type === 'link' ? <a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</h3> : <h2>{block.parts.map((part) => part.type === 'link' ? <a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</h2>) : block.type === 'list' ? (block.ordered ? <ol>{block.items.map((item) => <li>{item.map((part) => part.type === 'link' ? <a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</li>)}</ol> : <ul>{block.items.map((item) => <li>{item.map((part) => part.type === 'link' ? <a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</li>)}</ul>) : block.type === 'quote' ? <blockquote>{block.parts.map((part) => part.type === 'link' ? <a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</blockquote> : block.type === 'rule' ? <hr /> : block.type === 'table' ? <div class="table-scroll"><table><tbody>{block.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody></table></div> : <p>{block.parts.map((part) => part.type === 'link' ? <a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</p>)}
         <div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div>
@@ -102,7 +108,23 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
     <footer class="article-footer"><span>{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</span><a href={`/${lang}/`}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></footer>
   </div>
 </main>
+<script>
+  const content = document.querySelector('.article-content');
+  const toc = document.querySelector('#article-toc');
+  const tocList = toc?.querySelector('div');
+  const headings = [...(content?.querySelectorAll('h2, h3') || [])];
+  headings.forEach((heading, index) => {
+    if (!heading.id) heading.id = 'article-section-' + (index + 1);
+    const link = document.createElement('a');
+    link.href = '#' + heading.id;
+    link.textContent = heading.textContent || '';
+    if (heading.tagName === 'H3') link.className = 'level-3';
+    tocList?.append(link);
+  });
+  if (!headings.length && toc) toc.hidden = true;
+</script>
 <style>
+.article-summary{max-width:900px;margin:0 auto 44px;padding:22px 26px;border-inline-start:2px solid var(--accent,#c6a66b);background:rgba(255,255,255,.035)}.article-summary strong{display:block;color:var(--accent,#c6a66b);font-size:13px;margin-bottom:7px}.article-summary p{margin:0;color:var(--muted);font-size:14px;line-height:2}.article-toc{display:grid;gap:8px;margin:16px 0 24px}.article-toc strong{font-size:10px;color:var(--accent,#c6a66b)}.article-toc a{font-size:11px;color:var(--muted);line-height:1.7}.article-toc .level-3{padding-inline-start:12px}
 .article-page{min-height:100vh;padding:clamp(110px,14vw,170px) 24px 70px;background:radial-gradient(ellipse at 50% 0%,rgba(55,116,145,.12),transparent 38%)}
 .article-shell{max-width:1160px;margin:auto;min-width:0}.back-link{display:inline-flex;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:52px;transition:color .2s}.back-link:hover{color:var(--text)}
 .article-hero{max-width:900px;margin:0 auto 54px;text-align:center}.article-kicker{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:11px;letter-spacing:.08em}.article-kicker i{width:3px;height:3px;border-radius:50%;background:var(--accent,#c6a66b)}

@@ -1,13 +1,14 @@
 ---
 import ParticleField from '../components/three/ParticleField.astro';
 import { env } from 'node:process';
-const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, structuredData, noindex = false, alternateFa, alternateEn, faqData, showParticles = false } = Astro.props;
+const { title = 'Vahid Zamani — Markets, Ideas & Discipline', description = 'Independent perspectives on financial markets, trading and risk.', lang = 'en', ogType = 'website', ogImage: ogImageProp, ogImageAlt: ogImageAltProp, structuredData, noindex = false, alternateFa, alternateEn, faqData, showParticles = false } = Astro.props;
 const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
 const ogImage = ogImageProp || new URL('/images/vahid-market-globe.avif', siteOrigin).href;
+const isFa = lang === 'fa';
+const ogImageAlt = ogImageAltProp || (isFa ? 'وحید زمانی — پژوهش مستقل بازارهای مالی' : 'Vahid Zamani — independent financial market research');
 const deploymentBranch = env.CF_PAGES_BRANCH;
 const isPreviewBuild = Boolean(deploymentBranch && deploymentBranch !== 'main');
 const shouldNoindex = noindex || isPreviewBuild;
-const isFa = lang === 'fa';
 const personId = `${siteOrigin}/#person`;
 const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: `${siteOrigin}/`, image: ogImage, description: isFa ? 'پژوهشگر مستقل بازارهای مالی و نویسنده یادداشت‌های تحلیلی درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.' : 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': `${siteOrigin}/#website`, url: `${siteOrigin}/`, name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
 const jsonLd = structuredData || defaultStructuredData;
@@ -48,9 +49,12 @@ const nav = isFa
   <meta property="og:description" content={description} />
   <meta property="og:locale" content={isFa ? 'fa_IR' : 'en_US'} />
   <meta property="og:image" content={ogImage} />
-  <meta property="og:image:alt" content={isFa ? 'وحید زمانی — دیدگاه مستقل درباره بازارهای مالی' : 'Vahid Zamani — independent market perspectives'} />
+  <meta property="og:image:alt" content={ogImageAlt} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={ogImageAlt} />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
@@ -313,10 +317,10 @@ const nav = isFa
         <div class="panel-kicker">MARKET INTELLIGENCE / 01</div>
         <div class="discover-grid">
           <div class="panel-links">
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'ساختار بازار' : 'Market Structure'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'نقدینگی و پرایس اکشن' : 'Liquidity & Price Action'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'اقتصاد کلان' : 'Macroeconomics'}</span><span>↗</span></a>
-            <a class="panel-link" href={`/${lang}/markets/`}><span>{isFa ? 'مدیریت ریسک' : 'Risk Management'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/markets/crypto/'}><span>{isFa ? 'ساختار بازار' : 'Market Structure'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/markets/crypto/'}><span>{isFa ? 'نقدینگی و پرایس اکشن' : 'Liquidity & Price Action'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/markets/macro/'}><span>{isFa ? 'اقتصاد کلان' : 'Macroeconomics'}</span><span>↗</span></a>
+            <a class="panel-link" href={'/' + lang + '/risk-management/'}><span>{isFa ? 'مدیریت ریسک' : 'Risk Management'}</span><span>↗</span></a>
           </div>
           <div class="panel-image"><span class="panel-image-label">{isFa ? 'درک عمیق‌تر از حرکت بازار' : 'A deeper view of market movements'}</span></div>
         </div>
@@ -331,10 +335,10 @@ const nav = isFa
       <div class="panel-content" data-content="markets">
         <div class="panel-kicker">MARKET COVERAGE / 03</div>
         <div class="region-list">
-          <a href={`/${lang}/markets/`}>{isFa ? 'رمزارزها' : 'Digital Assets'} ↗</a>
-          <a href={`/${lang}/markets/`}>{isFa ? 'فارکس' : 'Foreign Exchange'} ↗</a>
-          <a href={`/${lang}/markets/`}>{isFa ? 'طلا و کالاها' : 'Gold & Commodities'} ↗</a>
-          <a href={`/${lang}/markets/`}>{isFa ? 'اقتصاد جهانی' : 'Global Macro'} ↗</a>
+          <a href={'/' + lang + '/markets/crypto/'}>{isFa ? 'رمزارزها' : 'Digital Assets'} ↗</a>
+          <a href={'/' + lang + '/markets/forex/'}>{isFa ? 'فارکس' : 'Foreign Exchange'} ↗</a>
+          <a href={'/' + lang + '/markets/gold/'}>{isFa ? 'طلا و کالاها' : 'Gold & Commodities'} ↗</a>
+          <a href={'/' + lang + '/markets/macro/'}>{isFa ? 'اقتصاد جهانی' : 'Global Macro'} ↗</a>
         </div>
       </div>
       <div class="panel-content" data-content="about">
