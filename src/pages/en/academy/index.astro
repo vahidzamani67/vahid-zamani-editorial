@@ -1,0 +1,51 @@
+---
+import Base from '../../../layouts/Base.astro';
+const courses = [
+  { slug: 'money-and-value', title: 'Money and Value', description: 'Understand money, purchasing power, inflation, interest rates and the foundations of personal finance.' },
+  { slug: 'investing-basics', title: 'Investing Basics', description: 'Explore the relationship between risk, return, diversification and time.' },
+  { slug: 'understanding-markets', title: 'Understanding Markets', description: 'Learn how stock, FX, gold and digital-asset markets work.' },
+  { slug: 'mindset-and-safety', title: 'Mindset and Safety', description: 'Recognize leverage, scams, behavioral bias and position-sizing risks.' }
+];
+---
+<Base lang="en" title="Academy | Vahid Zamani" description="Practical financial literacy and market education, starting with the foundations.">
+  <main class="en-academy">
+    <section class="en-academy-hero">
+      <div class="en-academy-kicker">VZ / LEARNING</div>
+      <h1>Financial knowledge.<br /><em>Better decisions.</em></h1>
+      <p>Start with the foundations of money and markets. Four short learning paths introduce the concepts behind informed financial decisions.</p>
+      <div class="en-academy-meta"><span>Beginner level</span><span>20 short lessons</span><span>Free</span></div>
+    </section>
+    <section class="en-academy-content">
+      <div class="en-academy-heading"><span>LEARNING PATH / LEVEL 01</span><h2>Explore the courses</h2></div>
+      <div class="en-academy-grid">
+        {courses.map((course, index) => <article class="en-academy-card">
+          <span class="en-academy-index">0{index + 1}</span>
+          <h3>{course.title}</h3>
+          <p>{course.description}</p>
+          <a href={'/fa/academy/courses/' + course.slug + '/'}>Open Persian course ↗</a>
+        </article>)}
+      </div>
+      <p class="en-academy-note">The course lessons are currently available in Persian. This page provides an English overview; course links open the original Persian learning materials.</p>
+    </section>
+  </main>
+</Base>
+<style>
+.en-academy{min-height:100vh;background:radial-gradient(ellipse at 70% 0%,rgba(139,212,208,.1),transparent 38%),#07111b;color:#f3f5f4;padding:150px 24px 90px}
+.en-academy-hero,.en-academy-content{max-width:1120px;margin:0 auto}
+.en-academy-kicker,.en-academy-heading>span{color:#e3c58e;font-size:10px;letter-spacing:2.4px;font-weight:700}
+.en-academy-hero h1{font:600 clamp(44px,7vw,82px)/1.08 Georgia,serif;letter-spacing:-2px;margin:28px 0 20px}
+.en-academy-hero h1 em{color:#8bd4d0;font-weight:400}
+.en-academy-hero>p{max-width:620px;color:#aab8bd;font-size:16px;line-height:2}
+.en-academy-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.en-academy-meta span{border:1px solid rgba(255,255,255,.15);border-radius:99px;padding:8px 14px;color:#d4dddc;font-size:11px}
+.en-academy-content{margin-top:90px}
+.en-academy-heading h2{font:500 clamp(30px,4vw,44px)/1.2 Georgia,serif;margin:12px 0 28px}
+.en-academy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.en-academy-card{position:relative;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.035);padding:28px;min-height:220px}
+.en-academy-index{color:#8bd4d0;font-size:11px;letter-spacing:2px}
+.en-academy-card h3{font:600 23px/1.3 Georgia,serif;margin:22px 0 10px}
+.en-academy-card p{color:#aab8bd;font-size:13px;line-height:1.9;max-width:54ch}
+.en-academy-card a{display:inline-block;margin-top:14px;color:#e3c58e;font-size:12px;font-weight:700}
+.en-academy-note{margin-top:26px;color:#84959c;font-size:12px;line-height:1.9}
+@media(max-width:650px){.en-academy{padding:125px 18px 70px}.en-academy-grid{grid-template-columns:1fr}.en-academy-card{min-height:0;padding:23px}.en-academy-hero h1{font-size:clamp(40px,12vw,58px)}}
+</style>

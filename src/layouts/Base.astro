@@ -16,7 +16,8 @@ const faqJsonLd = Array.isArray(faqData) && faqData.length ? { '@context': 'http
 const localePath = Astro.url.pathname.replace(/^\/(fa|en)(?=\/|$)/, '') || '/';
 const hasStableCanonical = !Astro.url.pathname.endsWith('/read/');
 const canonicalUrl = hasStableCanonical && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const hasLocalePair = localePath === '/' || localePath === '/markets/';
+const pairedPaths = new Set(['/', '/markets/', '/markets/crypto/', '/markets/forex/', '/markets/gold/', '/markets/macro/', '/risk-management/', '/about/', '/editorial-policy/', '/academy/']);
+const hasLocalePair = pairedPaths.has(localePath);
 const faAlternate = hasLocalePair && Astro.site ? new URL(`/fa${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
 const enAlternate = hasLocalePair && Astro.site ? new URL(`/en${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
 const finalFaAlternate = alternateFa || faAlternate;
@@ -41,6 +42,8 @@ const nav = isFa
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#07111b" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Vahid Zamani Journal" href="/rss.xml" />
   <meta name="description" content={description} />
   <meta name="robots" content={shouldNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
   <meta property="og:site_name" content="Vahid Zamani" />
@@ -308,7 +311,7 @@ const nav = isFa
       </a>
       <nav class="desktop-nav" aria-label={isFa ? 'ناوبری اصلی' : 'Main navigation'}>
         {nav.map((item) => <button class="nav-trigger" type="button" data-menu={item.id} aria-expanded="false">{item.label}</button>)}
-        <a class="academy-nav-link" href="/fa/academy/">{isFa ? "آکادمی" : "Academy"} <span>↗</span></a>
+        <a class="academy-nav-link" href={isFa ? "/fa/academy/" : "/en/academy/"}>{isFa ? "آکادمی" : "Academy"} <span>↗</span></a>
       </nav>
       <div class="header-actions">
         <a class="language-link" href={isFa ? '/en/' : '/fa/'}>{isFa ? 'EN' : 'فا'}</a>
@@ -351,7 +354,7 @@ const nav = isFa
       </div>
     </div>
     <nav class="mobile-sheet" id="mobile-sheet" aria-label={isFa ? 'منوی موبایل' : 'Mobile navigation'}>
-      <a href="/fa/academy/">{isFa ? "آکادمی آموزشی" : "Persian Academy"} <span>↗</span></a>
+      <a href={isFa ? "/fa/academy/" : "/en/academy/"}>{isFa ? "آکادمی آموزشی" : "Academy"} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'کاوش و تحلیل‌ها' : 'Discover & Research'} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'یادداشت‌ها' : 'Journal'} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'بازارها' : 'Markets'} <span>↗</span></a>
