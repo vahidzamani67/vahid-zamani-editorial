@@ -9,8 +9,8 @@ const courses = [
  {code:'D',slug:'mindset-and-safety',title:'ذهنیت و ایمنی',lessons:[['D1','اهرم و چرا خطرناک است'],['D2','کلاهبرداری و سیگنال‌فروشی: نشانه‌های هشدار'],['D3','سوگیری‌های رفتاری (FOMO، زیان‌گریزی)'],['D4','حد ضرر و اندازه پوزیشن؛ مقدمه'],['D5','نقشه راه ادامه مسیر به سطح ۲']]},
 ];
 const lessons=courses.flatMap(course=>course.lessons.map(([code,title],index)=>({code,title,index,course})));
-export function getStaticPaths(){return lessons.map(lesson=>({params:{slug:lesson.code.toLowerCase()},props:{lesson}}));}
-const {lesson}=Astro.props;
+export function getStaticPaths(){return ['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','C1','C2','C3','C4','C5','D1','D2','D3','D4','D5'].map(code=>({params:{slug:code.toLowerCase()}}));}
+const lesson=courses.flatMap(course=>course.lessons.map(([code,title],index)=>({code,title,index,course}))).find(item=>item.code.toLowerCase()===Astro.params.slug);
 const isA1=lesson.code==='A1';
 const isA2=lesson.code==='A2';
 const narration='فرض کن امروز با ۱۰۰ هزار تومان یک سبد خرید کامل می‌خری. یک سال بعد، همان سبد می‌شود ۱۳۰ هزار تومان. پول تو تغییری نکرده، اما قدرت خریدش کم شده. اسم این اتفاق تورم است: بالا رفتن عمومی قیمت‌ها در طول زمان. تورم مثل نشتی کوچک در یک مخزن آب است. هر روز کمی کم می‌شود، ولی هیچ صدایی ندارد. در همین مثال، ۱۰۰ هزار تومانی که یک سال کنار گذاشتی، از نظر خرید حدود ۲۳ درصد از ارزشش را از دست داده است. پس پس‌انداز فقط نگه‌داشتن پول نیست. باید بازدهی‌ای نزدیک یا بیشتر از تورم داشته باشد. جمع‌بندی: تورم، دشمن بی‌صدای پولِ بی‌حرکت است.';
