@@ -52,8 +52,8 @@ for (const article of articles) {
           return url.protocol === 'https:' && (/\\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname) || url.hostname === 'images.unsplash.com');
         } catch { return false; }
       };
-      const articleImage = isImageUrl(article.cover_image) ? article.cover_image : (slug.includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
-      const modifiedAt = new Date(article.updated_at || article.published_at || article.created_at);
+      const articleImage = isImageUrl(article.cover_image) ? article.cover_image : (String(article.slug || '').toLowerCase().includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
+
       article.cover_image = articleImage;`,
       `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://www.vzamani1988.ir').href;`,
       `const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: modifiedAt.toISOString(), author: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')}, ...(articleImage ? { image: articleImage } : {}) };`,
