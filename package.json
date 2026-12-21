@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/sync-admin-content.mjs",
+    "prebuild": "node scripts/sync-admin-content.mjs && node scripts/sync-academy-artifact.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },
