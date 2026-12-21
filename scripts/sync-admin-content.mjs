@@ -49,14 +49,14 @@ for (const article of articles) {
         if (typeof value !== 'string') return false;
         try {
           const url = new URL(value);
-          return url.protocol === 'https:' && (/\\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname) || url.hostname === 'images.unsplash.com');
+          return (url.protocol === 'https:' && (/\\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname) || url.hostname === 'images.unsplash.com')) || (url.origin === 'https://www.vzamani1988.ir' && /^\\/(?:images|uploads)\\/.+\\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname));
         } catch { return false; }
       };
       const articleImage = isImageUrl(article.cover_image) ? article.cover_image : (String(article.slug || '').toLowerCase().includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
 
       article.cover_image = articleImage;`,
       `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://www.vzamani1988.ir').href;`,
-      `const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: modifiedAt.toISOString(), author: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, publisher: { '@type': 'Person', name: 'Vahid Zamani', url: 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')}, ...(articleImage ? { image: articleImage } : {}) };`,
+      `const articleSchema = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: modifiedAt.toISOString(), wordCount: String(article['body_' + lang] || '').trim().split(/\\s+/).filter(Boolean).length, keywords: [article.category || 'Financial markets'], about: [{ '@type': 'Thing', name: article.category || 'Financial markets' }], articleSection: article.category || 'Financial markets', image: articleImage, author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')} }, { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [ { '@type': 'ListItem', position: 1, name: lang === 'fa' ? 'خانه' : 'Home', item: 'https://www.vzamani1988.ir/' + lang + '/' }, { '@type': 'ListItem', position: 2, name: lang === 'fa' ? 'یادداشت‌ها' : 'Journal', item: 'https://www.vzamani1988.ir/' + lang + '/#journal' }, { '@type': 'ListItem', position: 3, name: title, item: canonical } ] } ] };`,
       '---',
       '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description} ogType="article" ogImage={new URL(articleImage, "https://www.vzamani1988.ir").href} ogImageAlt={title} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://www.vzamani1988.ir").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://www.vzamani1988.ir").href}>',
       '  <AdminArticle article={article} lang="' + lang + '" />',

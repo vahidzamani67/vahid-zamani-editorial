@@ -5,7 +5,7 @@ const title = fa ? article.title_fa : article.title_en;
 const description = fa ? article.excerpt_fa : article.excerpt_en;
 const body = fa ? article.body_fa : article.body_en;
 const cover = article.cover_image;
-const validCover = typeof cover === 'string' && /^https?:\/\//i.test(cover) && (/^https:\/\/images\.unsplash\.com\//i.test(cover) || /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(cover));
+const validCover = typeof cover === 'string' && (/^\\/(?:images|uploads)\\/.+\\.(?:png|jpe?g|webp|gif|avif|svg)(?:\\?.*)?$/i.test(cover) || (/^https?:\\/\\//i.test(cover) && (/^https:\\/\\/images\\.unsplash\\.com\\//i.test(cover) || /\\.(png|jpe?g|webp|gif|avif|svg)(\\?.*)?$/i.test(cover))));
 const rawDate = article.published_at || article.created_at;
 const dateValue = new Date(rawDate);
 const date = Number.isNaN(dateValue.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(dateValue);
