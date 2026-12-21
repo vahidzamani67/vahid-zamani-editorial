@@ -104,6 +104,9 @@ const nav = isFa
     .language-link { color: rgba(245,248,247,.78); font-size: 10px; letter-spacing: 1px; padding: 10px 12px; }
     .contact-pill { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 11px 19px; background: #f1eee7; color: #0b1720; font-size: 10px; font-weight: 800; letter-spacing: .3px; transition: transform .25s ease, background .25s ease; }
     .contact-pill:hover { transform: translateY(-2px); background: var(--gold-light); }
+    .academy-nav-link { display:inline-flex; align-items:center; gap:7px; padding:10px 16px; border:1px solid rgba(198,163,107,.42); border-radius:999px; color:var(--gold-light); font-size:11px; font-weight:700; white-space:nowrap; transition:background .2s ease,border-color .2s ease,color .2s ease; }
+    .academy-nav-link:hover { background:rgba(198,163,107,.13); border-color:rgba(227,197,142,.75); color:#fff; }
+    .academy-nav-link span { font-size:13px; }
     .menu-toggle { display: none; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(8,18,28,.55); color: white; padding: 11px 17px; cursor: pointer; backdrop-filter: blur(16px); }
     .morph-panel { position: absolute; top: 76px; left: 50%; transform: translateX(-50%) translateY(10px); width: 520px; min-height: 245px; border: 1px solid rgba(255,255,255,.16); border-radius: 23px; background: rgba(7,17,27,.82); box-shadow: 0 28px 90px rgba(0,0,0,.36); backdrop-filter: blur(26px) saturate(140%); -webkit-backdrop-filter: blur(26px) saturate(140%); padding: 23px; opacity: 0; visibility: hidden; pointer-events: none; transition: width .42s cubic-bezier(.2,.8,.2,1), min-height .42s cubic-bezier(.2,.8,.2,1), opacity .22s ease, transform .35s cubic-bezier(.2,.8,.2,1), visibility .22s; overflow: hidden; }
     .morph-panel.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(-50%) translateY(0); }
@@ -301,6 +304,7 @@ const nav = isFa
       </a>
       <nav class="desktop-nav" aria-label={isFa ? 'ناوبری اصلی' : 'Main navigation'}>
         {nav.map((item) => <button class="nav-trigger" type="button" data-menu={item.id} aria-expanded="false">{item.label}</button>)}
+        <a class="academy-nav-link" href="/fa/academy/">{isFa ? "آکادمی" : "Academy"} <span>↗</span></a>
       </nav>
       <div class="header-actions">
         <a class="language-link" href={isFa ? '/en/' : '/fa/'}>{isFa ? 'EN' : 'فا'}</a>
@@ -343,6 +347,7 @@ const nav = isFa
       </div>
     </div>
     <nav class="mobile-sheet" id="mobile-sheet" aria-label={isFa ? 'منوی موبایل' : 'Mobile navigation'}>
+      <a href="/fa/academy/">{isFa ? "آکادمی آموزشی" : "Persian Academy"} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'کاوش و تحلیل‌ها' : 'Discover & Research'} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'یادداشت‌ها' : 'Journal'} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'بازارها' : 'Markets'} <span>↗</span></a>

@@ -1,0 +1,33 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import '../../../../styles/academy.css';
+
+const courses = [
+ { code:'A', slug:'money-and-value', title:'پول و ارزش', subtitle:'درک پول، قدرت خرید و پایه‌های تصمیم مالی', lessons:[['A1','پول چیست و چرا ارزشش تغییر می‌کند'],['A2','تورم: کاهش بی‌صدای قدرت خرید'],['A3','نرخ بهره و ارزش زمانی پول'],['A4','درآمد، هزینه و پس‌انداز: بودجه‌بندی ساده'],['A5','صندوق اضطراری']] },
+ { code:'B', slug:'investing-basics', title:'سرمایه‌گذاری یعنی چه؟', subtitle:'شناخت رابطه ریسک، بازده و زمان', lessons:[['B1','پس‌انداز، سرمایه‌گذاری و سفته‌بازی؛ تفاوت‌ها'],['B2','ریسک و بازده'],['B3','تنوع‌بخشی'],['B4','بهره مرکب'],['B5','افق زمانی']] },
+ { code:'C', slug:'understanding-markets', title:'آشنایی با بازارها', subtitle:'شناخت ابزارها و محیط‌های مالی', lessons:[['C1','بازار سهام'],['C2','بازار ارز'],['C3','طلا و کالاها'],['C4','رمزارزها'],['C5','کارگزار، صرافی و حساب معاملاتی']] },
+ { code:'D', slug:'mindset-and-safety', title:'ذهنیت و ایمنی', subtitle:'قبل از معامله، ریسک را بشناس', lessons:[['D1','اهرم و چرا خطرناک است'],['D2','کلاهبرداری و سیگنال‌فروشی: نشانه‌های هشدار'],['D3','سوگیری‌های رفتاری (FOMO، زیان‌گریزی)'],['D4','حد ضرر و اندازه پوزیشن؛ مقدمه'],['D5','نقشه راه ادامه مسیر به سطح ۲']] },
+];
+export function getStaticPaths(){ return courses.map((course)=>({params:{slug:course.slug},props:{course}})); }
+const {course}=Astro.props;
+---
+<Base lang="fa" title={`${course.title} | آکادمی وحید زمانی`} description={course.subtitle}>
+  <main class="academy-page academy-inner-page" dir="rtl">
+    <section class="academy-course-hero"><div class="academy-wrap">
+      <a class="academy-back" href="/fa/academy/">← بازگشت به آکادمی</a>
+      <div class="academy-eyebrow"><span>COURSE / {course.code}</span><i></i> سطح اول · سواد مالی</div>
+      <span class="academy-large-code">{course.code}</span>
+      <h1>{course.title}</h1><p>{course.subtitle}</p>
+      <div class="academy-hero-meta"><span>۵ درس</span><span>پیش‌نیاز: {course.code==='A'?'بدون پیش‌نیاز': 'تکمیل دوره قبلی'}</span></div>
+    </div></section>
+    <section class="academy-section"><div class="academy-wrap">
+      <div class="academy-section-head"><div><span class="academy-kicker">COURSE CONTENT</span><h2>سرفصل درس‌ها</h2></div><p>درس‌ها را به‌ترتیب دنبال کن؛ هرکدام یک مفهوم مشخص را با مثال و جمع‌بندی توضیح می‌دهد.</p></div>
+      <div class="academy-lesson-list">
+        {course.lessons.map(([code,title],i)=><a class="academy-lesson-row" href={`/fa/academy/lessons/${code.toLowerCase()}/`}>
+          <span class="academy-lesson-number">{String(i+1).padStart(2,'0')}</span><span class="academy-lesson-code">{code}</span><strong>{title}</strong><span class="academy-lesson-duration">حدود ۶۰ ثانیه</span><b>↗</b>
+        </a>)}
+      </div>
+      <a class="academy-text-link" href="/fa/academy/">بازگشت به همه دوره‌ها ↗</a>
+    </div></section>
+  </main>
+</Base>
