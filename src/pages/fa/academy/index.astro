@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/academy.css';
+
+const courses = [
+  { code:'A', slug:'money-and-value', title:'پول و ارزش', subtitle:'درک پول، قدرت خرید و پایه‌های تصمیم مالی', description:'از تعریف پول تا تورم، نرخ بهره، بودجه‌بندی و صندوق اضطراری.', lessons:5, duration:'۵ درس کوتاه' },
+  { code:'B', slug:'investing-basics', title:'سرمایه‌گذاری یعنی چه؟', subtitle:'شناخت رابطه ریسک، بازده و زمان', description:'تفاوت پس‌انداز و سرمایه‌گذاری، تنوع‌بخشی و بهره مرکب.', lessons:5, duration:'۵ درس کوتاه' },
+  { code:'C', slug:'understanding-markets', title:'آشنایی با بازارها', subtitle:'شناخت ابزارها و محیط‌های مالی', description:'بازار سهام، ارز، طلا، رمزارز و نقش کارگزار و صرافی.', lessons:5, duration:'۵ درس کوتاه' },
+  { code:'D', slug:'mindset-and-safety', title:'ذهنیت و ایمنی', subtitle:'قبل از معامله، ریسک را بشناس', description:'اهرم، کلاهبرداری، سوگیری‌های رفتاری و اندازه پوزیشن.', lessons:5, duration:'۵ درس کوتاه' },
+];
+---
+<Base lang="fa" title="آکادمی | وحید زمانی" description="آموزش سواد مالی و شناخت بازارها با درس‌های کوتاه، موشن‌گرافیک و تمرین‌های کاربردی.">
+  <main class="academy-page" dir="rtl">
+    <section class="academy-hero">
+      <div class="academy-wrap">
+        <div class="academy-eyebrow"><span>VZ / LEARNING</span><i></i> آکادمی آموزشی</div>
+        <h1>دانش مالی؛<br /><em>پایه‌ی تصمیم بهتر.</em></h1>
+        <p>یادگیری بازارهای مالی را از مفاهیم پایه شروع کن؛ قدم‌به‌قدم، با درس‌های کوتاه، مثال‌های ملموس و تمرین‌های کاربردی.</p>
+        <div class="academy-hero-meta"><span>سطح مقدماتی</span><span>۲۰ درس کوتاه</span><span>رایگان</span></div>
+      </div>
+      <div class="academy-hero-index">ACADEMY / 001</div>
+    </section>
+    <section class="academy-section">
+      <div class="academy-wrap">
+        <div class="academy-section-head"><div><span class="academy-kicker">LEARNING PATH / LEVEL 01</span><h2>مسیر یادگیری</h2></div><p>چهار دوره‌ی پیوسته؛ از شناخت پول تا تصمیم‌گیری مسئولانه در بازارهای مالی.</p></div>
+        <div class="academy-course-grid">
+          {courses.map((course) => <a class="academy-course-card" href={`/fa/academy/courses/${course.slug}/`}>
+            <div class="academy-course-top"><span class="academy-course-code">{course.code}</span><span class="academy-course-count">{course.duration}</span></div>
+            <div><h3>{course.title}</h3><span class="academy-course-subtitle">{course.subtitle}</span><p>{course.description}</p></div>
+            <div class="academy-course-bottom"><span>مشاهده سرفصل‌ها</span><b>↗</b></div>
+          </a>)}
+        </div>
+        <div class="academy-note"><span>یادگیری با مسئولیت</span><p>محتوای آکادمی آموزشی است و توصیه سرمایه‌گذاری یا سیگنال معاملاتی محسوب نمی‌شود. مثال‌ها بر پایه داده‌های نمونه هستند.</p></div>
+      </div>
+    </section>
+  </main>
+</Base>
