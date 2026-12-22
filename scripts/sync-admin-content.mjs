@@ -64,7 +64,7 @@ for (const article of articles) {
       ''
     ].join('\n');
     await writeFile(routePath, pageSource, 'utf8');
-    generatedRoutes.push(relativePath);
+    generatedRoutes.push({ path: '/' + lang + '/articles/' + slug + '/', slug, lang, title, description: description || title, publishedAt: publishedAt.toISOString(), updatedAt: modifiedAt.toISOString(), category: article.category || 'Market Journal' });
   }
 }
 
