@@ -24,6 +24,7 @@ export const GET: APIRoute = async () => {
     { path: '/fa/editorial-policy/', changefreq: 'monthly', priority: '0.5' },
     { path: '/en/editorial-policy/', changefreq: 'monthly', priority: '0.5' },
     { path: '/fa/academy/', changefreq: 'monthly', priority: '0.8' },
+    { path: '/fa/academy/trading-plan-workshop/', changefreq: 'weekly', priority: '0.9' },
     { path: '/en/academy/', changefreq: 'monthly', priority: '0.8' },
     ...academyCourses.flatMap((slug) => [
       { path: '/fa/academy/courses/' + slug + '/', changefreq: 'monthly', priority: '0.7' }
