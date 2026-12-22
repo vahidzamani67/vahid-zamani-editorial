@@ -62,7 +62,15 @@ const terminalSchema = {
           symbol="BINANCE:BTCUSDT"
           interval="60"
           timezone="Etc/UTC"
+          chart-type="candles"
           theme="dark"
+          allow-symbol-change="true"
+          show-drawing-toolbar="true"
+          show-date-ranges="true"
+          hide-volume="false"
+          hide-snapshot-button="false"
+          watchlist="BINANCE:BTCUSDT,BINANCE:ETHUSDT,BINANCE:BNBUSDT,BINANCE:SOLUSDT,BINANCE:XRPUSDT,BINANCE:ADAUSDT,BINANCE:DOGEUSDT,BINANCE:LINKUSDT"
+          studies='["Volume@tv-basicstudies","Relative Strength Index@tv-basicstudies","MACD@tv-basicstudies"]'
         >
           <div class="chart-placeholder" role="status">
             <span class="loading-indicator"></span>
