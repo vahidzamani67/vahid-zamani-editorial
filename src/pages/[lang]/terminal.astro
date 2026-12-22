@@ -92,6 +92,8 @@ const terminalSchema = {
           <div class="terminal-toggles">
             <label class="toggle"><input id="toggle-volume" type="checkbox" checked /><span>{copy.volume}</span></label>
             <label class="toggle"><input id="toggle-ema" type="checkbox" checked /><span>{copy.ema}</span></label>
+            <label class="toggle"><input id="toggle-rsi" type="checkbox" checked /><span>RSI 14</span></label>
+            <label class="toggle"><input id="toggle-macd" type="checkbox" checked /><span>MACD 12/26/9</span></label>
           </div>
           <div class="terminal-status" id="terminal-status" role="status" aria-live="polite">
             <span class="status-dot"></span><span id="status-label">{copy.loading}</span>
@@ -109,6 +111,16 @@ const terminalSchema = {
           <div class="chart-overlay" id="chart-overlay"><span class="loader"></span><span id="overlay-label">{copy.loading}</span></div>
         </div>
         <div class="chart-legend"><span class="legend-candle"></span><span>{fa ? 'کندل قیمت' : 'Candles'}</span><span class="legend-ema"></span><span>EMA 20</span><span class="legend-volume"></span><span>{copy.volume}</span></div>
+        <div class="indicator-panels">
+          <section class="indicator-panel" id="rsi-panel" aria-label="RSI 14">
+            <div class="indicator-heading"><strong>RSI 14</strong><span>{fa ? 'محدوده‌های مرجع ۳۰ و ۷۰' : 'Reference levels: 30 / 70'}</span></div>
+            <div id="rsi-chart" class="indicator-chart"></div>
+          </section>
+          <section class="indicator-panel" id="macd-panel" aria-label="MACD 12 26 9">
+            <div class="indicator-heading"><strong>MACD 12 / 26 / 9</strong><span>{fa ? 'خط MACD، خط سیگنال و هیستوگرام' : 'MACD line, signal line and histogram'}</span></div>
+            <div id="macd-chart" class="indicator-chart"></div>
+          </section>
+        </div>
       </section>
 
       <div class="terminal-footer">
@@ -151,13 +163,19 @@ const terminalSchema = {
 .loader{width:17px;height:17px;border:2px solid rgba(128,216,206,.2);border-top-color:#80d8ce;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .chart-legend{display:flex;align-items:center;gap:8px;padding:8px 22px 16px;color:#8fa4a8;font-size:9px}
+.indicator-panels{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid rgba(151,190,195,.12)}
+.indicator-panel{padding:12px 16px 10px;border-bottom:1px solid rgba(151,190,195,.1)}
+.indicator-panel.is-hidden{display:none}
+.indicator-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 8px;color:#dce8e5;font-size:10px}
+.indicator-heading span{color:#71878d;font-size:9px}
+.indicator-chart{width:100%;height:145px}
 .chart-legend>span:nth-child(2),.chart-legend>span:nth-child(4),.chart-legend>span:nth-child(6){margin-inline-end:14px}
 .legend-candle{width:12px;height:2px;background:#70d7b5}.legend-ema{width:14px;height:2px;background:#d7b878}.legend-volume{width:12px;height:7px;background:rgba(112,215,181,.5)}
 .terminal-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:22px 2px 0;color:#83999e;font-size:10px}
 .terminal-footer a{color:#8bd9d0}.terminal-disclaimer{max-width:940px;margin:25px auto 0;color:#71858b;font-size:10px;line-height:2;text-align:center}
 [dir=rtl] .terminal-page{font-family:'Vazirmatn',sans-serif}
 [dir=rtl] .terminal-heading h1{font-family:'Vazirmatn',sans-serif;letter-spacing:0}
-@media(max-width:720px){.terminal-page{padding-top:120px}.terminal-shell{width:calc(100% - 24px)}.terminal-toolbar{gap:12px;padding:14px}.terminal-status{width:100%;margin:0;padding:4px 0 0}.market-readout{gap:16px;padding:14px}.market-readout strong{font-size:15px}#last-price{font-size:19px}.readout-source{display:none}.chart-wrap{height:390px;padding:8px 6px 0}.chart-overlay{inset:8px 6px 0}.terminal-heading{margin-bottom:24px}.terminal-footer{font-size:9px}}
+@media(max-width:720px){.terminal-page{padding-top:120px}.terminal-shell{width:calc(100% - 24px)}.terminal-toolbar{gap:12px;padding:14px}.terminal-status{width:100%;margin:0;padding:4px 0 0}.market-readout{gap:16px;padding:14px}.market-readout strong{font-size:15px}#last-price{font-size:19px}.readout-source{display:none}.chart-wrap{height:390px;padding:8px 6px 0}.chart-overlay{inset:8px 6px 0}.indicator-panel{padding:10px 8px}.indicator-chart{height:130px}.indicator-heading span{font-size:8px}.terminal-heading{margin-bottom:24px}.terminal-footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.loader{animation:none}.chart-overlay{transition:none}}
 </style>
 
@@ -176,20 +194,36 @@ if (root instanceof HTMLElement) {
   const updateLabel = $('last-update');
   const volumeToggle = $('toggle-volume');
   const emaToggle = $('toggle-ema');
+  const rsiToggle = $('toggle-rsi');
+  const macdToggle = $('toggle-macd');
   let chart;
+  let rsiChart;
+  let macdChart;
   let candleSeries;
   let volumeSeries;
   let emaSeries;
+  let rsiSeries;
+  let rsiLowSeries;
+  let rsiHighSeries;
+  let macdHistogram;
+  let macdLine;
+  let signalLine;
+  let candles = [];
   let socket;
   let activeRun = 0;
   let resizeObserver;
   let libraryPromise;
+  let reconnectTimer;
+  let reconnectAttempts = 0;
+  let allowReconnect = true;
+  let syncingRange = false;
 
   const messages = {
     loading: fa ? 'در حال دریافت داده بازار…' : 'Loading market data…',
     live: fa ? 'داده زنده' : 'LIVE DATA',
     waiting: fa ? 'در انتظار داده' : 'WAITING FOR DATA',
-    error: fa ? 'دریافت داده ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.' : 'Market data could not be loaded. Check your connection and retry.'
+    error: fa ? 'دریافت داده ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.' : 'Market data could not be loaded. Check your connection and retry.',
+    reconnecting: fa ? 'اتصال قطع شد؛ تلاش مجدد…' : 'Connection lost; reconnecting…'
   };
   const formatPrice = value => new Intl.NumberFormat(fa ? 'fa-IR' : 'en-US', {maximumFractionDigits: value < 1 ? 5 : 2}).format(value);
   const setStatus = (kind, label) => {
@@ -201,51 +235,112 @@ if (root instanceof HTMLElement) {
     overlayLabel.textContent = label;
     overlay.classList.toggle('is-hidden', !visible);
   };
-  const ema = (data, period = 20) => {
+  const emaValues = (values, period) => {
     const alpha = 2 / (period + 1);
     let value;
-    return data.map((bar, index) => {
-      value = index === 0 ? bar.close : bar.close * alpha + value * (1 - alpha);
-      return {time: bar.time, value};
+    return values.map((point, index) => {
+      value = index === 0 ? point.value : point.value * alpha + value * (1 - alpha);
+      return {time: point.time, value};
     });
+  };
+  const ema = (bars, period = 20) => emaValues(bars.map(bar => ({time: bar.time, value: bar.close})), period);
+  const calculateRsi = (bars, period = 14) => {
+    if (bars.length <= period) return [];
+    let gain = 0;
+    let loss = 0;
+    for (let i = 1; i <= period; i++) {
+      const change = bars[i].close - bars[i - 1].close;
+      gain += Math.max(change, 0);
+      loss += Math.max(-change, 0);
+    }
+    let averageGain = gain / period;
+    let averageLoss = loss / period;
+    const result = [{time: bars[period].time, value: averageLoss === 0 ? 100 : 100 - 100 / (1 + averageGain / averageLoss)}];
+    for (let i = period + 1; i < bars.length; i++) {
+      const change = bars[i].close - bars[i - 1].close;
+      averageGain = (averageGain * (period - 1) + Math.max(change, 0)) / period;
+      averageLoss = (averageLoss * (period - 1) + Math.max(-change, 0)) / period;
+      const value = averageLoss === 0 ? 100 : 100 - 100 / (1 + averageGain / averageLoss);
+      result.push({time: bars[i].time, value});
+    }
+    return result;
+  };
+  const calculateMacd = (bars) => {
+    const points = bars.map(bar => ({time: bar.time, value: bar.close}));
+    const fast = emaValues(points, 12);
+    const slow = emaValues(points, 26);
+    const line = fast.slice(25).map((point, index) => ({time: point.time, value: point.value - slow[index + 25].value}));
+    const signal = emaValues(line, 9);
+    const histogram = line.slice(signal.length - line.length).map((point, index) => ({time: point.time, value: point.value - signal[index].value}));
+    return {line, signal, histogram};
   };
   const loadLibrary = () => {
     if (!libraryPromise) libraryPromise = import('https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.8/+esm');
     return libraryPromise;
   };
-  const makeChart = async () => {
-    const {createChart, CandlestickSeries, HistogramSeries, LineSeries, ColorType} = await loadLibrary();
-    const host = $('market-chart');
-    chart = createChart(host, {
-      width: host.clientWidth,
-      height: host.clientHeight,
-      layout: {background: {type: ColorType.Solid, color: '#0b1b28'}, textColor: '#91a6ab', fontFamily: 'DM Sans, sans-serif'},
-      grid: {vertLines: {color: 'rgba(145,166,171,.07)'}, horzLines: {color: 'rgba(145,166,171,.07)'}},
-      rightPriceScale: {borderColor: 'rgba(145,166,171,.16)'},
-      timeScale: {borderColor: 'rgba(145,166,171,.16)', timeVisible: true, secondsVisible: false},
-      crosshair: {vertLine: {color: 'rgba(128,216,206,.35)'}, horzLine: {color: 'rgba(128,216,206,.25)'}},
-      localization: {locale: fa ? 'fa-IR' : 'en-US'}
+  const chartOptions = (host, height) => ({
+    width: host.clientWidth,
+    height,
+    layout: {background: {type: 'solid', color: '#0b1b28'}, textColor: '#91a6ab', fontFamily: 'DM Sans, sans-serif'},
+    grid: {vertLines: {color: 'rgba(145,166,171,.07)'}, horzLines: {color: 'rgba(145,166,171,.07)'}},
+    rightPriceScale: {borderColor: 'rgba(145,166,171,.16)'},
+    timeScale: {borderColor: 'rgba(145,166,171,.16)', timeVisible: true, secondsVisible: false},
+    crosshair: {vertLine: {color: 'rgba(128,216,206,.35)'}, horzLine: {color: 'rgba(128,216,206,.25)'}},
+    localization: {locale: fa ? 'fa-IR' : 'en-US'}
+  });
+  const syncCharts = (source, target) => {
+    source.timeScale().subscribeVisibleLogicalRangeChange(range => {
+      if (!range || syncingRange) return;
+      syncingRange = true;
+      target.timeScale().setVisibleLogicalRange(range);
+      syncingRange = false;
     });
+  };
+  const makeChart = async () => {
+    const {createChart, CandlestickSeries, HistogramSeries, LineSeries} = await loadLibrary();
+    const host = $('market-chart');
+    chart = createChart(host, chartOptions(host, host.clientHeight));
     candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: '#70d7b5', downColor: '#e18475',
       borderUpColor: '#70d7b5', borderDownColor: '#e18475',
       wickUpColor: '#70d7b5', wickDownColor: '#e18475'
     });
-    volumeSeries = chart.addSeries(HistogramSeries, {
-      priceFormat: {type: 'volume'}, priceScaleId: '',
-      lastValueVisible: false, priceLineVisible: false
-    });
+    volumeSeries = chart.addSeries(HistogramSeries, {priceFormat: {type: 'volume'}, priceScaleId: '', lastValueVisible: false, priceLineVisible: false});
     volumeSeries.priceScale().applyOptions({scaleMargins: {top: .82, bottom: 0}});
-    emaSeries = chart.addSeries(LineSeries, {
-      color: '#d7b878', lineWidth: 2, lastValueVisible: false, priceLineVisible: false
-    });
+    emaSeries = chart.addSeries(LineSeries, {color: '#d7b878', lineWidth: 2, lastValueVisible: false, priceLineVisible: false});
+
+    const rsiHost = $('rsi-chart');
+    rsiChart = createChart(rsiHost, chartOptions(rsiHost, rsiHost.clientHeight));
+    rsiSeries = rsiChart.addSeries(LineSeries, {color: '#80d8ce', lineWidth: 2, lastValueVisible: false, priceLineVisible: false});
+    rsiLowSeries = rsiChart.addSeries(LineSeries, {color: 'rgba(225,132,117,.55)', lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false});
+    rsiHighSeries = rsiChart.addSeries(LineSeries, {color: 'rgba(225,132,117,.55)', lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false});
+
+    const macdHost = $('macd-chart');
+    macdChart = createChart(macdHost, chartOptions(macdHost, macdHost.clientHeight));
+    macdHistogram = macdChart.addSeries(HistogramSeries, {lastValueVisible: false, priceLineVisible: false});
+    macdLine = macdChart.addSeries(LineSeries, {color: '#80d8ce', lineWidth: 2, lastValueVisible: false, priceLineVisible: false});
+    signalLine = macdChart.addSeries(LineSeries, {color: '#d7b878', lineWidth: 2, lastValueVisible: false, priceLineVisible: false});
+
+    syncCharts(chart, rsiChart);
+    syncCharts(chart, macdChart);
+    syncCharts(rsiChart, chart);
+    syncCharts(macdChart, chart);
     resizeObserver = new ResizeObserver(entries => {
-      const box = entries[0]?.contentRect;
-      if (box && chart) chart.applyOptions({width: box.width, height: box.height});
+      for (const entry of entries) {
+        const target = entry.target;
+        const width = entry.contentRect.width;
+        if (target.id === 'market-chart') chart?.applyOptions({width, height: entry.contentRect.height});
+        if (target.id === 'rsi-chart') rsiChart?.applyOptions({width, height: entry.contentRect.height});
+        if (target.id === 'macd-chart') macdChart?.applyOptions({width, height: entry.contentRect.height});
+      }
     });
     resizeObserver.observe(host);
+    resizeObserver.observe(rsiHost);
+    resizeObserver.observe(macdHost);
   };
   const closeSocket = () => {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = undefined;
     if (socket) {
       socket.onclose = null;
       socket.onerror = null;
@@ -253,11 +348,31 @@ if (root instanceof HTMLElement) {
       socket = null;
     }
   };
+  const updateIndicators = () => {
+    if (!candles.length) return;
+    emaSeries.setData(ema(candles));
+    const rsi = calculateRsi(candles);
+    rsiSeries.setData(rsi);
+    if (rsi.length) {
+      rsiLowSeries.setData(rsi.map(point => ({time: point.time, value: 30})));
+      rsiHighSeries.setData(rsi.map(point => ({time: point.time, value: 70})));
+    }
+    const macd = calculateMacd(candles);
+    macdLine.setData(macd.line);
+    signalLine.setData(macd.signal);
+    macdHistogram.setData(macd.histogram.map(point => ({...point, color: point.value >= 0 ? 'rgba(112,215,181,.55)' : 'rgba(225,132,117,.55)'})));
+  };
   const connectStream = (symbol, interval, run) => {
     closeSocket();
+    allowReconnect = true;
     const stream = `wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@kline_${interval}`;
     socket = new WebSocket(stream);
-    socket.onopen = () => { if (run === activeRun) setStatus('live', messages.live); };
+    socket.onopen = () => {
+      if (run === activeRun) {
+        reconnectAttempts = 0;
+        setStatus('live', messages.live);
+      }
+    };
     socket.onmessage = event => {
       if (run !== activeRun) return;
       try {
@@ -265,28 +380,39 @@ if (root instanceof HTMLElement) {
         const k = payload.k;
         if (!k) return;
         const candle = {time: Math.floor(k.t / 1000), open: +k.o, high: +k.h, low: +k.l, close: +k.c};
+        const last = candles[candles.length - 1];
+        if (last && last.time === candle.time) candles[candles.length - 1] = candle;
+        else candles.push(candle);
+        if (candles.length > 1000) candles = candles.slice(-1000);
         candleSeries.update(candle);
         volumeSeries.update({time: candle.time, value: +k.v, color: candle.close >= candle.open ? 'rgba(112,215,181,.34)' : 'rgba(225,132,117,.34)'});
+        updateIndicators();
         priceLabel.textContent = formatPrice(candle.close);
         updateLabel.textContent = new Date().toLocaleTimeString(fa ? 'fa-IR' : 'en-US');
-        if (emaToggle.checked) {
-          const current = candleSeries.data().slice(-20);
-          if (current.length) emaSeries.update(ema(current).at(-1));
-        }
       } catch (error) {
         console.warn('Invalid market stream payload', error);
       }
     };
-    socket.onerror = () => { if (run === activeRun) setStatus('error', fa ? 'اتصال زنده قطع شد' : 'Live connection error'); };
-    socket.onclose = () => { if (run === activeRun) setStatus('error', fa ? 'اتصال زنده قطع شد' : 'Live connection closed'); };
+    socket.onerror = () => { if (run === activeRun) setStatus('error', messages.reconnecting); };
+    socket.onclose = () => {
+      if (run !== activeRun || !allowReconnect) return;
+      setStatus('error', messages.reconnecting);
+      const delay = Math.min(30000, 1000 * (2 ** reconnectAttempts));
+      reconnectAttempts += 1;
+      reconnectTimer = setTimeout(() => {
+        if (run === activeRun && allowReconnect) connectStream(symbol, interval, run);
+      }, delay);
+    };
   };
   const start = async () => {
     const run = ++activeRun;
+    allowReconnect = false;
     closeSocket();
     setStatus('waiting', messages.waiting);
     setOverlay(true, messages.loading);
     priceLabel.textContent = '—';
     updateLabel.textContent = '—';
+    candles = [];
     try {
       if (!chart) await makeChart();
       const symbol = symbolSelect.value;
@@ -297,15 +423,19 @@ if (root instanceof HTMLElement) {
       const rows = await response.json();
       if (run !== activeRun) return;
       if (!Array.isArray(rows) || !rows.length) throw new Error('Empty market history');
-      const candles = rows.map(row => ({time: Math.floor(row[0] / 1000), open: +row[1], high: +row[2], low: +row[3], close: +row[4]}));
+      candles = rows.map(row => ({time: Math.floor(row[0] / 1000), open: +row[1], high: +row[2], low: +row[3], close: +row[4]}));
       const volumes = rows.map(row => ({time: Math.floor(row[0] / 1000), value: +row[5], color: +row[4] >= +row[1] ? 'rgba(112,215,181,.34)' : 'rgba(225,132,117,.34)'}));
       candleSeries.setData(candles);
       volumeSeries.setData(volumes);
-      emaSeries.setData(ema(candles));
+      updateIndicators();
       chart.timeScale().fitContent();
+      rsiChart.timeScale().fitContent();
+      macdChart.timeScale().fitContent();
       candleSeries.applyOptions({visible: true});
       volumeSeries.applyOptions({visible: volumeToggle.checked});
       emaSeries.applyOptions({visible: emaToggle.checked});
+      $('rsi-panel').classList.toggle('is-hidden', !rsiToggle.checked);
+      $('macd-panel').classList.toggle('is-hidden', !macdToggle.checked);
       priceLabel.textContent = formatPrice(candles.at(-1).close);
       updateLabel.textContent = new Date().toLocaleTimeString(fa ? 'fa-IR' : 'en-US');
       setOverlay(false);
@@ -321,7 +451,9 @@ if (root instanceof HTMLElement) {
   intervalSelect.addEventListener('change', start);
   volumeToggle.addEventListener('change', () => volumeSeries?.applyOptions({visible: volumeToggle.checked}));
   emaToggle.addEventListener('change', () => emaSeries?.applyOptions({visible: emaToggle.checked}));
-  window.addEventListener('beforeunload', () => { closeSocket(); resizeObserver?.disconnect(); }, {once: true});
+  rsiToggle.addEventListener('change', () => $('rsi-panel').classList.toggle('is-hidden', !rsiToggle.checked));
+  macdToggle.addEventListener('change', () => $('macd-panel').classList.toggle('is-hidden', !macdToggle.checked));
+  window.addEventListener('beforeunload', () => { allowReconnect = false; closeSocket(); resizeObserver?.disconnect(); }, {once: true});
   start();
 }
 </script>
