@@ -2,7 +2,13 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const posts = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/posts',
+    // Keep the shared locale-neutral frontmatter slug while assigning each
+    // language file a unique collection ID from its filename.
+    generateId: ({ entry }) => entry.replace(/\.mdx?$/, '')
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
