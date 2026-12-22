@@ -16,7 +16,7 @@ const faqJsonLd = Array.isArray(faqData) && faqData.length ? { '@context': 'http
 const localePath = Astro.url.pathname.replace(/^\/(fa|en)(?=\/|$)/, '') || '/';
 const hasStableCanonical = !Astro.url.pathname.endsWith('/read/');
 const canonicalUrl = hasStableCanonical && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const pairedPaths = new Set(['/', '/markets/', '/markets/crypto/', '/markets/forex/', '/markets/gold/', '/markets/macro/', '/risk-management/', '/about/', '/editorial-policy/', '/academy/']);
+const pairedPaths = new Set(['/', '/markets/', '/markets/crypto/', '/markets/forex/', '/markets/gold/', '/markets/macro/', '/risk-management/', '/about/', '/editorial-policy/', '/academy/', '/analysis-tools/']);
 const hasLocalePair = pairedPaths.has(localePath);
 const faAlternate = hasLocalePair && Astro.site ? new URL(`/fa${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
 const enAlternate = hasLocalePair && Astro.site ? new URL(`/en${localePath === '/' ? '/' : localePath}`, Astro.site).href : undefined;
@@ -322,6 +322,7 @@ const nav = isFa
       </a>
       <nav class="desktop-nav" aria-label={isFa ? 'ناوبری اصلی' : 'Main navigation'}>
         {nav.map((item) => <button class="nav-trigger" type="button" data-menu={item.id} aria-expanded="false">{item.label}</button>)}
+        <a class="academy-nav-link" href={isFa ? "/fa/analysis-tools/" : "/en/analysis-tools/"}>{isFa ? "ابزار تحلیل" : "Analysis Tools"} <span>↗</span></a>
         <a class="academy-nav-link" href={isFa ? "/fa/academy/" : "/en/academy/"}>{isFa ? "آکادمی" : "Academy"} <span>↗</span></a>
       </nav>
       <div class="header-actions">
@@ -365,6 +366,7 @@ const nav = isFa
       </div>
     </div>
     <nav class="mobile-sheet" id="mobile-sheet" aria-label={isFa ? 'منوی موبایل' : 'Mobile navigation'}>
+      <a href={isFa ? "/fa/analysis-tools/" : "/en/analysis-tools/"}>{isFa ? "ابزار تحلیل" : "Analysis Tools"} <span>↗</span></a>
       <a href={isFa ? "/fa/academy/" : "/en/academy/"}>{isFa ? "آکادمی آموزشی" : "Academy"} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'کاوش و تحلیل‌ها' : 'Discover & Research'} <span>↗</span></a>
       <a href={`/${lang}/markets/`}>{isFa ? 'یادداشت‌ها' : 'Journal'} <span>↗</span></a>
