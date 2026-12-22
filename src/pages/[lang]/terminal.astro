@@ -125,9 +125,10 @@ const terminalSchema = {
   .terminal-panel{overflow:hidden;border:1px solid rgba(151,190,195,.22);border-radius:16px;background:#07111b;box-shadow:0 30px 100px rgba(0,0,0,.3)}
   .terminal-topline{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(151,190,195,.14);background:#0b1925;color:#8da5a9;font:700 9px 'DM Sans',sans-serif;letter-spacing:1.3px}
   .terminal-mark{display:flex;align-items:center;gap:8px}.terminal-provider{color:#71878d;letter-spacing:2px}
-  .tradingview-widget-container{height:min(820px,calc(100vh - 190px));min-height:650px;width:100%;background:#07111b}
-  .tradingview-widget-container__widget{height:calc(100% - 24px);width:100%}
-  .tradingview-widget-copyright{height:24px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:#647a80;font:9px 'DM Sans',sans-serif}
+  .tradingview-widget-container{display:flex;flex-direction:column;position:relative;height:min(820px,calc(100vh - 190px));min-height:650px;width:100%;background:#07111b;overflow:hidden}
+  .tradingview-widget-container__widget{flex:1 1 auto;min-height:0;height:calc(100% - 24px);width:100%;overflow:hidden}
+  .tradingview-widget-container iframe{display:block;width:100% !important;height:100% !important;min-height:0 !important;border:0}
+  .tradingview-widget-copyright{flex:0 0 24px;height:24px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:#647a80;font:9px 'DM Sans',sans-serif}
   .tradingview-widget-copyright a{color:#8aa6a8}
   .terminal-note{margin:15px 3px 0;color:#84999e;font-size:10px;line-height:1.9}
   .terminal-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:22px 2px 0;color:#83999e;font-size:10px}
