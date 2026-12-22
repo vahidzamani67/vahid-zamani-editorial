@@ -389,7 +389,7 @@ if (root instanceof HTMLElement) {
   const connectStream = (symbol, interval, run) => {
     closeSocket();
     allowReconnect = true;
-    const stream = `wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@kline_${interval}`;
+    const stream = `wss://data-stream.binance.vision/ws/${symbol.toLowerCase()}@kline_${interval}`;
     socket = new WebSocket(stream);
     socket.onopen = () => {
       if (run === activeRun) {
