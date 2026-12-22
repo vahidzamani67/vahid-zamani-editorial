@@ -69,8 +69,6 @@ const terminalSchema = {
           show-date-ranges="true"
           hide-volume="false"
           hide-snapshot-button="false"
-          watchlist="BINANCE:BTCUSDT,BINANCE:ETHUSDT,BINANCE:BNBUSDT,BINANCE:SOLUSDT,BINANCE:XRPUSDT,BINANCE:ADAUSDT,BINANCE:DOGEUSDT,BINANCE:LINKUSDT"
-          studies='["Volume@tv-basicstudies","Relative Strength Index@tv-basicstudies","MACD@tv-basicstudies"]'
         >
           <div class="chart-placeholder" role="status">
             <span class="loading-indicator"></span>
@@ -89,6 +87,29 @@ const terminalSchema = {
     </div>
   </main>
 </Base>
+
+<script>
+  const terminal = document.querySelector('tv-advanced-chart');
+  if (terminal) {
+    customElements.whenDefined('tv-advanced-chart').then(() => {
+      terminal.watchlist = [
+        'BINANCE:BTCUSDT',
+        'BINANCE:ETHUSDT',
+        'BINANCE:BNBUSDT',
+        'BINANCE:SOLUSDT',
+        'BINANCE:XRPUSDT',
+        'BINANCE:ADAUSDT',
+        'BINANCE:DOGEUSDT',
+        'BINANCE:LINKUSDT'
+      ];
+      terminal.studies = [
+        'Volume@tv-basicstudies',
+        'Relative Strength Index@tv-basicstudies',
+        'MACD@tv-basicstudies'
+      ];
+    });
+  }
+</script>
 
 <style>
   .terminal-page{min-height:100vh;padding:142px 0 64px;background:radial-gradient(ellipse at 76% 7%,rgba(24,119,124,.16),transparent 38%),linear-gradient(180deg,#07111b,#081521 58%,#07111b);color:#edf4f2}
