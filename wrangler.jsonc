@@ -1,6 +1,5 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["global_fetch_strictly_public"],
   "assets": {

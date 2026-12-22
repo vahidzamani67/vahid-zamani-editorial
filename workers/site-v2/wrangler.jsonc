@@ -1,7 +1,6 @@
 {
   "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
   "name": "vahid-zamani-editorial2",
-  "main": "../../dist/_worker.js/index.js",
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["global_fetch_strictly_public"],
   "assets": {
