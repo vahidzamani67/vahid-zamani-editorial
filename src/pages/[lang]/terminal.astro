@@ -137,7 +137,7 @@ const terminalSchema = {
 
       <div class="terminal-footer">
         <a href={`/${lang}/markets/`}>← {copy.back}</a>
-        <span>{copy.attribution} Â· <a href="https://github.com/tradingview/lightweight-charts" target="_blank" rel="noopener noreferrer">Apache 2.0</a></span>
+        <span>{copy.attribution} · <a href="https://github.com/tradingview/lightweight-charts" target="_blank" rel="noopener noreferrer">Apache 2.0</a></span>
       </div>
       <p class="terminal-disclaimer">{copy.disclaimer}</p>
     </div>
@@ -278,12 +278,13 @@ if (root instanceof HTMLElement) {
     }
     let averageGain = gain / period;
     let averageLoss = loss / period;
-    const result = [{time: bars[period].time, value: averageLoss === 0 ? 100 : 100 - 100 / (1 + averageGain / averageLoss)}];
+    const initialRsi = averageLoss === 0 ? (averageGain === 0 ? 50 : 100) : 100 - 100 / (1 + averageGain / averageLoss);
+    const result = [{time: bars[period].time, value: initialRsi}];
     for (let i = period + 1; i < bars.length; i++) {
       const change = bars[i].close - bars[i - 1].close;
       averageGain = (averageGain * (period - 1) + Math.max(change, 0)) / period;
       averageLoss = (averageLoss * (period - 1) + Math.max(-change, 0)) / period;
-      const value = averageLoss === 0 ? 100 : 100 - 100 / (1 + averageGain / averageLoss);
+      const value = averageLoss === 0 ? (averageGain === 0 ? 50 : 100) : 100 - 100 / (1 + averageGain / averageLoss);
       result.push({time: bars[i].time, value});
     }
     return result;
@@ -312,11 +313,16 @@ if (root instanceof HTMLElement) {
     localization: {locale: fa ? 'fa-IR' : 'en-US'}
   });
   const syncCharts = (source, target) => {
-    source.timeScale().subscribeVisibleLogicalRangeChange(range => {
+    source.timeScale().subscribeVisibleTimeRangeChange(range => {
       if (!range || syncingRange) return;
       syncingRange = true;
-      target.timeScale().setVisibleLogicalRange(range);
-      syncingRange = false;
+      try {
+        target.timeScale().setVisibleRange(range);
+      } catch (error) {
+        console.warn('Could not synchronize indicator time range.', error);
+      } finally {
+        syncingRange = false;
+      }
     });
   };
   const makeChart = async () => {
@@ -437,6 +443,11 @@ if (root instanceof HTMLElement) {
     const current = symbolSelect.value;
     const matches = allMarkets.filter(m => !query || m.symbol.includes(query) || m.baseAsset.includes(query) || m.quoteAsset.includes(query));
     const fragment = document.createDocumentFragment();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = fa ? 'انتخاب بازار' : 'Select a market';
+    placeholder.disabled = true;
+    fragment.append(placeholder);
     for (const market of matches) {
       const option = document.createElement('option');
       option.value = market.symbol;
@@ -444,8 +455,7 @@ if (root instanceof HTMLElement) {
       fragment.append(option);
     }
     symbolSelect.replaceChildren(fragment);
-    if (matches.some(m => m.symbol === current)) symbolSelect.value = current;
-    else if (matches.length) symbolSelect.value = matches[0].symbol;
+    symbolSelect.value = matches.some(m => m.symbol === current) ? current : '';
     symbolSelect.disabled = matches.length === 0;
   };
   const loadMarkets = async () => {
