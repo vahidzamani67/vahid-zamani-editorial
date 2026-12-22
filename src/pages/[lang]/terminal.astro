@@ -12,26 +12,30 @@ const copy = fa ? {
   description: 'ترمینال تعاملی بازار با نمودار پیشرفته، ابزارهای رسم، اندیکاتورها و واچ‌لیست تریدینگ‌ویو.',
   eyebrow: 'VZ / TRADING TERMINAL',
   heading: 'همه ابزارهای تحلیل، در یک قاب.',
-  intro: 'محیط نموداری یکپارچه با جست‌وجوی نماد، بازه‌های زمانی، ابزارهای ترسیم، اندیکاتورها و واچ‌لیست؛ بر پایه نمودار رسمی TradingView.',
+  intro: 'محیط نموداری یکپارچه با جست‌وجوی نماد، بازه‌های زمانی و ابزارهای تحلیل؛ بر پایه کامپوننت رسمی و جدید TradingView.',
   chartLabel: 'ترمینال تعاملی نمودار بازار',
-  note: 'برای جست‌وجوی نماد، تغییر تایم‌فریم، افزودن اندیکاتور یا انتخاب ابزار رسم، از نوارهای داخل خود نمودار استفاده کنید.',
+  note: 'برای جست‌وجوی نماد، تغییر تایم‌فریم، افزودن اندیکاتور و انتخاب ابزار رسم، از نوارهای داخل نمودار استفاده کنید.',
+  loading: 'در حال بارگذاری نمودار زنده…',
+  fallback: 'اگر نمودار بارگذاری نشد، اتصال مرورگر به سرویس TradingView را بررسی کنید.',
   back: 'بازگشت به بازارها',
   disclaimer: 'این ترمینال برای تحلیل و آموزش است و امکان ثبت یا اجرای سفارش معاملاتی ندارد. داده‌ها و قابلیت‌های نمودار توسط TradingView ارائه می‌شوند و ممکن است با توجه به نماد، بازار یا منطقه جغرافیایی متفاوت باشند.'
 } : {
   title: 'TradingView Terminal',
-  description: 'An integrated market terminal with an advanced chart, drawing tools, indicators, symbol search and watchlist powered by TradingView.',
+  description: 'An integrated market terminal with an advanced chart, drawing tools, indicators and symbol search powered by TradingView.',
   eyebrow: 'VZ / TRADING TERMINAL',
   heading: 'Every analysis tool. One workspace.',
-  intro: 'A unified charting workspace with symbol search, timeframes, drawing tools, indicators and a linked watchlist — powered by the official TradingView chart.',
+  intro: 'A unified charting workspace powered by TradingView’s current official Web Component.',
   chartLabel: 'Interactive market chart terminal',
   note: 'Use the chart’s own toolbars to search symbols, change timeframes, add indicators and select drawing tools.',
+  loading: 'Loading live chart…',
+  fallback: 'If the chart does not load, check your browser connection to TradingView services.',
   back: 'Back to Markets',
   disclaimer: 'This terminal is for research and education and does not place or execute trades. Chart data and features are provided by TradingView and may vary by symbol, market or geographic region.'
 };
 const terminalSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: 'Vahid Zamani TradingView Terminal',
+  name: 'Vahid Zamani Trading Terminal',
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
   description: copy.description,
@@ -52,12 +56,20 @@ const terminalSchema = {
           <span class="terminal-mark"><span class="live-dot"></span> {fa ? 'نمودار زنده' : 'LIVE CHART'}</span>
           <span class="terminal-provider">TRADINGVIEW</span>
         </div>
-        <div class="tradingview-widget-container" id="tradingview-terminal" data-locale={fa ? 'fa' : 'en'}>
-          <div class="tradingview-widget-container__widget"></div>
-          <div class="tradingview-widget-copyright">
-            <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView</a>
+        <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
+        <tv-advanced-chart
+          class="tradingview-advanced-chart"
+          symbol="BINANCE:BTCUSDT"
+          interval="60"
+          timezone="Etc/UTC"
+          theme="dark"
+        >
+          <div class="chart-placeholder" role="status">
+            <span class="loading-indicator"></span>
+            <strong>{copy.loading}</strong>
+            <small>{copy.fallback}</small>
           </div>
-        </div>
+        </tv-advanced-chart>
       </section>
 
       <p class="terminal-note">{copy.note}</p>
@@ -70,50 +82,6 @@ const terminalSchema = {
   </main>
 </Base>
 
-<script>
-  const mount = document.getElementById('tradingview-terminal');
-  if (mount && !mount.dataset.initialized) {
-    mount.dataset.initialized = 'true';
-    const config = {
-      autosize: true,
-      symbol: 'BINANCE:BTCUSDT',
-      interval: '60',
-      timezone: 'Etc/UTC',
-      theme: 'dark',
-      backgroundColor: '#07111b',
-      style: '1',
-      withdateranges: true,
-      hide_side_toolbar: false,
-      allow_symbol_change: true,
-      save_image: true,
-      studies: [
-        'Volume@tv-basicstudies',
-        'Relative Strength Index@tv-basicstudies',
-        'MACD@tv-basicstudies'
-      ],
-      locale: mount.dataset.locale || 'en',
-      watchlist: [
-        'BINANCE:BTCUSDT',
-        'BINANCE:ETHUSDT',
-        'BINANCE:BNBUSDT',
-        'BINANCE:SOLUSDT',
-        'BINANCE:XRPUSDT',
-        'BINANCE:ADAUSDT',
-        'BINANCE:DOGEUSDT',
-        'BINANCE:LINKUSDT'
-      ],
-      calendar: false,
-      support_host: 'https://www.tradingview.com'
-    };
-    const loader = document.createElement('script');
-    loader.type = 'text/javascript';
-    loader.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-    loader.async = true;
-    loader.textContent = JSON.stringify(config);
-    mount.appendChild(loader);
-  }
-</script>
-
 <style>
   .terminal-page{min-height:100vh;padding:142px 0 64px;background:radial-gradient(ellipse at 76% 7%,rgba(24,119,124,.16),transparent 38%),linear-gradient(180deg,#07111b,#081521 58%,#07111b);color:#edf4f2}
   .terminal-shell{width:min(1560px,calc(100% - 48px));margin:auto}
@@ -125,16 +93,16 @@ const terminalSchema = {
   .terminal-panel{overflow:hidden;border:1px solid rgba(151,190,195,.22);border-radius:16px;background:#07111b;box-shadow:0 30px 100px rgba(0,0,0,.3)}
   .terminal-topline{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(151,190,195,.14);background:#0b1925;color:#8da5a9;font:700 9px 'DM Sans',sans-serif;letter-spacing:1.3px}
   .terminal-mark{display:flex;align-items:center;gap:8px}.terminal-provider{color:#71878d;letter-spacing:2px}
-  .tradingview-widget-container{display:flex;flex-direction:column;position:relative;height:min(820px,calc(100vh - 190px));min-height:650px;width:100%;background:#07111b;overflow:hidden}
-  .tradingview-widget-container__widget{flex:1 1 auto;min-height:0;height:calc(100% - 24px);width:100%;overflow:hidden}
-  :global(.tradingview-widget-container iframe){display:block;width:100% !important;height:100% !important;min-height:0 !important;border:0}
-  .tradingview-widget-copyright{flex:0 0 24px;height:24px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:#647a80;font:9px 'DM Sans',sans-serif}
-  .tradingview-widget-copyright a{color:#8aa6a8}
+  .tradingview-advanced-chart{display:block;width:100%;height:min(820px,calc(100vh - 190px));min-height:650px;background:#07111b;color:#aab9bd}
+  .chart-placeholder{box-sizing:border-box;display:flex;min-height:650px;height:100%;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:linear-gradient(145deg,#091724,#07111b);color:#aab9bd}
+  .chart-placeholder strong{font-size:14px;font-weight:600}.chart-placeholder small{max-width:360px;font-size:11px;line-height:1.8;color:#71858b}
+  .loading-indicator{width:24px;height:24px;border:2px solid rgba(112,215,181,.2);border-top-color:#70d7b5;border-radius:50%;animation:chart-spin .9s linear infinite}
+  @keyframes chart-spin{to{transform:rotate(360deg)}}
   .terminal-note{margin:15px 3px 0;color:#84999e;font-size:10px;line-height:1.9}
   .terminal-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:22px 2px 0;color:#83999e;font-size:10px}
   .terminal-footer a{color:#8bd9d0}.terminal-disclaimer{max-width:1050px;margin:22px auto 0;color:#71858b;font-size:10px;line-height:2;text-align:center}
   [dir=rtl] .terminal-page{font-family:'Vazirmatn',sans-serif}
   [dir=rtl] .terminal-heading h1{font-family:'Vazirmatn',sans-serif;letter-spacing:0}
-  @media(max-width:720px){.terminal-page{padding-top:112px}.terminal-shell{width:calc(100% - 16px)}.terminal-heading{margin-bottom:20px;padding:0 8px}.terminal-heading h1{font-size:34px}.terminal-heading p{font-size:11px}.terminal-panel{border-radius:10px}.terminal-topline{height:34px}.tradingview-widget-container{height:760px;min-height:760px}.terminal-footer{font-size:9px}}
-  @media(prefers-reduced-motion:reduce){.pulse-dot,.live-dot{box-shadow:none}}
+  @media(max-width:720px){.terminal-page{padding-top:112px}.terminal-shell{width:calc(100% - 16px)}.terminal-heading{margin-bottom:20px;padding:0 8px}.terminal-heading h1{font-size:34px}.terminal-heading p{font-size:11px}.terminal-panel{border-radius:10px}.terminal-topline{height:34px}.tradingview-advanced-chart{height:760px;min-height:760px}.chart-placeholder{min-height:760px}.terminal-footer{font-size:9px}}
+  @media(prefers-reduced-motion:reduce){.pulse-dot,.live-dot{box-shadow:none}.loading-indicator{animation:none}}
 </style>
