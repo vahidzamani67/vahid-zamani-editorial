@@ -127,7 +127,7 @@ const terminalSchema = {
   .terminal-mark{display:flex;align-items:center;gap:8px}.terminal-provider{color:#71878d;letter-spacing:2px}
   .tradingview-widget-container{display:flex;flex-direction:column;position:relative;height:min(820px,calc(100vh - 190px));min-height:650px;width:100%;background:#07111b;overflow:hidden}
   .tradingview-widget-container__widget{flex:1 1 auto;min-height:0;height:calc(100% - 24px);width:100%;overflow:hidden}
-  .tradingview-widget-container iframe{display:block;width:100% !important;height:100% !important;min-height:0 !important;border:0}
+  :global(.tradingview-widget-container iframe){display:block;width:100% !important;height:100% !important;min-height:0 !important;border:0}
   .tradingview-widget-copyright{flex:0 0 24px;height:24px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:#647a80;font:9px 'DM Sans',sans-serif}
   .tradingview-widget-copyright a{color:#8aa6a8}
   .terminal-note{margin:15px 3px 0;color:#84999e;font-size:10px;line-height:1.9}
