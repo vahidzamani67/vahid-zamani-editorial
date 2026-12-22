@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const endpoint = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
@@ -84,6 +84,25 @@ for (const article of articles) {
     llmsLines.push(`- ${cleanText(title)} — ${cleanText(excerpt)} (${`https://vahid-zamani-editorial.pages.dev/${lang}/articles/${slug}/`})`);
   }
 }
+const localPostsDir = path.resolve('src/content/posts');
+const localPostFiles = (await readdir(localPostsDir)).filter((name) => /\.(md|mdx)$/.test(name));
+for (const fileName of localPostFiles) {
+  const source = await readFile(path.join(localPostsDir, fileName), 'utf8');
+  const match = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) continue;
+  const frontmatter = match[1];
+  const field = (key) => {
+    const line = frontmatter.split('\n').find((item) => item.startsWith(`${key}:`));
+    return line ? line.slice(key.length + 1).trim().replace(/^['"]|['"]$/g, '') : '';
+  };
+  const title = field('title');
+  const description = field('description');
+  const lang = field('lang');
+  const slug = field('slug');
+  if (!title || !slug || !['fa', 'en'].includes(lang) || field('draft') === 'true') continue;
+  llmsLines.push(`- ${cleanText(title)} — ${cleanText(description)} (https://vz-byg.pages.dev/${lang}/articles/${slug}/)`);
+}
+
 llmsLines.push('', '## Editorial principles', '- Content is informational and scenario-based; it does not promise certain market outcomes.', '- Market widgets are provided by TradingView; data timing and availability vary by instrument and venue.', '- Attribute claims to their cited sources and distinguish reported facts from editorial interpretation.', '');
 await mkdir(path.resolve('public'), { recursive: true });
 const headersPath = path.resolve('public/_headers');
