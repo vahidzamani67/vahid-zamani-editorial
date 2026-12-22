@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,5 +11,6 @@ if (!existsSync(source)) {
 }
 
 mkdirSync(dirname(destination), { recursive: true });
-copyFileSync(source, destination);
+const artifact = readFileSync(source, "utf8").replaceAll("https://vzamani1988.ir", "https://www.vzamani1988.ir");
+writeFileSync(destination, artifact, "utf8");
 console.log(`Prepared interactive academy course (${(statSync(destination).size / 1024 / 1024).toFixed(2)} MiB).`);
