@@ -450,10 +450,14 @@ if (root instanceof HTMLElement) {
   };
   const loadMarkets = async () => {
     try {
-      const response = await fetch('https://data-api.binance.vision/api/v3/exchangeInfo', {cache: 'force-cache'});
-      if (!response.ok) throw new Error(`Exchange info HTTP ${response.status}`);
-      const info = await response.json();
-      allMarkets = (info.symbols || []).filter(m => m.status === 'TRADING' && m.isSpotTradingAllowed !== false && m.baseAsset !== m.quoteAsset).sort(marketSort);
+      const response = await fetch('https://data-api.binance.vision/api/v3/ticker/price', {cache: 'no-store'});
+      if (!response.ok) throw new Error(`Spot symbol list HTTP ${response.status}`);
+      const tickers = await response.json();
+      const quoteAssets = ['USDT','USDC','FDUSD','TUSD','USDP','BUSD','BTC','ETH','BNB','TRY','BRL','EUR','GBP','AUD','DAI','AEUR','PLN','RON','ARS','MXN','ZAR','IDRT','BIDR','NGN','UAH','RUB','USTC','PAXG'];
+      allMarkets = (tickers || []).filter(item => item.symbol).map(item => {
+        const quoteAsset = quoteAssets.find(asset => item.symbol.endsWith(asset)) || '';
+        return {symbol:item.symbol, quoteAsset, baseAsset:quoteAsset ? item.symbol.slice(0,-quoteAsset.length) : item.symbol};
+      }).filter(item => item.baseAsset && item.baseAsset !== item.quoteAsset).sort(marketSort);
       if (allMarkets.length) applyMarketFilter();
     } catch (error) {
       console.warn('Could not load full spot market list; keeping fallback symbols.', error);
