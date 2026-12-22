@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import adminRoutes from '../data/admin-route-manifest.json';
 
 const SITE = (import.meta.env.SITE || 'https://www.vzamani1988.ir').replace(/\/$/, '');
-const generatedAdminPages = import.meta.glob('./{fa,en}/articles/*.astro');
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged);
@@ -26,9 +26,7 @@ export const GET: APIRoute = async () => {
     { path: '/fa/academy/', changefreq: 'monthly', priority: '0.8' },
     { path: '/fa/academy/trading-plan-workshop/', changefreq: 'weekly', priority: '0.9' },
     { path: '/en/academy/', changefreq: 'monthly', priority: '0.8' },
-    ...academyCourses.flatMap((slug) => [
-      { path: '/fa/academy/courses/' + slug + '/', changefreq: 'monthly', priority: '0.7' }
-    ]),
+    ...academyCourses.map((slug) => ({ path: '/fa/academy/courses/' + slug + '/', changefreq: 'monthly', priority: '0.7' })),
     { path: '/fa/academy/money-and-value/', changefreq: 'monthly', priority: '0.8' },
     ...academyLessons.map((slug) => ({ path: '/fa/academy/lessons/' + slug + '/', changefreq: 'monthly', priority: '0.6' })),
     ...posts.map((post) => {
@@ -36,15 +34,11 @@ export const GET: APIRoute = async () => {
       const slug = post.data.slug || fileName.replace(/\.mdx?$/, '');
       return { path: '/' + post.data.lang + '/articles/' + slug + '/', lastmod: (post.data.updatedAt || post.data.date).toISOString(), changefreq: 'monthly', priority: '0.7' };
     }),
-    ...Object.keys(generatedAdminPages).flatMap((file) => {
-      const match = file.match(/^\.\/(fa|en)\/articles\/([a-z0-9-]+)\.astro$/);
-      return match ? [{ path: '/' + match[1] + '/articles/' + match[2] + '/', changefreq: 'weekly', priority: '0.8' }] : [];
-    })
+    ...adminRoutes.map((entry) => ({ path: entry.path, lastmod: entry.updatedAt || entry.publishedAt, changefreq: 'weekly', priority: '0.8' }))
   ];
-
   const unique = [...new Map(urls.map((item) => [item.path, item])).values()];
   const nl = String.fromCharCode(10);
-  const entries = unique.map((item) => '  <url><loc>' + SITE + item.path + '</loc>' + (item.lastmod ? '<lastmod>' + item.lastmod + '</lastmod>' : '') + '<changefreq>' + item.changefreq + '</changefreq><priority>' + item.priority + '</priority></url>');
+  const entries = unique.map((item) => '  <url><loc>' + SITE + item.path + '</loc>' + (item.lastmod ? '<lastmod>' + new Date(item.lastmod).toISOString() + '</lastmod>' : '') + '<changefreq>' + item.changefreq + '</changefreq><priority>' + item.priority + '</priority></url>');
   const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries, '</urlset>'].join(nl);
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 };
