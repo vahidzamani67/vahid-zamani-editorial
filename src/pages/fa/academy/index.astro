@@ -22,6 +22,15 @@ const courses = [
     </section>
     <section class="academy-section">
       <div class="academy-wrap">
+        <a class="academy-workshop-feature" href="/fa/academy/trading-plan-workshop/">
+          <div class="academy-workshop-feature-copy">
+            <span class="academy-kicker">PRACTICAL WORKSHOP / 001</span>
+            <h2>از تحلیل تا پلن معاملاتی</h2>
+            <p>کارگاه آنلاین چهار جلسه‌ای برای تبدیل تحلیل به یک برنامه مکتوب؛ از سناریو و نقطه ورود تا حد ضرر، مدیریت ریسک و ژورنال.</p>
+            <span class="academy-workshop-feature-cta">مشاهده جزئیات و سرفصل‌ها <b>↗</b></span>
+          </div>
+          <div class="academy-workshop-feature-meta"><strong>۴ × ۹۰</strong><span>دقیقه آموزش عملی</span><small>ظرفیت هدف ۱۰ نفر · حدنصاب ۶ نفر</small></div>
+        </a>
         <div class="academy-section-head"><div><span class="academy-kicker">LEARNING PATH / LEVEL 01</span><h2>مسیر یادگیری</h2></div><p>چهار دوره‌ی پیوسته؛ از شناخت پول تا تصمیم‌گیری مسئولانه در بازارهای مالی.</p></div>
         <div class="academy-course-grid">
           {courses.map((course) => <a class="academy-course-card" href={`/fa/academy/courses/${course.slug}/`}>
@@ -35,3 +44,16 @@ const courses = [
     </section>
   </main>
 </Base>
+<style>
+.academy-workshop-feature{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:center;margin:0 0 34px;padding:30px 34px;border:1px solid rgba(215,183,127,.38);background:radial-gradient(ellipse at 82% 35%,rgba(70,151,157,.15),transparent 40%),linear-gradient(120deg,rgba(18,43,56,.94),rgba(8,20,30,.96));transition:border-color .2s,transform .2s}
+.academy-workshop-feature:hover{border-color:rgba(139,212,208,.65);transform:translateY(-2px)}
+.academy-workshop-feature h2{font-size:clamp(23px,3vw,34px);margin:10px 0}
+.academy-workshop-feature p{max-width:620px;color:#aab9bf;font-size:12px;line-height:2}
+.academy-workshop-feature-cta{display:inline-flex;gap:15px;align-items:center;margin-top:12px;color:#e3c58e;font-size:11px;font-weight:700}
+.academy-workshop-feature-cta b{font-size:18px}
+.academy-workshop-feature-meta{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:130px;border-inline-start:1px solid var(--ac-line);color:#9eafb5}
+.academy-workshop-feature-meta strong{font:42px Georgia,serif;color:#d7b77f}
+.academy-workshop-feature-meta span{font-size:10px}
+.academy-workshop-feature-meta small{margin-top:12px;font-size:9px}
+@media(max-width:650px){.academy-workshop-feature{grid-template-columns:1fr;padding:23px}.academy-workshop-feature-meta{align-items:flex-start;border-inline-start:0;border-top:1px solid var(--ac-line);padding-top:15px;min-height:0}}
+</style>
