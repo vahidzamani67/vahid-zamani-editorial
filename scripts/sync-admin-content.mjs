@@ -55,7 +55,16 @@ for (const article of articles) {
           return (url.protocol === 'https:' && (/\\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname) || url.hostname === 'images.unsplash.com')) || (url.origin === 'https://www.vzamani1988.ir' && /^\\/(?:images|uploads)\\/.+\\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname));
         } catch { return false; }
       };
-      const articleImage = isImageUrl(article.cover_image) ? article.cover_image : (String(article.slug || '').toLowerCase().includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
+      const optimizeCoverImage = (value) => {
+        if (typeof value !== 'string') return value;
+        try {
+          const url = new URL(value);
+          if (url.hostname === 'www.tbstat.com' && url.pathname.includes('/cdn-cgi/image/')) return value.replace('width=1600,height=900,fit=cover,format=jpeg,quality=80', 'width=960,height=540,fit=cover,format=jpeg,quality=72');
+          if (['cryptoslate.com', 'bitcoinmagazine.com', 's3-images.ctmedia.io'].includes(url.hostname)) return 'https://i0.wp.com/' + url.host + url.pathname + '?w=960&quality=72&ssl=1';
+          return value;
+        } catch { return value; }
+      };
+      const articleImage = isImageUrl(article.cover_image) ? optimizeCoverImage(article.cover_image) : (String(article.slug || '').toLowerCase().includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
 
       article.cover_image = articleImage;`,
       `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://www.vzamani1988.ir').href;`,
