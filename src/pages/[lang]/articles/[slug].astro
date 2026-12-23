@@ -4,13 +4,13 @@ import Base from '../../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged);
+  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && !(data.lang === 'fa' && data.slug === 'market-context'));
   const slugOf = (post) => post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop();
   return posts.map((post) => {
     const slug = slugOf(post);
     const translated = posts.find((candidate) => candidate.data.lang !== post.data.lang && slugOf(candidate) === slug);
-    const faPath = post.data.lang === 'fa' ? '/fa/articles/' + slug + '/' : translated ? '/fa/articles/' + slug + '/' : undefined;
-    const enPath = post.data.lang === 'en' ? '/en/articles/' + slug + '/' : translated ? '/en/articles/' + slug + '/' : undefined;
+    const faPath = slug === 'market-context' ? '/fa/articles/market-context/' : post.data.lang === 'fa' ? '/fa/articles/' + slug + '/' : translated ? '/fa/articles/' + slug + '/' : undefined;
+    const enPath = slug === 'market-context' ? '/en/articles/market-context/' : post.data.lang === 'en' ? '/en/articles/' + slug + '/' : translated ? '/en/articles/' + slug + '/' : undefined;
     return { params: { lang: post.data.lang, slug }, props: { post, alternateFa: faPath ? new URL(faPath, import.meta.env.SITE || 'https://www.vzamani1988.ir').href : undefined, alternateEn: enPath ? new URL(enPath, import.meta.env.SITE || 'https://www.vzamani1988.ir').href : undefined } };
   });
 }

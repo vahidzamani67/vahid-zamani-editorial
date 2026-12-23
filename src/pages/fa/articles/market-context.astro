@@ -1,0 +1,42 @@
+---
+import Base from '../../../../layouts/Base.astro';
+const canonical = 'https://www.vzamani1988.ir/fa/articles/market-context/';
+const english = 'https://www.vzamani1988.ir/en/articles/market-context/';
+const title = 'برای خواندن بازار، اول زمینه را بشناسیم';
+const description = 'چرا نمودار به‌تنهایی کافی نیست؟ ساختار تایم‌فریم بالاتر، نقدینگی، داده‌های کلان و شرط ابطال سناریو را کنار هم بررسی کنید.';
+const articleSchema = { '@context': 'https://schema.org', '@graph': [
+ { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: '2026-12-16T00:00:00+03:30', dateModified: '2026-12-16T00:00:00+03:30', wordCount: 190, articleSection: 'تحلیل بازار', keywords: ['تحلیل بازار','ساختار قیمت','نقدینگی','مدیریت ریسک'], image: 'https://www.vzamani1988.ir/images/vahid-market-globe.avif', author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: 'fa-IR' },
+ { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://www.vzamani1988.ir/fa/' },
+  { '@type': 'ListItem', position: 2, name: 'مقاله‌ها', item: 'https://www.vzamani1988.ir/fa/articles/' },
+  { '@type': 'ListItem', position: 3, name: title, item: canonical }
+ ] }
+] };
+---
+<Base lang="fa" title="زمینه بازار پیش از نمودار | VZ" description={description} ogType="article" ogImage="https://www.vzamani1988.ir/images/vahid-market-globe.avif" structuredData={articleSchema} alternateFa={canonical} alternateEn={english}>
+<main class="article-page" dir="rtl"><div class="article-shell">
+ <a class="back-link" href="/fa/articles/">← بازگشت به همه مقاله‌ها</a>
+ <header class="article-hero"><div class="article-kicker"><span>تحلیل بازار</span><i></i><time datetime="2026-12-16">۲۶ آذر ۱۴۰۵</time></div><h1>{title}</h1><p class="article-deck">{description}</p><div class="article-author"><span class="author-mark">VZ</span><span><strong>وحید زمانی</strong><small>یادداشت و تحلیل مستقل</small></span></div></header>
+ <section class="article-summary"><strong>خلاصه پاسخ</strong><p>برای فهم حرکت قیمت، نمودار را تنها نبینید. ساختار تایم‌فریم بالاتر، نقدینگی، شرایط کلان و نقطه‌ای که سناریو را باطل می‌کند، زمینه تحلیل را می‌سازند.</p></section>
+ <article class="article-content prose">
+  <h2>قیمت بدون زمینه، فقط یک عدد است</h2>
+  <p>تحلیل بازار زمانی معنا پیدا می‌کند که حرکت قیمت را در بستر بزرگ‌تری بررسی کنیم. یک شکست در تایم‌فریم پایین ممکن است در تایم‌فریم بالاتر صرفاً یک اصلاح کوتاه باشد. بنابراین پیش از تفسیر هر حرکت، باید مشخص کنیم در کدام بازه زمانی و در چه ساختاری قرار داریم.</p>
+  <h2>چهار لایه برای ساختن زمینه</h2>
+  <h3>۱. ساختار تایم‌فریم بالاتر</h3>
+  <p>ابتدا روند، محدوده‌های مهم و آخرین سقف‌ها و کف‌های معنادار را در بازه بالاتر مشخص کنید. سپس حرکت کوتاه‌مدت را نسبت به همان نقشه بسنجید؛ یک سیگنال کوتاه‌مدت به‌تنهایی تصویر کامل بازار نیست.</p>
+  <h3>۲. نقدینگی و محل معامله</h3>
+  <p>نواحی‌ای را که سفارش‌ها و حدضررها ممکن است در آن متمرکز باشند علامت بزنید. عمق بازار، اسپرد و حجم واقعی در محل معامله را بررسی کنید؛ داده یک پلتفرم لزوماً نماینده کل بازار نیست.</p>
+  <h3>۳. شرایط کلان و رویدادها</h3>
+  <p>تقویم اقتصادی، نرخ بهره، تورم و رویدادهای اثرگذار را در نظر بگیرید. زمان انتشار داده و تفاوت نتیجه با انتظارات می‌تواند نوسان و نقدشوندگی را تغییر دهد. منبع و زمان داده را کنار تحلیل ثبت کنید.</p>
+  <h3>۴. شرط ابطال سناریو</h3>
+  <p>پیش از نتیجه‌گیری، بنویسید چه رخدادی تحلیل شما را نامعتبر می‌کند. اگر شرط ابطال روشن نباشد، سناریو به‌سادگی به یک روایت غیرقابل‌آزمون تبدیل می‌شود.</p>
+  <h2>سه پرسش پیش از هر تصمیم</h2>
+  <ol><li>ساختار تایم‌فریم بالاتر چه چیزی می‌گوید؟</li><li>نقدینگی مهم در کدام نواحی قرار گرفته است؟</li><li>چه اتفاقی سناریوی فعلی را باطل می‌کند؟</li></ol>
+  <p>هدف تحلیل، پیش‌گویی قطعی نیست؛ هدف آماده‌کردن چند سناریو و تعریف واکنش مناسب برای هرکدام است. ابتدا ریسک را مشخص کنید و سپس درباره بازده احتمالی فکر کنید. این مطلب آموزشی است و توصیه سرمایه‌گذاری یا سیگنال خریدوفروش محسوب نمی‌شود.</p>
+ </article>
+ <footer class="article-footer"><span>دیدگاه مستقل درباره بازارهای مالی</span><a href="/fa/markets/">راهنمای بازارها ↗</a></footer>
+</div></main>
+</Base>
+<style>
+.article-page{min-height:100vh;padding:140px 22px 80px;background:radial-gradient(ellipse at 50% 0%,rgba(55,116,145,.12),transparent 38%)}.article-shell{max-width:980px;margin:auto}.back-link{display:inline-block;color:#aab8bf;margin-bottom:42px;font-size:13px}.article-hero{text-align:center;margin:0 auto 42px}.article-kicker{display:flex;justify-content:center;gap:12px;color:#aab8bf;font-size:12px}.article-hero h1{font-size:clamp(34px,6vw,64px);line-height:1.45;margin:22px 0}.article-deck{max-width:760px;margin:auto;color:#aab8bf;font-size:17px;line-height:2}.article-author{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px}.author-mark{border:1px solid #79d8ce;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;color:#79d8ce}.article-author small{display:block;color:#aab8bf}.article-summary{padding:20px 24px;border-inline-start:2px solid #79d8ce;background:rgba(255,255,255,.035);margin-bottom:38px}.article-summary strong{color:#79d8ce}.article-summary p{margin:8px 0 0;line-height:2}.article-content{max-width:760px;margin:auto;color:#d9e2e5;font-size:16px;line-height:2.2}.article-content h2{font-size:25px;margin:36px 0 12px;color:#fff}.article-content h3{font-size:19px;margin:26px 0 8px;color:#83e3d9}.article-content li{margin:8px 0}.article-content blockquote{border-inline-start:2px solid #79d8ce;padding:12px 18px}.article-footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);color:#aab8bf;font-size:12px}.article-footer a{color:#83e3d9}
+</style>
