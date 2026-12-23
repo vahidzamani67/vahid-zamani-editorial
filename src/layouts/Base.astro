@@ -6,11 +6,14 @@ const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
 const ogImage = ogImageProp || new URL('/images/vahid-market-globe.avif', siteOrigin).href;
 const isFa = lang === 'fa';
 const ogImageAlt = ogImageAltProp || (isFa ? 'وحید زمانی — پژوهش مستقل بازارهای مالی' : 'Vahid Zamani — independent financial market research');
+const seoTitle = title.length > 58 ? title.slice(0, 55).trimEnd() + '…' : title;
+const cleanDescription = String(description || '').replace(/\s+/g, ' ').trim();
+const seoDescription = cleanDescription.length > 155 ? cleanDescription.slice(0, 152).replace(/\s+\S*$/, '') + '…' : cleanDescription.length < 80 ? (cleanDescription + ' — ' + (isFa ? 'در این صفحه ' + title + ' را همراه با زمینه و نکات کلیدی بررسی کنید.' : 'Explore ' + title + ' with independent context and key points.')).slice(0, 155) : cleanDescription;
 const deploymentBranch = env.CF_PAGES_BRANCH;
 const isPreviewBuild = Boolean(deploymentBranch && deploymentBranch !== 'main');
 const shouldNoindex = noindex || isPreviewBuild;
 const personId = `${siteOrigin}/#person`;
-const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: `${siteOrigin}/`, image: ogImage, description: isFa ? 'پژوهشگر مستقل بازارهای مالی و نویسنده یادداشت‌های تحلیلی درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.' : 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': `${siteOrigin}/#website`, url: `${siteOrigin}/`, name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
+const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: `${siteOrigin}/`, image: new URL('/images/vahid-market-globe.avif', siteOrigin).href, description: 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management. پژوهشگر مستقل بازارهای مالی و نویسنده درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': `${siteOrigin}/#website`, url: `${siteOrigin}/`, name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
 const suppliedNodes = structuredData ? (Array.isArray(structuredData['@graph']) ? structuredData['@graph'] : [structuredData]) : [];
 const normalizedNodes = suppliedNodes.filter((node) => node && node['@type'] !== 'Person');
 const jsonLd = { '@context': 'https://schema.org', '@graph': [...defaultStructuredData['@graph'], ...normalizedNodes] };
@@ -46,12 +49,12 @@ const nav = isFa
   <meta name="theme-color" content="#07111b" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="Vahid Zamani Journal" href="/rss.xml" />
-  <meta name="description" content={description} />
+  <meta name="description" content={seoDescription} />
   <meta name="robots" content={shouldNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
   <meta property="og:site_name" content="Vahid Zamani" />
   <meta property="og:type" content={ogType} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <meta property="og:title" content={seoTitle} />
+  <meta property="og:description" content={seoDescription} />
   <meta property="og:locale" content={isFa ? 'fa_IR' : 'en_US'} />
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:alt" content={ogImageAlt} />
@@ -60,14 +63,14 @@ const nav = isFa
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={ogImage} />
   <meta name="twitter:image:alt" content={ogImageAlt} />
-  <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
+  <meta name="twitter:title" content={seoTitle} />
+  <meta name="twitter:description" content={seoDescription} />
   {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
   {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
   {finalFaAlternate && <link rel="alternate" hreflang="fa-IR" href={finalFaAlternate} />}
   {finalEnAlternate && <link rel="alternate" hreflang="en" href={finalEnAlternate} />}
   {finalEnAlternate && <link rel="alternate" hreflang="x-default" href={finalFaAlternate || finalEnAlternate} />}
-  <title>{title}</title>
+  <title>{seoTitle}</title>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
   {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd).replace(/</g, '\\u003c')}></script>}
   <link rel="preload" href="/fonts/vazirmatn-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
