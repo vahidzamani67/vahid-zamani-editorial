@@ -103,7 +103,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
       <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
     </header>
     <section class="article-summary"><strong>{fa ? 'خلاصه این یادداشت' : 'At a glance'}</strong><p>{description}</p></section>
-    {validCover && <figure class="article-cover"><img src={cover} alt={title} loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
+    {validCover && <figure class="article-cover"><img src={optimizedCover} alt={title} width="1200" height="630" decoding="async" loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
     <div class="article-layout">
       <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><nav class="article-toc" id="article-toc" aria-label={fa ? 'فهرست مطالب' : 'Table of contents'}><strong>{fa ? 'فهرست مطالب' : 'IN THIS ARTICLE'}</strong><div></div></nav><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
       <article class="article-content">
