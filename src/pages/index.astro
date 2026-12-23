@@ -1,21 +1,15 @@
-
 ---
 import { env } from 'node:process';
-const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
 const isPreviewBuild = Boolean(env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== 'main');
 ---
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0;url=/fa/" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content={isPreviewBuild ? 'noindex, nofollow' : 'index, follow'} />
-  <title>Vahid Zamani</title>
-  <link rel="canonical" href={`${siteOrigin}/fa/`} />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content={isPreviewBuild ? 'noindex, nofollow' : 'noindex, follow'} />
+<title>Vahid Zamani</title>
+<link rel="canonical" href="https://www.vzamani1988.ir/fa/" />
 </head>
-<body>
-  <p>در حال انتقال به نسخه فارسی...</p>
-  <a href="/fa/">اگر منتقل نشدید، اینجا کلیک کنید.</a>
-</body>
+<body><p>در حال انتقال به نسخه فارسی...</p><a href="/fa/">اگر منتقل نشدید، اینجا کلیک کنید.</a></body>
 </html>
