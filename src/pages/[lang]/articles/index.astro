@@ -5,7 +5,7 @@ export function getStaticPaths() { return [{ params: { lang: 'fa' } }, { params:
 const { lang } = Astro.params;
 const fa = lang === 'fa';
 const origin = Astro.site?.origin || 'https://www.vzamani1988.ir';
-const localPosts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.lang === lang && !(fa && data.slug === 'market-context'));
+const localPosts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.lang === lang && data.slug !== 'market-context');
 const slugOf = (post) => post.data.slug || post.id.split('/').pop().replace(/\.mdx?$/, '');
 let adminPosts = [];
 try {
@@ -22,7 +22,7 @@ try {
 const posts = [
  ...localPosts.map((post) => ({ title: post.data.title, description: post.data.description, slug: slugOf(post), date: post.data.date, href: '/' + lang + '/articles/' + slugOf(post) + '/', source: 'local' })),
  ...adminPosts,
- ...(fa ? [{ title: 'برای خواندن بازار، اول زمینه را بشناسیم', description: 'چرا نمودار به‌تنهایی کافی نیست و چگونه ساختار، نقدینگی و شرایط کلان را کنار هم قرار دهیم.', slug: 'market-context', date: new Date('2026-12-16T00:00:00+03:30'), href: '/fa/articles/market-context/', source: 'local' }] : [])
+ { title: fa ? 'برای خواندن بازار، اول زمینه را بشناسیم' : 'Read the Context Before Reading the Chart', description: fa ? 'چرا نمودار به‌تنهایی کافی نیست و چگونه ساختار، نقدینگی و شرایط کلان را کنار هم قرار دهیم.' : 'Why charts need context: combine higher-timeframe structure, liquidity, macro conditions and scenario invalidation.', slug: 'market-context', date: new Date('2026-12-16T00:00:00+03:30'), href: '/' + lang + '/articles/market-context/', source: 'local' }
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 const title = fa ? 'همه مقاله‌ها و یادداشت‌های بازار' : 'Market Articles & Research Journal';
 const description = fa ? 'فهرست مقاله‌ها و یادداشت‌های وحید زمانی درباره رمزارز، فارکس، طلا، اقتصاد کلان، ساختار بازار و مدیریت ریسک؛ همراه با تاریخ انتشار و پیوند به متن کامل.' : 'Browse Vahid Zamani’s research on digital assets, FX, gold, macroeconomics, market structure and risk management, with publication dates and links to full articles.';

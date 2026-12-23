@@ -5,7 +5,7 @@ import adminRoutes from '../data/admin-route-manifest.json';
 const SITE = (import.meta.env.SITE || 'https://www.vzamani1988.ir').replace(/\/$/, '');
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && !(data.lang === 'fa' && data.slug === 'market-context'));
+  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.slug !== 'market-context');
   const academyCourses = ['money-and-value', 'investing-basics', 'understanding-markets', 'mindset-and-safety'];
   const academyLessons = ['a1','a2','a3','a4','a5','b1','b2','b3','b4'];
   const urls = [
@@ -14,6 +14,7 @@ export const GET: APIRoute = async () => {
     { path: '/fa/articles/', changefreq: 'daily', priority: '0.9' },
     { path: '/en/articles/', changefreq: 'daily', priority: '0.9' },
     { path: '/fa/articles/market-context/', changefreq: 'monthly', priority: '0.7' },
+    { path: '/en/articles/market-context/', changefreq: 'monthly', priority: '0.7' },
     { path: '/fa/markets/', changefreq: 'daily', priority: '0.9' },
     { path: '/en/markets/', changefreq: 'daily', priority: '0.9' },
     ...['crypto', 'forex', 'gold', 'macro'].flatMap((topic) => [
