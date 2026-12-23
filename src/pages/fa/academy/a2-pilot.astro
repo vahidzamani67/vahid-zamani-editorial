@@ -1,0 +1,106 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/academy.css';
+---
+<Base lang="fa" title="پایلوت درس A2: تورم | آکادمی وحید زمانی" description="نسخه آزمایشی تعاملی درس تورم؛ موشن ۶۰ ثانیه‌ای، آزمون و تمرین محاسبه قدرت خرید.">
+  <main class="a2-pilot" dir="rtl" data-a2-pilot>
+    <section class="a2-hero">
+      <div class="a2-wrap">
+        <a class="a2-back" href="/fa/academy/lessons/a2/">← بازگشت به صفحه درس A2</a>
+        <p class="a2-eyebrow">VZ ACADEMY / PILOT 01</p>
+        <h1>تورم؛ کاهش بی‌صدای قدرت خرید</h1>
+        <p class="a2-lead">در یک دقیقه ببین چرا ممکن است عدد پولت ثابت بماند، اما چیزهای کمتری با آن بخری.</p>
+        <div class="a2-meta"><span>سطح اول · پول و ارزش</span><span>حدود ۶۰ ثانیه</span><span>آموزش تعاملی</span></div>
+      </div>
+    </section>
+    <section class="a2-wrap a2-content">
+      <div class="a2-player" aria-label="موشن‌گرافیک تعاملی تورم">
+        <div class="a2-player-head"><span>LESSON A2 / MOTION</span><span id="a2-clock">۰۰:۰۰ / ۰۱:۰۰</span></div>
+        <div class="a2-stage" id="a2-stage" data-scene="0">
+          <div class="a2-scene-copy"><span id="a2-scene-kicker">یک خرید ساده</span><strong id="a2-scene-title">امروز با ۱۰۰ هزار تومان چه می‌خری؟</strong><p id="a2-scene-caption">یک سبد خرید نمونه را تصور کن.</p></div>
+          <div class="a2-visual" aria-hidden="true">
+            <div class="a2-calendar" id="a2-calendar">امروز</div>
+            <div class="a2-basket" id="a2-basket"><span>سبد خرید</span><i>🍎</i><i>🥖</i><i>🥛</i></div>
+            <div class="a2-price" id="a2-price">۱۰۰٬۰۰۰ تومان</div>
+            <div class="a2-banknote" id="a2-banknote">۱۰۰٬۰۰۰</div>
+            <div class="a2-leak" id="a2-leak"><span>تورم</span><div></div><small>نشتی آرام قدرت خرید</small></div>
+            <div class="a2-meter" id="a2-meter"><span>قدرت خرید</span><div><i></i></div><b>۱۰۰ ← ۷۷</b></div>
+          </div>
+        </div>
+        <div class="a2-progress"><div id="a2-progress-fill"></div></div>
+        <div class="a2-controls"><button type="button" id="a2-play">▶ شروع درس</button><button type="button" id="a2-restart">↺ از ابتدا</button><span id="a2-scene-count">بخش ۱ از ۷</span></div>
+        <p class="a2-transcript" id="a2-transcript" aria-live="polite">فرض کن امروز با ۱۰۰ هزار تومان یک سبد خرید کامل می‌خری.</p>
+      </div>
+      <section class="a2-card">
+        <p class="a2-kicker">THE CORE IDEA</p><h2>تورم یعنی چه؟</h2>
+        <p>تورم یعنی بالا رفتن عمومی قیمت‌ها در طول زمان. اگر قیمت یک سبد خرید از ۱۰۰ هزار تومان به ۱۳۰ هزار تومان برسد، همان مقدار پول دیگر همان سبد را نمی‌خرد؛ حتی اگر عدد موجودی حسابت تغییر نکرده باشد.</p>
+        <blockquote>تورم، دشمن بی‌صدای پولِ بی‌حرکت است.</blockquote>
+        <p class="a2-note">تمام اعداد این درس فرضی و صرفاً آموزشی هستند؛ این محتوا توصیه سرمایه‌گذاری یا بیان نرخ تورم جاری نیست.</p>
+      </section>
+      <section class="a2-card">
+        <p class="a2-kicker">QUICK CHECK / ۵ سؤال</p><h2>ببین مفهوم را گرفتی؟</h2>
+        <form id="a2-quiz">
+          <fieldset><legend>۱. تورم به چه معناست؟</legend><label><input type="radio" name="q1" value="a"> گران‌شدن فقط یک کالای خاص</label><label><input type="radio" name="q1" value="b"> بالا رفتن عمومی قیمت‌ها در طول زمان</label><label><input type="radio" name="q1" value="c"> زیادشدن عدد موجودی حساب</label></fieldset>
+          <fieldset><legend>۲. اگر سبد از ۱۰۰ به ۱۳۰ برسد و پول تو ۱۰۰ بماند، چه شده؟</legend><label><input type="radio" name="q2" value="a"> قدرت خرید کاهش یافته</label><label><input type="radio" name="q2" value="b"> قدرت خرید بیشتر شده</label><label><input type="radio" name="q2" value="c"> هیچ تغییری رخ نداده</label></fieldset>
+          <fieldset><legend>۳. درست یا غلط: ثابت‌ماندن موجودی حساب یعنی ارزش واقعی پول ثابت مانده است.</legend><label><input type="radio" name="q3" value="a"> درست</label><label><input type="radio" name="q3" value="b"> غلط</label></fieldset>
+          <fieldset><legend>۴. کدام تشبیه به اثر تدریجی تورم نزدیک‌تر است؟</legend><label><input type="radio" name="q4" value="a"> پرشدن سریع مخزن</label><label><input type="radio" name="q4" value="b"> نشتی آرام آب از مخزن</label><label><input type="radio" name="q4" value="c"> متوقف‌شدن زمان</label></fieldset>
+          <fieldset><legend>۵. چرا باید بازدهی پس‌انداز را در کنار تورم سنجید؟</legend><label><input type="radio" name="q5" value="a"> برای حفظ قدرت خرید در طول زمان</label><label><input type="radio" name="q5" value="b"> چون قیمت همه دارایی‌ها همیشه بالا می‌رود</label><label><input type="radio" name="q5" value="c"> برای حذف کامل ریسک</label></fieldset>
+          <button class="a2-primary" type="submit">بررسی پاسخ‌ها</button><p id="a2-quiz-result" class="a2-result" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="a2-card">
+        <p class="a2-kicker">PRACTICE / محاسبه نمونه</p><h2>هزینه سبد خریدت چقدر می‌شود؟</h2>
+        <p>فرض کن هزینه یک سبد خرید ۵۰۰ هزار تومان است. اگر قیمت همان سبد در یک سال ۲۰ درصد افزایش پیدا کند، هزینه جدید را حساب کن.</p>
+        <div class="a2-calculator"><label>هزینه فعلی (تومان)<input id="a2-amount" type="number" min="0" step="1000" value="500000"></label><label>افزایش فرضی قیمت (%)<input id="a2-rate" type="number" min="0" max="500" step="1" value="20"></label><div class="a2-calc-output"><span>هزینه جدید در مثال</span><strong id="a2-total">۶۰۰٬۰۰۰ تومان</strong></div></div>
+        <p class="a2-note">این محاسبه فقط یک سناریوی فرضی است و پیش‌بینی قیمت یا تورم آینده نیست.</p>
+      </section>
+      <footer class="a2-footer"><span>پایان پایلوت A2</span><a href="/fa/academy/lessons/a2/">صفحه اصلی درس ↗</a></footer>
+    </section>
+  </main>
+  <style>
+    .a2-pilot{--a2-bg:#07111b;--a2-panel:#0c1b28;--a2-line:rgba(139,190,194,.2);--a2-teal:#79d8ce;--a2-text:#edf5f5;--a2-muted:#a7bac2;background:var(--a2-bg);color:var(--a2-text);padding-bottom:70px}
+    .a2-wrap{width:min(980px,calc(100% - 36px));margin:auto}.a2-hero{padding:42px 0 34px;border-bottom:1px solid var(--a2-line);background:radial-gradient(ellipse at 75% 0,rgba(67,164,160,.14),transparent 55%)}
+    .a2-back{color:var(--a2-teal);font-size:13px;text-decoration:none}.a2-eyebrow,.a2-kicker{color:var(--a2-teal);font-size:10px;letter-spacing:2px;font-weight:800}.a2-hero h1{font-size:clamp(27px,5vw,44px);line-height:1.5;margin:20px 0 8px}.a2-lead{color:var(--a2-muted);max-width:680px;line-height:2}.a2-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.a2-meta span{border:1px solid var(--a2-line);border-radius:30px;padding:7px 12px;font-size:11px;color:#c4d4d9}
+    .a2-content{padding-top:28px;display:grid;gap:18px}.a2-player,.a2-card{background:var(--a2-panel);border:1px solid var(--a2-line);border-radius:18px;overflow:hidden}.a2-player-head{display:flex;justify-content:space-between;padding:14px 18px;color:#a9bec6;font-size:10px;letter-spacing:1px}.a2-stage{min-height:370px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 65%,rgba(64,157,153,.19),transparent 45%),linear-gradient(135deg,#102432,#08131e);display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:clamp(20px,5vw,50px);gap:20px}.a2-scene-copy{z-index:2}.a2-scene-copy span{color:var(--a2-teal);font-size:12px}.a2-scene-copy strong{display:block;font-size:clamp(21px,3vw,32px);line-height:1.6;margin:12px 0}.a2-scene-copy p{color:var(--a2-muted);line-height:2;font-size:13px}.a2-visual{height:250px;position:relative;display:flex;align-items:center;justify-content:center}.a2-basket{width:180px;height:110px;border:3px solid #9cc5bf;border-top:0;border-radius:0 0 35px 35px;display:flex;justify-content:center;align-items:center;gap:10px;font-size:27px;position:absolute;top:75px;transition:transform .5s,opacity .5s}.a2-basket span{position:absolute;top:118px;font-size:11px;color:#b9cdd0}.a2-price{position:absolute;top:18px;border-radius:9px;background:#d9eee7;color:#10242a;padding:9px 13px;font-size:13px;font-weight:800}.a2-calendar,.a2-banknote,.a2-leak,.a2-meter{position:absolute;opacity:0;transform:translateY(12px);transition:.5s}.a2-calendar{top:8px;right:8px;border:1px solid var(--a2-teal);padding:9px 14px;border-radius:8px;color:var(--a2-teal)}.a2-banknote{bottom:5px;left:2px;background:#d5e9d9;color:#17352e;padding:18px;border-radius:8px;font-weight:800}.a2-leak{inset:25px 10px auto;text-align:center;color:var(--a2-teal)}.a2-leak div{height:65px;width:4px;background:linear-gradient(transparent,var(--a2-teal));margin:12px auto}.a2-meter{bottom:4px;right:0;left:0;text-align:center;color:var(--a2-muted);font-size:11px}.a2-meter div{height:12px;background:#203d49;border-radius:20px;margin:10px auto;width:85%;overflow:hidden}.a2-meter i{display:block;width:77%;height:100%;background:var(--a2-teal);border-radius:20px}.a2-meter b{color:var(--a2-teal)}.a2-stage[data-scene="1"] .a2-calendar,.a2-stage[data-scene="2"] .a2-banknote,.a2-stage[data-scene="3"] .a2-leak,.a2-stage[data-scene="4"] .a2-leak,.a2-stage[data-scene="5"] .a2-meter,.a2-stage[data-scene="6"] .a2-meter{opacity:1;transform:none}.a2-stage[data-scene="1"] .a2-price{background:#f0d6a4}.a2-stage[data-scene="2"] .a2-basket{transform:scale(.78);opacity:.7}.a2-stage[data-scene="3"] .a2-basket,.a2-stage[data-scene="4"] .a2-basket{opacity:.22}.a2-stage[data-scene="5"] .a2-basket,.a2-stage[data-scene="6"] .a2-basket{opacity:.12}.a2-progress{height:4px;background:#1b3441}.a2-progress div{height:100%;width:0;background:var(--a2-teal);transition:width .1s linear}.a2-controls{display:flex;align-items:center;gap:10px;padding:14px 18px}.a2-controls button,.a2-primary{border:0;border-radius:9px;background:var(--a2-teal);color:#08202a;padding:10px 16px;font-weight:800;cursor:pointer}.a2-controls button+button{background:#1a3441;color:#d9e8e9}.a2-controls span{margin-inline-start:auto;color:var(--a2-muted);font-size:11px}.a2-transcript{padding:0 18px 16px;margin:0;color:#c7d8dc;font-size:13px;line-height:2;min-height:40px}
+    .a2-card{padding:clamp(20px,4vw,34px)}.a2-card h2{font-size:22px;margin:7px 0 14px}.a2-card p{line-height:2.1;color:#c1d0d5;font-size:14px}.a2-card blockquote{margin:20px 0;border-right:3px solid var(--a2-teal);padding:10px 16px;color:var(--a2-teal);font-size:17px}.a2-note{font-size:11px!important;color:#91a8b1!important;border-top:1px solid var(--a2-line);padding-top:12px;margin-top:20px}
+    .a2-card fieldset{border:1px solid var(--a2-line);border-radius:12px;padding:15px;margin:14px 0}.a2-card legend{font-size:14px;font-weight:700;padding:0 6px}.a2-card fieldset label{display:block;padding:8px 5px;color:#c2d3d8;font-size:13px;cursor:pointer}.a2-card input[type=radio]{accent-color:var(--a2-teal);margin-left:8px}.a2-result{font-weight:700;color:var(--a2-teal)!important}
+    .a2-calculator{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}.a2-calculator label{display:grid;gap:8px;color:#c2d3d8;font-size:12px}.a2-calculator input{width:100%;box-sizing:border-box;background:#07141e;border:1px solid var(--a2-line);border-radius:9px;padding:12px;color:white;font:inherit;direction:ltr;text-align:right}.a2-calc-output{grid-column:1/-1;background:#102b36;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}.a2-calc-output span{color:#b8cbd0;font-size:12px}.a2-calc-output strong{color:var(--a2-teal);font-size:20px}.a2-footer{display:flex;justify-content:space-between;color:var(--a2-muted);font-size:12px;padding:10px 4px}.a2-footer a{color:var(--a2-teal)}
+    @media(max-width:650px){.a2-stage{grid-template-columns:1fr;min-height:520px;padding:24px 20px;gap:0}.a2-scene-copy{align-self:end}.a2-visual{height:250px}.a2-controls{flex-wrap:wrap}.a2-controls span{width:100%;margin:0}.a2-calculator{grid-template-columns:1fr}.a2-calc-output{grid-column:auto}.a2-footer{gap:12px;flex-wrap:wrap}}
+  </style>
+  <script>
+    const root = document.querySelector('[data-a2-pilot]');
+    if (root) {
+      const scenes = [
+        {at:0,end:8,kicker:'یک خرید ساده',title:'امروز با ۱۰۰ هزار تومان چه می‌خری؟',caption:'یک سبد خرید نمونه را تصور کن.',transcript:'فرض کن امروز با ۱۰۰ هزار تومان یک سبد خرید کامل می‌خری.'},
+        {at:8,end:18,kicker:'یک سال بعد',title:'همان سبد حالا ۱۳۰ هزار تومان است.',caption:'برچسب قیمت تغییر کرده؛ پول تو نه.',transcript:'یک سال بعد، همان سبد می‌شود ۱۳۰ هزار تومان. پول تو تغییری نکرده، اما قدرت خریدش کم شده.'},
+        {at:18,end:28,kicker:'قدرت خرید',title:'عدد پول ثابت است؛ خرید کوچک‌تر می‌شود.',caption:'با همان ۱۰۰ هزار تومان، چیزهای کمتری می‌خری.',transcript:'اسم این اتفاق تورم است: بالا رفتن عمومی قیمت‌ها در طول زمان.'},
+        {at:28,end:38,kicker:'تعریف تورم',title:'تورم؛ افزایش عمومی قیمت‌ها در طول زمان.',caption:'نه فقط گران‌شدن یک کالای خاص.',transcript:'تورم مثل نشتی کوچک در یک مخزن آب است. هر روز کمی کم می‌شود، ولی هیچ صدایی ندارد.'},
+        {at:38,end:48,kicker:'تشبیه ساده',title:'نشتی آرام در مخزن پول.',caption:'اثر آن ممکن است تدریجی باشد و دیر دیده شود.',transcript:'در همین مثال، ۱۰۰ هزار تومانی که یک سال کنار گذاشتی، از نظر خرید حدود ۲۳ درصد از ارزشش را از دست داده است.'},
+        {at:48,end:56,kicker:'یک مقایسه فرضی',title:'قدرت خرید در مثال به حدود ۷۷ می‌رسد.',caption:'این عدد فقط برای توضیح مفهوم است.',transcript:'پس پس‌انداز فقط نگه‌داشتن پول نیست. باید بازدهی‌ای نزدیک یا بیشتر از تورم داشته باشد.'},
+        {at:56,end:60,kicker:'جمع‌بندی',title:'تورم، دشمن بی‌صدای پولِ بی‌حرکت است.',caption:'اعداد نمونه‌اند؛ این درس توصیه سرمایه‌گذاری نیست.',transcript:'جمع‌بندی: تورم، دشمن بی‌صدای پولِ بی‌حرکت است.'}
+      ];
+      let elapsed = 0, running = false, last = 0, frame = 0;
+      const $ = id => root.querySelector('#'+id);
+      const fmt = n => String(n).padStart(2,'0');
+      function paint(t) {
+        const index = scenes.findIndex((s,i)=>t>=s.at && (t<s.end || i===scenes.length-1));
+        const i = Math.max(0,index), s = scenes[i];
+        $('a2-stage').dataset.scene = String(i);
+        $('a2-scene-kicker').textContent=s.kicker; $('a2-scene-title').textContent=s.title;
+        $('a2-scene-caption').textContent=s.caption; $('a2-transcript').textContent=s.transcript;
+        $('a2-calendar').textContent=i===0?'امروز':'یک سال بعد';
+        $('a2-price').textContent=i>=1?'۱۳۰٬۰۰۰ تومان':'۱۰۰٬۰۰۰ تومان';
+        $('a2-scene-count').textContent='بخش '+(i+1)+' از ۷';
+        $('a2-progress-fill').style.width=(t/60*100)+'%';
+        $('a2-clock').textContent='۰۰:'+fmt(Math.floor(t))+' / ۰۱:۰۰';
+      }
+      function tick(now){ if(!running)return; if(last)elapsed+=(now-last)/1000; last=now; if(elapsed>=60){elapsed=60;running=false;$('a2-play').textContent='↻ پخش دوباره';} paint(elapsed); if(running)frame=requestAnimationFrame(tick); }
+      $('a2-play').addEventListener('click',()=>{if(elapsed>=60){elapsed=0;} running=!running; $('a2-play').textContent=running?'Ⅱ مکث':'▶ ادامه'; if(running){last=0;frame=requestAnimationFrame(tick);}else{cancelAnimationFrame(frame);}});
+      $('a2-restart').addEventListener('click',()=>{running=false;cancelAnimationFrame(frame);elapsed=0;last=0;$('a2-play').textContent='▶ شروع درس';paint(0);});
+      paint(0);
+      $('a2-quiz').addEventListener('submit',e=>{e.preventDefault();const answers={q1:'b',q2:'a',q3:'b',q4:'b',q5:'a'};let score=0;for(const [q,a] of Object.entries(answers)){if(root.querySelector('input[name="'+q+'"]:checked')?.value===a)score++;} $('a2-quiz-result').textContent='نتیجه: '+score+' از ۵ پاسخ درست. '+(score===5?'عالی! مفهوم را کامل گرفتی.':'پاسخ‌ها را مرور کن و دوباره تلاش کن.');});
+      const calc=()=>{const amount=Math.max(0,Number($('a2-amount').value)||0),rate=Math.min(500,Math.max(0,Number($('a2-rate').value)||0));$('a2-total').textContent=Math.round(amount*(1+rate/100)).toLocaleString('fa-IR')+' تومان';};
+      $('a2-amount').addEventListener('input',calc);$('a2-rate').addEventListener('input',calc);calc();
+    }
+  </script>
+</Base>
