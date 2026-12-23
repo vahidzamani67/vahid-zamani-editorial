@@ -8,6 +8,12 @@ const cover = article.cover_image;
 const coverUrl = typeof cover === 'string' ? (() => { try { return new URL(cover, 'https://www.vzamani1988.ir'); } catch { return null; } })() : null;
 const localCover = Boolean(coverUrl && coverUrl.origin === 'https://www.vzamani1988.ir' && (coverUrl.pathname.startsWith('/images/') || coverUrl.pathname.startsWith('/uploads/')) && ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'].some((ext) => coverUrl.pathname.toLowerCase().endsWith(ext)));
 const validCover = Boolean(coverUrl && coverUrl.protocol === 'https:' && (localCover || coverUrl.hostname === 'images.unsplash.com' || ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'].some((ext) => coverUrl.pathname.toLowerCase().endsWith(ext))));
+const optimizedCover = (() => {
+  if (!validCover) return cover;
+  if (coverUrl.hostname === 'www.tbstat.com' && coverUrl.pathname.includes('/cdn-cgi/image/')) return cover.replace('width=1600,height=900,fit=cover,format=jpeg,quality=80', 'width=960,height=540,fit=cover,format=jpeg,quality=72');
+  if (['cryptoslate.com', 'bitcoinmagazine.com', 's3-images.ctmedia.io'].includes(coverUrl.hostname)) return 'https://i0.wp.com/' + coverUrl.host + coverUrl.pathname + '?w=960&quality=72&ssl=1';
+  return cover;
+})();
 const rawDate = article.published_at || article.created_at;
 const dateValue = new Date(rawDate);
 const date = Number.isNaN(dateValue.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(dateValue);
@@ -97,7 +103,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
       <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
     </header>
     <section class="article-summary"><strong>{fa ? 'خلاصه این یادداشت' : 'At a glance'}</strong><p>{description}</p></section>
-    {validCover && <figure class="article-cover"><img src={cover} alt={title} loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
+    {validCover && <figure class="article-cover"><img src={optimizedCover} alt={title} width="1200" height="630" decoding="async" loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
     <div class="article-layout">
       <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><nav class="article-toc" id="article-toc" aria-label={fa ? 'فهرست مطالب' : 'Table of contents'}><strong>{fa ? 'فهرست مطالب' : 'IN THIS ARTICLE'}</strong><div></div></nav><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
       <article class="article-content">

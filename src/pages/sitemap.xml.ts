@@ -5,12 +5,16 @@ import adminRoutes from '../data/admin-route-manifest.json';
 const SITE = (import.meta.env.SITE || 'https://www.vzamani1988.ir').replace(/\/$/, '');
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged);
+  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.slug !== 'market-context');
   const academyCourses = ['money-and-value', 'investing-basics', 'understanding-markets', 'mindset-and-safety'];
-  const academyLessons = ['a1','a2','a3','a4','a5','b1','b2','b3','b4','b5','c1','c2','c3','c4','c5','d1','d2','d3','d4','d5'];
+  const academyLessons = ['a1','a2','a3','a4','a5','b1','b2','b3','b4','b5'];
   const urls = [
     { path: '/fa/', changefreq: 'weekly', priority: '1.0' },
     { path: '/en/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/fa/articles/', changefreq: 'daily', priority: '0.9' },
+    { path: '/en/articles/', changefreq: 'daily', priority: '0.9' },
+    { path: '/fa/articles/market-context/', changefreq: 'monthly', priority: '0.7' },
+    { path: '/en/articles/market-context/', changefreq: 'monthly', priority: '0.7' },
     { path: '/fa/markets/', changefreq: 'daily', priority: '0.9' },
     { path: '/en/markets/', changefreq: 'daily', priority: '0.9' },
     ...['crypto', 'forex', 'gold', 'macro'].flatMap((topic) => [
@@ -34,7 +38,7 @@ export const GET: APIRoute = async () => {
       const slug = post.data.slug || fileName.replace(/\.mdx?$/, '');
       return { path: '/' + post.data.lang + '/articles/' + slug + '/', lastmod: (post.data.updatedAt || post.data.date).toISOString(), changefreq: 'monthly', priority: '0.7' };
     }),
-    ...adminRoutes.map((entry) => ({ path: entry.path, lastmod: entry.updatedAt || entry.publishedAt, changefreq: 'weekly', priority: '0.8' }))
+    ...adminRoutes.filter((entry) => !entry.path.startsWith('/luxury')).map((entry) => ({ path: entry.path, lastmod: entry.updatedAt || entry.publishedAt, changefreq: 'weekly', priority: '0.8' }))
   ];
   const unique = [...new Map(urls.map((item) => [item.path, item])).values()];
   const nl = String.fromCharCode(10);

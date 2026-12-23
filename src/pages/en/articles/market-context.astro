@@ -1,0 +1,42 @@
+---
+import Base from '../../../layouts/Base.astro';
+const canonical = 'https://www.vzamani1988.ir/en/articles/market-context/';
+const persian = 'https://www.vzamani1988.ir/fa/articles/market-context/';
+const title = 'Read the Context Before Reading the Chart';
+const description = 'A practical framework for reading market structure, liquidity, macro context and scenario invalidation before interpreting a price chart.';
+const articleSchema = { '@context': 'https://schema.org', '@graph': [
+ { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: '2026-12-16T00:00:00+03:30', dateModified: '2026-12-16T00:00:00+03:30', articleSection: 'Market analysis', keywords: ['market context','price structure','liquidity','risk management'], image: 'https://www.vzamani1988.ir/images/vahid-market-globe.avif', author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: 'en' },
+ { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.vzamani1988.ir/en/' },
+  { '@type': 'ListItem', position: 2, name: 'Articles', item: 'https://www.vzamani1988.ir/en/articles/' },
+  { '@type': 'ListItem', position: 3, name: title, item: canonical }
+ ] }
+] };
+---
+<Base lang="en" title="Market Context Before the Chart | VZ" description={description} ogType="article" ogImage="https://www.vzamani1988.ir/images/vahid-market-globe.avif" structuredData={articleSchema} alternateFa={persian} alternateEn={canonical}>
+<main class="article-page" dir="ltr"><div class="article-shell">
+ <a class="back-link" href="/en/articles/">← Back to all articles</a>
+ <header class="article-hero"><div class="article-kicker"><span>MARKET ANALYSIS</span><i></i><time datetime="2026-12-16">December 16, 2026</time></div><h1>{title}</h1><p class="article-deck">{description}</p><div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>Independent market research</small></span></div></header>
+ <section class="article-summary"><strong>Direct answer</strong><p>A chart alone cannot explain a market move. Read higher-timeframe structure, liquidity, macro conditions and the point that invalidates your scenario before drawing conclusions.</p></section>
+ <article class="article-content prose">
+  <h2>Price without context is only a number</h2>
+  <p>Market analysis becomes more useful when price action is viewed within a wider structure. A breakout on a lower timeframe may be only a short correction on a higher timeframe. Before interpreting a move, identify the timeframe, the broader trend and the meaningful range in which price is trading.</p>
+  <h2>Four layers of market context</h2>
+  <h3>1. Higher-timeframe structure</h3>
+  <p>Mark the broader trend, important ranges and recent meaningful highs and lows. Then compare the short-term move with that map. A single lower-timeframe signal is not a complete market view.</p>
+  <h3>2. Liquidity and venue</h3>
+  <p>Identify areas where orders and stops may cluster. Check order-book depth, spreads and execution conditions at the venue you are observing; data from one platform does not necessarily represent the entire market.</p>
+  <h3>3. Macro conditions and events</h3>
+  <p>Review the economic calendar, interest rates, inflation and other relevant events. Release timing and the difference between actual data and expectations can change volatility and liquidity. Record the data source and timestamp.</p>
+  <h3>4. Scenario invalidation</h3>
+  <p>Write down what would make your interpretation wrong before you reach a conclusion. Without a clear invalidation condition, a scenario can become an unfalsifiable story.</p>
+  <h2>Three questions before making a decision</h2>
+  <ol><li>What does the higher-timeframe structure show?</li><li>Where are the relevant liquidity areas?</li><li>What evidence would invalidate the current scenario?</li></ol>
+  <p>The purpose of analysis is not certainty. It is to prepare conditional scenarios and define how each would be reassessed. Consider risk before potential return. This article is educational and is not investment advice or a buy/sell signal.</p>
+ </article>
+ <footer class="article-footer"><span>Independent perspective on financial markets</span><a href="/en/markets/">Market guides ↗</a></footer>
+</div></main>
+</Base>
+<style>
+.article-page{min-height:100vh;padding:140px 22px 80px;background:radial-gradient(ellipse at 50% 0%,rgba(55,116,145,.12),transparent 38%)}.article-shell{max-width:980px;margin:auto}.back-link{display:inline-block;color:#aab8bf;margin-bottom:42px;font-size:13px}.article-hero{text-align:center;margin:0 auto 42px}.article-kicker{display:flex;justify-content:center;gap:12px;color:#aab8bf;font-size:12px}.article-hero h1{font-size:clamp(34px,6vw,64px);line-height:1.45;margin:22px 0}.article-deck{max-width:760px;margin:auto;color:#aab8bf;font-size:17px;line-height:2}.article-author{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px}.author-mark{border:1px solid #79d8ce;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;color:#79d8ce}.article-author small{display:block;color:#aab8bf}.article-summary{padding:20px 24px;border-inline-start:2px solid #79d8ce;background:rgba(255,255,255,.035);margin-bottom:38px}.article-summary strong{color:#79d8ce}.article-summary p{margin:8px 0 0;line-height:2}.article-content{max-width:760px;margin:auto;color:#d9e2e5;font-size:16px;line-height:2.2}.article-content h2{font-size:25px;margin:36px 0 12px;color:#fff}.article-content h3{font-size:19px;margin:26px 0 8px;color:#83e3d9}.article-content li{margin:8px 0}.article-footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);color:#aab8bf;font-size:12px}.article-footer a{color:#83e3d9}
+</style>

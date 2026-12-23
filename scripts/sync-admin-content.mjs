@@ -32,6 +32,9 @@ for (const article of articles) {
     const title = lang === 'fa' ? article.title_fa : article.title_en;
     if (!title) continue;
     const description = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
+    const normalizedDescription = String(description || title).replace(/\s+/g, ' ').trim();
+    const seoTitle = title.length > 48 ? title.slice(0, 47).trimEnd() + '… | VZ' : title + ' | VZ';
+    const seoDescription = normalizedDescription.length > 155 ? normalizedDescription.slice(0, 152).replace(/\s+\S*$/, '') + '…' : normalizedDescription.length < 80 ? (normalizedDescription + ' — ' + (lang === 'fa' ? 'زمینه و نکات کلیدی این یادداشت را بخوانید.' : 'Explore the context and key points in this article.')).slice(0, 155) : normalizedDescription;
     const routeDir = path.resolve(`src/pages/${lang}/articles`);
     await mkdir(routeDir, { recursive: true });
     const relativePath = `src/pages/${lang}/articles/${slug}.astro`;
@@ -52,13 +55,22 @@ for (const article of articles) {
           return (url.protocol === 'https:' && (/\\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname) || url.hostname === 'images.unsplash.com')) || (url.origin === 'https://www.vzamani1988.ir' && /^\\/(?:images|uploads)\\/.+\\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname));
         } catch { return false; }
       };
-      const articleImage = isImageUrl(article.cover_image) ? article.cover_image : (String(article.slug || '').toLowerCase().includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
+      const optimizeCoverImage = (value) => {
+        if (typeof value !== 'string') return value;
+        try {
+          const url = new URL(value);
+          if (url.hostname === 'www.tbstat.com' && url.pathname.includes('/cdn-cgi/image/')) return value.replace('width=1600,height=900,fit=cover,format=jpeg,quality=80', 'width=960,height=540,fit=cover,format=jpeg,quality=72');
+          if (['cryptoslate.com', 'bitcoinmagazine.com', 's3-images.ctmedia.io'].includes(url.hostname)) return 'https://i0.wp.com/' + url.host + url.pathname + '?w=960&quality=72&ssl=1';
+          return value;
+        } catch { return value; }
+      };
+      const articleImage = isImageUrl(article.cover_image) ? optimizeCoverImage(article.cover_image) : (String(article.slug || '').toLowerCase().includes('bitcoin') ? 'https://www.vzamani1988.ir/images/bitcoin-editorial.svg' : 'https://www.vzamani1988.ir/images/vahid-market-globe.avif');
 
       article.cover_image = articleImage;`,
       `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://www.vzamani1988.ir').href;`,
       `const articleSchema = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: modifiedAt.toISOString(), wordCount: String(${JSON.stringify(lang === 'fa' ? article.body_fa : article.body_en)} || '').trim().split(/\\s+/).filter(Boolean).length, keywords: [article.category || 'Financial markets'], about: [{ '@type': 'Thing', name: article.category || 'Financial markets' }], articleSection: article.category || 'Financial markets', image: articleImage, author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')} }, { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [ { '@type': 'ListItem', position: 1, name: ${JSON.stringify(lang === 'fa' ? 'خانه' : 'Home')}, item: ${JSON.stringify('https://www.vzamani1988.ir/' + lang + '/')} }, { '@type': 'ListItem', position: 2, name: ${JSON.stringify(lang === 'fa' ? 'یادداشت‌ها' : 'Journal')}, item: ${JSON.stringify('https://www.vzamani1988.ir/' + lang + '/#journal')} }, { '@type': 'ListItem', position: 3, name: title, item: canonical } ] } ] };`,
       '---',
-      '<Base lang="' + lang + '" title={title + " | Vahid Zamani"} description={description} ogType="article" ogImage={new URL(articleImage, "https://www.vzamani1988.ir").href} ogImageAlt={title} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://www.vzamani1988.ir").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://www.vzamani1988.ir").href}>',
+      '<Base lang="' + lang + '" title={' + JSON.stringify(seoTitle) + '} description={' + JSON.stringify(seoDescription) + '} ogType="article" ogImage={new URL(articleImage, "https://www.vzamani1988.ir").href} ogImageAlt={title} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://www.vzamani1988.ir").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://www.vzamani1988.ir").href}>',
       '  <AdminArticle article={article} lang="' + lang + '" />',
       '</Base>',
       ''
@@ -80,6 +92,42 @@ const llmsLines = [
   '- Persian markets: https://www.vzamani1988.ir/fa/markets/',
   '- English markets: https://www.vzamani1988.ir/en/markets/',
   '- Sitemap: https://www.vzamani1988.ir/sitemap.xml',
+  '- Persian articles index: https://www.vzamani1988.ir/fa/articles/',
+  '- English articles index: https://www.vzamani1988.ir/en/articles/',
+  '- Persian About: https://www.vzamani1988.ir/fa/about/',
+  '- English About: https://www.vzamani1988.ir/en/about/',
+  '- Persian editorial policy: https://www.vzamani1988.ir/fa/editorial-policy/',
+  '- English editorial policy: https://www.vzamani1988.ir/en/editorial-policy/',
+  '',
+  '## Academy and learning',
+  '- Persian academy: https://www.vzamani1988.ir/fa/academy/',
+  '- English academy: https://www.vzamani1988.ir/en/academy/',
+  '- Money and value course: https://www.vzamani1988.ir/fa/academy/courses/money-and-value/',
+  '- Investing basics course: https://www.vzamani1988.ir/fa/academy/courses/investing-basics/',
+  '- Understanding markets course: https://www.vzamani1988.ir/fa/academy/courses/understanding-markets/',
+  '- Mindset and safety course: https://www.vzamani1988.ir/fa/academy/courses/mindset-and-safety/',
+  '- Interactive money and value course: https://www.vzamani1988.ir/fa/academy/money-and-value/',
+  '- Lesson A1, What is money: https://www.vzamani1988.ir/fa/academy/lessons/a1/',
+  '- Lesson A2, Inflation and purchasing power: https://www.vzamani1988.ir/fa/academy/lessons/a2/',
+  '- Lesson A3, Interest rates and time value: https://www.vzamani1988.ir/fa/academy/lessons/a3/',
+  '- Lesson A4, Budgeting: https://www.vzamani1988.ir/fa/academy/lessons/a4/',
+  '- Lesson A5, Emergency fund: https://www.vzamani1988.ir/fa/academy/lessons/a5/',
+  '- Lesson B1, Saving vs investing: https://www.vzamani1988.ir/fa/academy/lessons/b1/',
+  '- Lesson B2, Risk and return: https://www.vzamani1988.ir/fa/academy/lessons/b2/',
+  '- Lesson B3, Diversification: https://www.vzamani1988.ir/fa/academy/lessons/b3/',
+  '- Lesson B4, Compound interest: https://www.vzamani1988.ir/fa/academy/lessons/b4/',
+  '- Lesson B5, Time horizon: https://www.vzamani1988.ir/fa/academy/lessons/b5/',
+  '',
+  '## Analysis tools and market guides',
+  '- Persian analysis tools: https://www.vzamani1988.ir/fa/analysis-tools/',
+  '- English analysis tools: https://www.vzamani1988.ir/en/analysis-tools/',
+  '- Persian market guides: https://www.vzamani1988.ir/fa/markets/',
+  '- English market guides: https://www.vzamani1988.ir/en/markets/',
+  '- Risk management: https://www.vzamani1988.ir/fa/risk-management/',
+  '',
+  '## Local editorial articles',
+  '- برای خواندن بازار، اول زمینه را بشناسیم — https://www.vzamani1988.ir/fa/articles/market-context/',
+  '- Read the Context Before Reading the Chart — https://www.vzamani1988.ir/en/articles/market-context/',
   '',
   '## Published articles'
 ];

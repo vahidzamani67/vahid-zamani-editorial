@@ -2,6 +2,7 @@
 title: "Read the Context Before Reading the Chart"
 description: "Why price action needs context, and how structure, liquidity and macro conditions fit together."
 date: 2026-12-16
+slug: market-context
 lang: en
 category: "Market Analysis"
 featured: true
