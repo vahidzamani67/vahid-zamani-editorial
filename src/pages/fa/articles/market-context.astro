@@ -1,11 +1,12 @@
 ---
-import Base from '../../../../layouts/Base.astro';
+import Base from '../../../layouts/Base.astro';
 const canonical = 'https://www.vzamani1988.ir/fa/articles/market-context/';
 const english = 'https://www.vzamani1988.ir/en/articles/market-context/';
 const title = 'برای خواندن بازار، اول زمینه را بشناسیم';
+const publishedDate = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date('2026-12-16T00:00:00+03:30'));
 const description = 'چرا نمودار به‌تنهایی کافی نیست؟ ساختار تایم‌فریم بالاتر، نقدینگی، داده‌های کلان و شرط ابطال سناریو را کنار هم بررسی کنید.';
 const articleSchema = { '@context': 'https://schema.org', '@graph': [
- { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: '2026-12-16T00:00:00+03:30', dateModified: '2026-12-16T00:00:00+03:30', wordCount: 190, articleSection: 'تحلیل بازار', keywords: ['تحلیل بازار','ساختار قیمت','نقدینگی','مدیریت ریسک'], image: 'https://www.vzamani1988.ir/images/vahid-market-globe.avif', author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: 'fa-IR' },
+ { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: '2026-12-16T00:00:00+03:30', dateModified: '2026-12-16T00:00:00+03:30', articleSection: 'تحلیل بازار', keywords: ['تحلیل بازار','ساختار قیمت','نقدینگی','مدیریت ریسک'], image: 'https://www.vzamani1988.ir/images/vahid-market-globe.avif', author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: 'fa-IR' },
  { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [
   { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://www.vzamani1988.ir/fa/' },
   { '@type': 'ListItem', position: 2, name: 'مقاله‌ها', item: 'https://www.vzamani1988.ir/fa/articles/' },
@@ -16,7 +17,7 @@ const articleSchema = { '@context': 'https://schema.org', '@graph': [
 <Base lang="fa" title="زمینه بازار پیش از نمودار | VZ" description={description} ogType="article" ogImage="https://www.vzamani1988.ir/images/vahid-market-globe.avif" structuredData={articleSchema} alternateFa={canonical} alternateEn={english}>
 <main class="article-page" dir="rtl"><div class="article-shell">
  <a class="back-link" href="/fa/articles/">← بازگشت به همه مقاله‌ها</a>
- <header class="article-hero"><div class="article-kicker"><span>تحلیل بازار</span><i></i><time datetime="2026-12-16">۲۶ آذر ۱۴۰۵</time></div><h1>{title}</h1><p class="article-deck">{description}</p><div class="article-author"><span class="author-mark">VZ</span><span><strong>وحید زمانی</strong><small>یادداشت و تحلیل مستقل</small></span></div></header>
+ <header class="article-hero"><div class="article-kicker"><span>تحلیل بازار</span><i></i><time datetime="2026-12-16">{publishedDate}</time></div><h1>{title}</h1><p class="article-deck">{description}</p><div class="article-author"><span class="author-mark">VZ</span><span><strong>وحید زمانی</strong><small>یادداشت و تحلیل مستقل</small></span></div></header>
  <section class="article-summary"><strong>خلاصه پاسخ</strong><p>برای فهم حرکت قیمت، نمودار را تنها نبینید. ساختار تایم‌فریم بالاتر، نقدینگی، شرایط کلان و نقطه‌ای که سناریو را باطل می‌کند، زمینه تحلیل را می‌سازند.</p></section>
  <article class="article-content prose">
   <h2>قیمت بدون زمینه، فقط یک عدد است</h2>
