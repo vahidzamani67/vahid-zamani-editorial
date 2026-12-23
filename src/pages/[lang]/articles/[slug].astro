@@ -4,7 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.slug !== 'market-context');
+  const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && !(data.lang === 'fa' && data.slug === 'market-context'));
   const slugOf = (post) => post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop();
   return posts.map((post) => {
     const slug = slugOf(post);
