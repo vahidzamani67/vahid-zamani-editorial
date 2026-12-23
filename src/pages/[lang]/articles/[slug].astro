@@ -28,6 +28,8 @@ const articleImage = isValidImage(post.data.coverImage) ? new URL(post.data.cove
 const wordCount = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
 const keywords = [post.data.category, ...(post.data.tags || [])];
 const articleUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
+const seoTitle = post.data.title.length > 48 ? post.data.title.slice(0, 47).trimEnd() + '… | VZ' : post.data.title + ' | VZ';
+const seoDescription = post.data.description.length > 155 ? post.data.description.slice(0, 152).replace(/\s+\S*$/, '') + '…' : post.data.description.length < 80 ? (post.data.description + ' — ' + (fa ? 'زمینه و نکات کلیدی این یادداشت را بخوانید.' : 'Explore the context and key points in this article.')).slice(0, 155) : post.data.description;
 const personUrl = new URL('/#person', Astro.site || 'https://www.vzamani1988.ir').href;
 const articleSchema = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'Article', '@id': articleUrl + '#article', headline: post.data.title, description: post.data.description, datePublished: post.data.date.toISOString(), dateModified: modifiedValue.toISOString(), wordCount, keywords, about: [{ '@type': 'Thing', name: post.data.category }], image: articleImage, author: { '@id': personUrl }, publisher: { '@id': personUrl }, mainEntityOfPage: articleUrl, inLanguage: fa ? 'fa-IR' : 'en', articleSection: post.data.category },
@@ -38,7 +40,7 @@ const articleSchema = { '@context': 'https://schema.org', '@graph': [
   ] }
 ] };
 ---
-<Base lang={lang} title={`${post.data.title} | Vahid Zamani`} description={post.data.description} ogType="article" ogImage={articleImage} ogImageAlt={post.data.title} structuredData={articleSchema} alternateFa={alternateFa} alternateEn={alternateEn}>
+<Base lang={lang} title={seoTitle} description={seoDescription} ogType="article" ogImage={articleImage} ogImageAlt={post.data.title} structuredData={articleSchema} alternateFa={alternateFa} alternateEn={alternateEn}>
   <main class="article-page">
     <div class="article-shell">
       <a class="back-link" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>
@@ -48,7 +50,7 @@ const articleSchema = { '@context': 'https://schema.org', '@graph': [
         <div class="article-author"><span class="author-mark">VZ</span><span><strong>{post.data.author}</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
       </header>
       <section class="article-summary"><strong>{fa ? "خلاصه پاسخ" : "At a glance"}</strong><p>{post.data.description}</p></section>
-      <figure class="article-cover"><img src={articleImage} alt={post.data.title} loading="eager" /></figure>}
+      <figure class="article-cover"><img src={articleImage} alt={post.data.title} width="1200" height="630" decoding="async" loading="eager" /></figure>}
       <div class="article-layout"><aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside><article class="article-content"><nav class="article-toc" id="article-toc" aria-label={fa ? "فهرست مطالب" : "Table of contents"}><strong>{fa ? "فهرست مطالب" : "IN THIS ARTICLE"}</strong><div></div></nav><div class="prose"><Content /></div><div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div></article></div>
       <footer class="article-footer"><span>{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</span><a href={`/${lang}/`}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></footer>
     </div>
