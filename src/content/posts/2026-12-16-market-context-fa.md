@@ -2,11 +2,11 @@
 title: "برای خواندن بازار، اول زمینه را بشناسیم"
 description: "چرا نمودار به‌تنهایی کافی نیست و چگونه ساختار، نقدینگی و شرایط کلان را کنار هم قرار دهیم."
 date: 2026-12-16
-slug: market-context
+slug: market-context-fa-source
 lang: fa
 category: "تحلیل بازار"
 featured: true
-draft: false
+draft: true
 author: "Vahid Zamani"
 ---
 
