@@ -16,7 +16,7 @@ const fa = lang === 'fa';
         <h1 id="reader-title">{fa ? 'در حال دریافت مقاله…' : 'Loading article…'}</h1>
         <p id="reader-excerpt"></p>
       </header>
-      <figure class="reader-cover-wrap" id="reader-cover-wrap" hidden><img class="reader-cover" id="reader-cover" alt="" loading="eager" /></figure>
+      <figure class="reader-cover-wrap" id="reader-cover-wrap" hidden><img class="reader-cover" id="reader-cover" alt="" width="1200" height="630" decoding="async" loading="eager" /></figure>
       <div class="reader-body prose" id="reader-body" aria-live="polite"></div>
       <footer class="reader-footer">VZ · {fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</footer>
     </article>

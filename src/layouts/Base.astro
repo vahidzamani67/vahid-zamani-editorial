@@ -6,12 +6,17 @@ const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
 const ogImage = ogImageProp || new URL('/images/vahid-market-globe.avif', siteOrigin).href;
 const isFa = lang === 'fa';
 const ogImageAlt = ogImageAltProp || (isFa ? 'وحید زمانی — پژوهش مستقل بازارهای مالی' : 'Vahid Zamani — independent financial market research');
+const seoTitle = title.length > 58 ? title.slice(0, 55).trimEnd() + '…' : title;
+const cleanDescription = String(description || '').replace(/\s+/g, ' ').trim();
+const seoDescription = cleanDescription.length > 155 ? cleanDescription.slice(0, 152).replace(/\s+\S*$/, '') + '…' : cleanDescription.length < 80 ? (cleanDescription + ' — ' + (isFa ? 'در این صفحه ' + title + ' را همراه با زمینه و نکات کلیدی بررسی کنید.' : 'Explore ' + title + ' with independent context and key points.')).slice(0, 155) : cleanDescription;
 const deploymentBranch = env.CF_PAGES_BRANCH;
 const isPreviewBuild = Boolean(deploymentBranch && deploymentBranch !== 'main');
 const shouldNoindex = noindex || isPreviewBuild;
 const personId = `${siteOrigin}/#person`;
-const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: `${siteOrigin}/`, image: ogImage, description: isFa ? 'پژوهشگر مستقل بازارهای مالی و نویسنده یادداشت‌های تحلیلی درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.' : 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': `${siteOrigin}/#website`, url: `${siteOrigin}/`, name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
-const jsonLd = structuredData || defaultStructuredData;
+const defaultStructuredData = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Person', '@id': personId, name: 'Vahid Zamani', url: `${siteOrigin}/`, image: new URL('/images/vahid-market-globe.avif', siteOrigin).href, description: 'Independent market researcher and writer covering digital assets, FX, macroeconomics and risk management. پژوهشگر مستقل بازارهای مالی و نویسنده درباره رمزارز، فارکس، اقتصاد کلان و مدیریت ریسک.', sameAs: ['https://x.com/vahidzamani67', 'https://t.me/vahidzamanix'], knowsAbout: ['Cryptocurrency markets', 'Bitcoin', 'Ethereum', 'Foreign exchange', 'Gold', 'Macroeconomics', 'Market structure', 'Risk management'] }, { '@type': 'WebSite', '@id': `${siteOrigin}/#website`, url: `${siteOrigin}/`, name: 'Vahid Zamani', inLanguage: ['fa-IR', 'en'], publisher: { '@id': personId } } ] };
+const suppliedNodes = structuredData ? (Array.isArray(structuredData['@graph']) ? structuredData['@graph'] : [structuredData]) : [];
+const normalizedNodes = suppliedNodes.filter((node) => node && node['@type'] !== 'Person');
+const jsonLd = { '@context': 'https://schema.org', '@graph': [...defaultStructuredData['@graph'], ...normalizedNodes] };
 const faqJsonLd = Array.isArray(faqData) && faqData.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqData.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) } : undefined;
 const localePath = Astro.url.pathname.replace(/^\/(fa|en)(?=\/|$)/, '') || '/';
 const hasStableCanonical = !Astro.url.pathname.endsWith('/read/');
@@ -44,12 +49,12 @@ const nav = isFa
   <meta name="theme-color" content="#07111b" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="Vahid Zamani Journal" href="/rss.xml" />
-  <meta name="description" content={description} />
+  <meta name="description" content={seoDescription} />
   <meta name="robots" content={shouldNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
   <meta property="og:site_name" content="Vahid Zamani" />
   <meta property="og:type" content={ogType} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <meta property="og:title" content={seoTitle} />
+  <meta property="og:description" content={seoDescription} />
   <meta property="og:locale" content={isFa ? 'fa_IR' : 'en_US'} />
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:alt" content={ogImageAlt} />
@@ -58,14 +63,14 @@ const nav = isFa
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={ogImage} />
   <meta name="twitter:image:alt" content={ogImageAlt} />
-  <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
+  <meta name="twitter:title" content={seoTitle} />
+  <meta name="twitter:description" content={seoDescription} />
   {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
   {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
   {finalFaAlternate && <link rel="alternate" hreflang="fa-IR" href={finalFaAlternate} />}
   {finalEnAlternate && <link rel="alternate" hreflang="en" href={finalEnAlternate} />}
-  {finalEnAlternate && <link rel="alternate" hreflang="x-default" href={finalEnAlternate} />}
-  <title>{title}</title>
+  {finalEnAlternate && <link rel="alternate" hreflang="x-default" href={finalFaAlternate || finalEnAlternate} />}
+  <title>{seoTitle}</title>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
   {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd).replace(/</g, '\\u003c')}></script>}
   <link rel="preload" href="/fonts/vazirmatn-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -141,14 +146,14 @@ const nav = isFa
     .panel-link:hover, .panel-link:focus-visible { outline: none; background: rgba(255,255,255,.09); color: white; }
     .panel-link span:last-child { color: var(--gold); font-size: 14px; }
     .panel-image { position: relative; min-height: 170px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg,#163343,#18232c 58%,#806b4e); }
-    .panel-image:before { content:""; position:absolute; inset:0; background: linear-gradient(0deg,rgba(2,9,15,.65),transparent 70%), url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=85') center/cover; opacity:.8; transition: transform .7s ease; }
+    .panel-image:before { content:""; position:absolute; inset:0; background: linear-gradient(0deg,rgba(2,9,15,.65),transparent 70%), url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=720&q=70') center/cover; opacity:.8; transition: transform .7s ease; }
     .panel-image:hover:before { transform: scale(1.06); }
     .panel-image-label { position:absolute; inset:auto 15px 13px; z-index:1; font-size:10px; letter-spacing:1px; color:#fff; }
     .journey-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .journey-card { position:relative; min-height:150px; border-radius:14px; overflow:hidden; display:flex; align-items:end; padding:14px; background:linear-gradient(145deg,#203b48,#0c1823); }
     .journey-card:before { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(2,8,14,.85),transparent 75%); }
-    .journey-card:first-child { background-image:linear-gradient(0deg,rgba(2,8,14,.75),transparent),url('https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=700&q=80'); background-position:center; background-size:cover; }
-    .journey-card:last-child { background-image:linear-gradient(0deg,rgba(2,8,14,.75),transparent),url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=80'); background-position:center; background-size:cover; }
+    .journey-card:first-child { background-image:linear-gradient(0deg,rgba(2,8,14,.75),transparent),url('https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=640&q=68'); background-position:center; background-size:cover; }
+    .journey-card:last-child { background-image:linear-gradient(0deg,rgba(2,8,14,.75),transparent),url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=640&q=68'); background-position:center; background-size:cover; }
     .journey-card span { position:relative; z-index:1; font-size:11px; font-weight:700; }
     .region-list { display:grid; grid-template-columns:1fr 1fr; gap:7px 22px; }
     .region-list a { padding:10px 0; border-bottom:1px solid var(--line); color:rgba(245,248,247,.82); font-size:12px; }
@@ -157,7 +162,7 @@ const nav = isFa
     .panel-about p { color:var(--muted); font-size:11px; line-height:1.9; margin:7px 0 0; }
     .mobile-sheet { display:none; }
     .hero { min-height: min(850px, 100svh); min-height: max(690px, 100svh); position:relative; display:flex; align-items:flex-end; overflow:hidden; isolation:isolate; background:#091521; }
-    .hero:before { content:""; position:absolute; inset:-3%; z-index:-2; background: url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=2400&q=90') center 48%/cover no-repeat; filter:saturate(.68) brightness(.67); transform:scale(1.055); animation:hero-reveal 1.8s cubic-bezier(.2,.7,.2,1) both; }
+    .hero:before { content:""; position:absolute; inset:-3%; z-index:-2; background: url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1600&q=72') center 48%/cover no-repeat; filter:saturate(.68) brightness(.67); transform:scale(1.055); animation:hero-reveal 1.8s cubic-bezier(.2,.7,.2,1) both; }
     .hero:after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(3,10,17,.82) 0%,rgba(3,10,17,.4) 48%,rgba(3,10,17,.18) 100%),linear-gradient(0deg,rgba(3,10,17,.82),transparent 55%),linear-gradient(180deg,rgba(3,10,17,.42),transparent 25%); }
     @keyframes hero-reveal { from { transform:scale(1.13); filter:saturate(.5) brightness(.48); } to { transform:scale(1.055); filter:saturate(.68) brightness(.67); } }
     .hero-content { width:min(1240px,calc(100% - 64px)); margin:0 auto; padding:0 0 clamp(90px,12vh,145px); }
@@ -184,7 +189,7 @@ const nav = isFa
     .section-title { font:500 clamp(30px,4vw,48px)/1.2 var(--serif); margin:10px 0 0; letter-spacing:-1px; }
     .section-note { max-width:310px; color:var(--muted); font-size:11px; line-height:1.9; }
     .featured { display:grid; grid-template-columns:1.05fr .95fr; min-height:400px; border:1px solid var(--line); background:linear-gradient(120deg,#102231,#0a1722); overflow:hidden; }
-    .featured-visual { position:relative; min-height:360px; overflow:hidden; background:linear-gradient(0deg,rgba(3,10,17,.65),transparent),url('https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=1200&q=85') center/cover; }
+    .featured-visual { position:relative; min-height:360px; overflow:hidden; background:linear-gradient(0deg,rgba(3,10,17,.65),transparent),url('https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=72') center/cover; }
     .featured-visual:after { content:""; position:absolute; inset:18px; border:1px solid rgba(255,255,255,.18); pointer-events:none; }
     .featured-visual-label { position:absolute; bottom:35px; inset-inline-start:35px; color:#fff; font-size:9px; letter-spacing:2px; }
     .featured-copy { padding:clamp(28px,5vw,60px); display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
@@ -198,7 +203,7 @@ const nav = isFa
     .article-card h3 { font:500 21px/1.45 var(--serif); margin:13px 0 4px; }
     .article-card p { margin-bottom:20px; }
     .article-card .text-link { margin-top:auto; }
-    .about-band { position:relative; padding:85px 0; background:linear-gradient(110deg,rgba(7,17,27,.97),rgba(12,31,43,.92)),url('https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1800&q=80') center/cover; border-block:1px solid var(--line); }
+    .about-band { position:relative; padding:85px 0; background:linear-gradient(110deg,rgba(7,17,27,.97),rgba(12,31,43,.92)),url('https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=70') center/cover; border-block:1px solid var(--line); }
     .about-grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:9%; align-items:start; }
     .about-grid h2 { font:500 clamp(32px,4vw,48px)/1.2 var(--serif); margin:10px 0; }
     .about-copy { color:#b5c1c5; font-size:13px; line-height:2.15; max-width:690px; margin:0; }

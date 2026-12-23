@@ -5,7 +5,7 @@ const fa = lang === 'fa';
 <div class="market-globe" data-lang={lang} dir={fa ? 'rtl' : 'ltr'} aria-hidden="true">
   <div class="market-globe-fallback" aria-hidden="true"></div>
   <canvas class="market-globe-canvas" data-market-globe={lang} aria-hidden="true"></canvas>
-  <img class="market-globe-portrait" src="/images/vahid-market-globe.avif" alt="" aria-hidden="true" loading="eager" decoding="async" fetchpriority="high" />
+  <img class="market-globe-portrait" src="/images/vahid-market-globe.avif" alt="" aria-hidden="true" width="800" height="800" loading="eager" decoding="async" fetchpriority="high" />
   <canvas class="market-globe-portrait-pixels" data-portrait-pixels aria-hidden="true"></canvas>
 </div>
 <div class="market-globe-interactions" data-market-globe-interactions data-lang={lang} dir={fa ? 'rtl' : 'ltr'} role="group" aria-label={fa ? 'نقاط تعاملی بازارها' : 'Interactive market points'}>
