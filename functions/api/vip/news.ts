@@ -41,7 +41,7 @@ async function fetchFeed(feed) {
 }
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' } });
 export async function onRequestGet({ request, waitUntil }) {
-  const cacheKey = new Request(new URL('/__vip_cache/news', request.url).toString());
+  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v1', request.url).toString());
   try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch (_) {}
   const results = await Promise.allSettled(FEEDS.map(fetchFeed));
   const items = [], errors = [];
