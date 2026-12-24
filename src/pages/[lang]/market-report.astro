@@ -1,0 +1,104 @@
+---
+import Base from '../../layouts/Base.astro';
+const { lang } = Astro.params;
+const fa = lang === 'fa';
+const copy = fa ? {
+  title: 'گزارش تحلیلی بازار',
+  intro: 'بررسی داده‌محور بازار با نمودار کندلی ثبت‌شده در زمان انتشار.',
+  loading: 'در حال دریافت گزارش…',
+  missing: 'گزارش موردنظر پیدا نشد.',
+  noChart: 'برای این گزارش قدیمی، داده کندلی ذخیره‌شده‌ای در دسترس نیست. نمودارهای اختصاصی از گزارش‌های جدید به بعد ثبت می‌شوند.',
+  source: 'منبع داده',
+  observed: 'زمان ثبت داده',
+  back: 'بازگشت به گزارش‌های بازار',
+  disclaimer: 'این محتوا صرفاً آموزشی و اطلاع‌رسانی است و توصیه سرمایه‌گذاری یا سیگنال معاملاتی محسوب نمی‌شود.'
+} : {
+  title: 'Market research report',
+  intro: 'A data-led market briefing with a fixed candlestick chart captured at publication.',
+  loading: 'Loading report…',
+  missing: 'The requested report could not be found.',
+  noChart: 'This older report has no stored candle snapshot. Dedicated charts are saved with newly published reports.',
+  source: 'Data source',
+  observed: 'Snapshot time',
+  back: 'Back to market reports',
+  disclaimer: 'This content is for educational and informational purposes only, not investment advice or a trading signal.'
+};
+---
+<Base lang={lang} title={copy.title + ' | Vahid Zamani'} description={copy.intro}>
+  <main class="market-report-page" data-lang={lang}>
+    <div class="report-shell">
+      <a class="back-link" href={`/${lang}/markets/`}>← {copy.back}</a>
+      <div class="report-eyebrow">VZ / MARKET INTELLIGENCE</div>
+      <div id="report-state" class="report-state">{copy.loading}</div>
+      <article id="report-article" hidden>
+        <div id="report-meta" class="report-meta"></div>
+        <h1 id="report-title"></h1>
+        <p id="report-summary" class="report-summary"></p>
+        <section class="chart-section">
+          <div class="chart-heading">
+            <div><span class="report-eyebrow">MARKET STRUCTURE / OHLC</span><h2>{fa ? 'نمودار ثبت‌شدهٔ بازار' : 'Captured market chart'}</h2></div>
+            <span class="chart-timeframe">4H · KRAKEN</span>
+          </div>
+          <div id="report-charts" class="report-charts"></div>
+          <div id="chart-source" class="chart-source"></div>
+        </section>
+        <section class="report-body-section">
+          <h2>{fa ? 'متن کامل تحلیل' : 'Full analysis'}</h2>
+          <div id="report-body" class="report-body"></div>
+        </section>
+        <p class="report-disclaimer">{copy.disclaimer}</p>
+      </article>
+    </div>
+  </main>
+  <script define:vars={{ lang, copy }}>
+    const API='https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+    const fa=lang==='fa', id=new URLSearchParams(location.search).get('id');
+    const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+    const node=(tag,attrs={},parent)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(parent)parent.append(n);return n;};
+    const fmtDate=value=>{const d=new Date(value||'');return Number.isNaN(d.valueOf())?'':new Intl.DateTimeFormat(fa?'fa-IR':'en-US',{dateStyle:'long',timeStyle:'short'}).format(d);};
+    function renderBody(target,source){
+      const lines=String(source||'').split(/\r?\n/);let para=[],list=null;
+      const flush=()=>{if(!para.length)return;const p=document.createElement('p');p.textContent=para.join(' ').replace(/\*\*/g,'').trim();target.append(p);para=[];};
+      for(const raw of lines){const line=raw.trim();if(!line){flush();list=null;continue;}if(line==='---'){flush();list=null;continue;}
+        const heading=line.match(/^(#{1,3})\s+(.+)$/);if(heading){flush();list=null;const h=document.createElement(heading[1].length===1?'h2':'h3');h.textContent=heading[2].replace(/\*\*/g,'');target.append(h);continue;}
+        if(/^[-*]\s+/.test(line)){flush();if(!list){list=document.createElement('ul');target.append(list);}const li=document.createElement('li');li.textContent=line.replace(/^[-*]\s+/,'').replace(/\*\*/g,'');list.append(li);continue;}
+        list=null;para.push(line);
+      }flush();
+    }
+    function drawChart(host,asset){
+      const candles=Array.isArray(asset.candles)?asset.candles.filter(c=>[c.o,c.h,c.l,c.c].every(Number.isFinite)):[];if(candles.length<5)return;
+      const panel=document.createElement('section');panel.className='chart-panel';
+      const head=document.createElement('div');head.className='chart-panel-head';const name=document.createElement('strong');name.textContent=asset.asset;const latest=document.createElement('span');latest.textContent=new Intl.NumberFormat(fa?'fa-IR':'en-US',{maximumFractionDigits:asset.asset==='BTC'?1:2}).format(candles[candles.length-1].c);head.append(name,latest);panel.append(head);
+      const svg=node('svg',{viewBox:'0 0 760 250',role:'img','aria-label':asset.asset+' 4 hour candlestick chart'});svg.classList.add('ohlc-chart');
+      const values=candles.flatMap(c=>[c.l,c.h,c.ema20,c.ema50].filter(Number.isFinite));let min=Math.min(...values),max=Math.max(...values);if(max===min){max+=1;min-=1;}const pad=(max-min)*.08;min-=pad;max+=pad;
+      const left=34,right=738,top=18,bottom=212,plotH=bottom-top,plotW=right-left;
+      const x=i=>left+(i+.5)*plotW/candles.length,y=v=>top+(max-v)/(max-min)*plotH,step=plotW/candles.length;
+      for(let i=0;i<5;i++){const yy=top+i*plotH/4;node('line',{x1:left,y1:yy,x2:right,y2:yy,class:'chart-grid'},svg);}
+      candles.forEach((c,i)=>{const xx=x(i),up=c.c>=c.o,color=up?'#72c9b8':'#d78379';node('line',{x1:xx,y1:y(c.h),x2:xx,y2:y(c.l),stroke:color,'stroke-width':1.3},svg);const topY=y(Math.max(c.o,c.c)),height=Math.max(1.5,Math.abs(y(c.o)-y(c.c)));node('rect',{x:xx-Math.max(1.8,step*.29),y:topY,width:Math.max(3.6,step*.58),height,fill:color,rx:.5},svg);});
+      for(const [key,cls] of [['ema20','chart-ema20'],['ema50','chart-ema50']]){let d='';candles.forEach((c,i)=>{if(Number.isFinite(c[key]))d+=(d?' L':'M')+x(i).toFixed(2)+' '+y(c[key]).toFixed(2);});if(d)node('path',{d,class:cls},svg);}
+      const first=document.createElement('span');first.textContent=fmtDate(candles[0].t*1000);const last=document.createElement('span');last.textContent=fmtDate(candles[candles.length-1].t*1000);const labels=document.createElement('div');labels.className='chart-axis-labels';labels.append(first,last);panel.append(svg,labels);
+      const legend=document.createElement('div');legend.className='chart-legend';[['chart-ema20','EMA 20'],['chart-ema50','EMA 50']].forEach(([cls,label])=>{const item=document.createElement('span');const sw=document.createElement('i');sw.className=cls;item.append(sw,document.createTextNode(label));legend.append(item);});panel.append(legend);host.append(panel);
+    }
+    fetch(API,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('API '+r.status);return r.json();}).then(payload=>{
+      const report=(payload.markets||[]).find(x=>String(x.id)===String(id));if(!report){$('report-state').textContent=copy.missing;return;}
+      $('report-state').hidden=true;$('report-article').hidden=false;
+      const meta=$('report-meta');[report.asset,report.timeframe,report.bias,fmtDate(report.published_at||report.created_at)].filter(Boolean).forEach(value=>{const s=document.createElement('span');s.textContent=value;meta.append(s);});
+      $('report-title').textContent=fa?report.title_fa:report.title_en;$('report-summary').textContent=fa?report.summary_fa:report.summary_en;
+      renderBody($('report-body'),fa?report.body_fa:report.body_en);
+      let chart=null;try{chart=typeof report.chart_data==='string'?JSON.parse(report.chart_data):report.chart_data;}catch{}
+      const charts=$('report-charts');if(chart&&Array.isArray(chart.assets)&&chart.assets.length){chart.assets.forEach(asset=>drawChart(charts,asset));$('chart-source').textContent=copy.source+': '+(chart.provider||'Kraken')+' · '+copy.observed+': '+fmtDate(chart.observedAt);}else{const p=document.createElement('p');p.className='chart-unavailable';p.textContent=copy.noChart;charts.append(p);}
+    }).catch(error=>{$('report-state').textContent=copy.missing;console.warn('Market report unavailable',error);});
+  </script>
+</Base>
+<style>
+.market-report-page{min-height:80vh;padding:145px 24px 90px;background:radial-gradient(ellipse at 75% 4%,rgba(36,111,112,.16),transparent 40%),#07111b;color:#edf4f3}
+.report-shell{max-width:1060px;margin:auto}.back-link{display:inline-block;color:#d9bd86;font-size:12px;text-decoration:none;margin-bottom:38px}.report-eyebrow{color:#d7b778;font-size:9px;letter-spacing:2px}.report-state{padding:35px;border:1px solid rgba(255,255,255,.1);color:#aab8c0}
+#report-title{font:500 clamp(32px,5vw,58px)/1.6 var(--serif);margin:18px 0 12px}.report-meta{display:flex;flex-wrap:wrap;gap:8px}.report-meta span{padding:6px 10px;border:1px solid rgba(125,210,200,.22);border-radius:99px;color:#8ed8d0;font-size:10px}
+.report-summary{max-width:850px;color:#b9c8cc;font-size:14px;line-height:2.1;margin:0 0 42px}
+.chart-section,.report-body-section{margin-top:42px;padding:26px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(17,37,51,.76),rgba(8,20,30,.88))}
+.chart-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.chart-heading h2,.report-body-section h2{font:500 25px/1.5 var(--serif);margin:9px 0 0}.chart-timeframe{color:#8ed8d0;font-size:10px}
+.report-charts{display:grid;grid-template-columns:1fr;gap:18px}.chart-panel{min-width:0;padding:16px;border:1px solid rgba(255,255,255,.08);background:#091722}.chart-panel-head{display:flex;justify-content:space-between;align-items:center;color:#e8f0ed;font-size:13px}.chart-panel-head span{font-variant-numeric:tabular-nums;color:#c5d3d0}.ohlc-chart{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}.chart-grid{stroke:rgba(160,184,190,.13);stroke-width:1}.chart-ema20{fill:none;stroke:#e2bb70;stroke-width:2}.chart-ema50{fill:none;stroke:#81b9d1;stroke-width:2}.chart-axis-labels{display:flex;justify-content:space-between;color:#80959e;font-size:9px;gap:12px}.chart-legend{display:flex;gap:18px;margin-top:12px;color:#9eb0b6;font-size:10px}.chart-legend span{display:flex;align-items:center;gap:7px}.chart-legend i{display:inline-block;width:17px;height:2px}.chart-legend .chart-ema20{background:#e2bb70}.chart-legend .chart-ema50{background:#81b9d1}.chart-source{margin-top:15px;color:#8da1aa;font-size:10px;line-height:1.9}.chart-unavailable{padding:22px;border:1px dashed rgba(215,183,120,.35);color:#aebdc2;font-size:12px;line-height:2}
+.report-body{color:#c0cdd0;font-size:13px;line-height:2.15}.report-body p{margin:0 0 18px}.report-body h2,.report-body h3{color:#e5c78f;font-size:19px;line-height:1.7;margin:28px 0 12px}.report-body ul{padding-inline-start:24px;margin:0 0 18px}.report-body li{margin:8px 0}.report-disclaimer{margin-top:28px;color:#81939c;font-size:10px;line-height:2}
+[hidden]{display:none!important}
+@media(max-width:650px){.market-report-page{padding:120px 15px 65px}.chart-section,.report-body-section{padding:16px}.chart-heading{align-items:start;flex-direction:column}.chart-panel{padding:10px}.chart-legend{gap:12px}#report-title{font-size:30px;line-height:1.7}.report-summary{font-size:12px}}
+</style>
