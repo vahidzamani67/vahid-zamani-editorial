@@ -67,7 +67,7 @@ const copy = fa ? {
       }flush();
     }
     function drawChart(host,asset){
-      const candles=Array.isArray(asset.candles)?asset.candles.filter(c=>[c.o,c.h,c.l,c.c].every(Number.isFinite)):[];if(candles.length<5)return;
+      const candles=Array.isArray(asset.candles)?asset.candles.map(c=>Array.isArray(c)?({t:c[0],o:c[1],h:c[2],l:c[3],c:c[4],ema20:c[5],ema50:c[6]}):c).filter(c=>[c.o,c.h,c.l,c.c].every(Number.isFinite)):[];if(candles.length<5)return;
       const panel=document.createElement('section');panel.className='chart-panel';
       const head=document.createElement('div');head.className='chart-panel-head';const name=document.createElement('strong');name.textContent=asset.asset;const latest=document.createElement('span');latest.textContent=new Intl.NumberFormat(fa?'fa-IR':'en-US',{maximumFractionDigits:asset.asset==='BTC'?1:2}).format(candles[candles.length-1].c);head.append(name,latest);panel.append(head);
       const svg=node('svg',{viewBox:'0 0 760 250',role:'img','aria-label':asset.asset+' 4 hour candlestick chart'});svg.classList.add('ohlc-chart');
