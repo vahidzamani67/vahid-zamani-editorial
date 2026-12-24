@@ -103,12 +103,14 @@ const nav = isFa
       --cyan: #8bd4d0;
       --serif: Georgia, 'Times New Roman', serif;
       --sans: 'Manrope', 'DM Sans', Arial, sans-serif;
-      --persian: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      --persian: 'Vazirmatn', 'Manrope', 'DM Sans', Tahoma, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; background: var(--bg); }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; }
     html[dir="rtl"] body { font-family: var(--persian); }
+    /* Keep Persian typography consistent across page-level component styles. VIP is a standalone page and does not use this layout. */
+    html[dir="rtl"] body :not(svg):not(svg *):not(code):not(pre):not(canvas):not(iframe):not(script):not(style):not(.font-latin) { font-family: var(--persian) !important; }
     html[dir="rtl"] body h1, html[dir="rtl"] body h2, html[dir="rtl"] body h3 { font-family: var(--persian); letter-spacing: 0; }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; }
