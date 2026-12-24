@@ -108,8 +108,8 @@ const nav = isFa
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; background: var(--bg); }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; }
-    body[dir="rtl"] { font-family: var(--persian); }
-    body[dir="rtl"] h1, body[dir="rtl"] h2, body[dir="rtl"] h3 { font-family: var(--persian); letter-spacing: 0; }
+    html[dir="rtl"] body { font-family: var(--persian); }
+    html[dir="rtl"] body h1, html[dir="rtl"] body h2, html[dir="rtl"] body h3 { font-family: var(--persian); letter-spacing: 0; }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; }
     .shell { width: min(1240px, calc(100% - 64px)); margin-inline: auto; }
