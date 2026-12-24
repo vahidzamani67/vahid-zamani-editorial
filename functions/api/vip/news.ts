@@ -7,21 +7,23 @@ const FEEDS = [
 ];
 const decode = value => String(value || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 async function translateTitle(title) {
-  try {
-    const endpoint = new URL('https://translate.googleapis.com/translate_a/single');
-    endpoint.searchParams.set('client', 'gtx');
-    endpoint.searchParams.set('sl', 'auto');
-    endpoint.searchParams.set('tl', 'fa');
-    endpoint.searchParams.set('dt', 't');
-    endpoint.searchParams.set('q', title);
-    const response = await fetch(endpoint, { cf: { cacheTtl: 3600, cacheEverything: true }, signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error('Translation HTTP ' + response.status);
-    const payload = await response.json();
-    const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
-    return translated || title;
-  } catch (_) {
-    return title;
+  const hasPersian = value => /[\u0600-\u06FF]/.test(String(value || ''));
+  for (const source of ['auto', 'en']) {
+    try {
+      const endpoint = new URL('https://translate.googleapis.com/translate_a/single');
+      endpoint.searchParams.set('client', 'gtx');
+      endpoint.searchParams.set('sl', source);
+      endpoint.searchParams.set('tl', 'fa');
+      endpoint.searchParams.set('dt', 't');
+      endpoint.searchParams.set('q', title);
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(7000) });
+      if (!response.ok) continue;
+      const payload = await response.json();
+      const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
+      if (hasPersian(translated)) return translated;
+    } catch (_) {}
   }
+  return 'ترجمهٔ فارسی این تیتر موقتاً در دسترس نیست';
 }
 function tag(block, name) {
   const match = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
@@ -39,9 +41,9 @@ async function fetchFeed(feed) {
     return { source: feed.source, title, url, publishedAt: Number.isFinite(published) ? new Date(published).toISOString() : null };
   }).filter(x => x.title && /^https?:\/\//i.test(x.url));
 }
-const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' } });
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' } });
 export async function onRequestGet({ request, waitUntil }) {
-  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v1', request.url).toString());
+  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v2', request.url).toString());
   try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch (_) {}
   const results = await Promise.allSettled(FEEDS.map(fetchFeed));
   const items = [], errors = [];
