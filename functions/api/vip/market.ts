@@ -1,14 +1,14 @@
 const CRYPTO = [
-  { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin' },
-  { id: 'ethereum', symbol: 'ETH', name: 'Ethereum' },
-  { id: 'solana', symbol: 'SOL', name: 'Solana' },
-  { id: 'binancecoin', symbol: 'BNB', name: 'BNB' },
-  { id: 'ripple', symbol: 'XRP', name: 'XRP' },
-  { id: 'cardano', symbol: 'ADA', name: 'Cardano' },
-  { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin' },
-  { id: 'tron', symbol: 'TRX', name: 'TRON' },
-  { id: 'chainlink', symbol: 'LINK', name: 'Chainlink' },
-  { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche' }
+  { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', krakenPair: 'XBTUSD', krakenKey: 'XXBTZUSD' },
+  { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', krakenPair: 'ETHUSD', krakenKey: 'XETHZUSD' },
+  { id: 'solana', symbol: 'SOL', name: 'Solana', krakenPair: 'SOLUSD', krakenKey: 'SOLUSD' },
+  { id: 'binancecoin', symbol: 'BNB', name: 'BNB', krakenPair: 'BNBUSD', krakenKey: 'BNBUSD' },
+  { id: 'ripple', symbol: 'XRP', name: 'XRP', krakenPair: 'XRPUSD', krakenKey: 'XXRPZUSD' },
+  { id: 'cardano', symbol: 'ADA', name: 'Cardano', krakenPair: 'ADAUSD', krakenKey: 'ADAUSD' },
+  { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', krakenPair: 'XDGUSD', krakenKey: 'XDGUSD' },
+  { id: 'tron', symbol: 'TRX', name: 'TRON', krakenPair: 'TRXUSD', krakenKey: 'TRXUSD' },
+  { id: 'chainlink', symbol: 'LINK', name: 'Chainlink', krakenPair: 'LINKUSD', krakenKey: 'LINKUSD' },
+  { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', krakenPair: 'AVAXUSD', krakenKey: 'AVAXUSD' }
 ];
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=15, s-maxage=20, stale-while-revalidate=60' }
@@ -51,13 +51,28 @@ function indicators(rows, symbol, timeframe) {
   return { symbol, timeframe, price: last, rsi, ema20: e20, ema50: e50, macd, atr, score, bias: score >= 2 ? 'bullish' : score <= -2 ? 'bearish' : 'neutral' };
 }
 
+
 async function loadCrypto() {
-  const ids = CRYPTO.map(x => x.id).join(',');
-  const rows = await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids + '&price_change_percentage=24h', 25);
-  return { source: 'CoinGecko', items: rows.map(row => {
-    const item = CRYPTO.find(x => x.id === row.id);
-    return item ? { symbol: item.symbol, name: item.name, price: Number(row.current_price), change24h: Number(row.price_change_percentage_24h), volume24h: Number(row.total_volume), marketCap: Number(row.market_cap), updatedAt: row.last_updated } : null;
-  }).filter(Boolean) };
+  try {
+    const pairs = CRYPTO.map(x => x.krakenPair).join(',');
+    const data = await getJson('https://api.kraken.com/0/public/Ticker?pair=' + pairs, 15);
+    if (data.error && data.error.length) throw new Error(data.error.join(', '));
+    const items = CRYPTO.map(item => {
+      const row = data.result[item.krakenKey];
+      if (!row) return null;
+      const last = Number(row.c[0]), open = Number(row.o);
+      return { symbol: item.symbol, name: item.name, price: last, change24h: open > 0 ? (last / open - 1) * 100 : null, volume24h: Number(row.v[1]) * last };
+    }).filter(Boolean);
+    if (items.length < 8) throw new Error('Kraken returned only ' + items.length + ' of 10 assets');
+    return { source: 'Kraken Spot', items };
+  } catch (e) {
+    const ids = CRYPTO.map(x => x.id).join(',');
+    const rows = await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids + '&price_change_percentage=24h', 25);
+    return { source: 'CoinGecko fallback', items: rows.map(row => {
+      const item = CRYPTO.find(x => x.id === row.id);
+      return item ? { symbol: item.symbol, name: item.name, price: Number(row.current_price), change24h: Number(row.price_change_percentage_24h), volume24h: Number(row.total_volume), marketCap: Number(row.market_cap), updatedAt: row.last_updated } : null;
+    }).filter(Boolean) };
+  }
 }
 async function loadMetal(symbol, name) {
   const row = await getJson('https://api.gold-api.com/price/' + symbol, 30);
