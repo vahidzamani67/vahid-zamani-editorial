@@ -15,5 +15,31 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Validate Persian UTF-8 source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          markers = ('Ø§', 'Ø¨', 'Øª', 'Ø±', 'Ø¯', 'Ù…', 'Ù†', 'Ù‡', 'Ùˆ', 'Ø³', 'Ø´')
+          roots = [Path('src/pages'), Path('src/content'), Path('public')]
+          bad = []
+          for root in roots:
+              if not root.exists():
+                  continue
+              for path in root.rglob('*'):
+                  if path.suffix.lower() not in {'.astro', '.html', '.md', '.mdx', '.ts', '.js', '.json'}:
+                      continue
+                  try:
+                      text = path.read_text(encoding='utf-8')
+                  except UnicodeDecodeError:
+                      bad.append(f'{path}: invalid UTF-8')
+                      continue
+                  if any(marker in text for marker in markers):
+                      bad.append(f'{path}: possible UTF-8 mojibake')
+          if bad:
+              print('Persian encoding validation failed:')
+              print('\n'.join(bad))
+              raise SystemExit(1)
+          print('Persian source encoding validation passed.')
+          PY
       - run: npm ci
       - run: npm run build
