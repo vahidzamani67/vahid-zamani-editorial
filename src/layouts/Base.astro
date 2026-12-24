@@ -76,12 +76,12 @@ const nav = isFa
   <link rel="preload" href="/fonts/vazirmatn-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <style is:global>
-    @font-face{font-family:Vazirmatn;src:url('/fonts/vazirmatn-arabic-400-normal.woff2') format('woff2');font-style:normal;font-weight:400 600;font-display:swap}
-    @font-face{font-family:Vazirmatn;src:url('/fonts/vazirmatn-arabic-700-normal.woff2') format('woff2');font-style:normal;font-weight:700 900;font-display:swap}
+    @font-face{font-family:'Vazirmatn';src:url('/fonts/vazirmatn-arabic-400-normal.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+    @font-face{font-family:'Vazirmatn';src:url('/fonts/vazirmatn-arabic-700-normal.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
     @font-face{font-family:Manrope;src:url('/fonts/manrope-latin-400-normal.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
     @font-face{font-family:Manrope;src:url('/fonts/manrope-latin-500-normal.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
     @font-face{font-family:Manrope;src:url('/fonts/manrope-latin-600-normal.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
-    @font-face{font-family:Manrope;src:url('/fonts/manrope-latin-700-normal.woff2') format('woff2');font-style:normal;font-weight:700 800;font-display:swap}
+    @font-face{font-family:'Manrope';src:url('/fonts/manrope-latin-700-normal.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
     @font-face{font-family:'DM Sans';src:url('/fonts/dm-sans-latin-400-normal.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
     @font-face{font-family:'DM Sans';src:url('/fonts/dm-sans-latin-500-normal.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
     @font-face{font-family:'DM Sans';src:url('/fonts/dm-sans-latin-600-normal.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
@@ -102,8 +102,8 @@ const nav = isFa
       --gold-light: #e3c58e;
       --cyan: #8bd4d0;
       --serif: Georgia, 'Times New Roman', serif;
-      --sans: 'Manrope', 'DM Sans', sans-serif;
-      --persian: 'Vazirmatn', sans-serif;
+      --sans: 'Manrope', 'DM Sans', Arial, sans-serif;
+      --persian: 'Vazirmatn', Tahoma, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; background: var(--bg); }
