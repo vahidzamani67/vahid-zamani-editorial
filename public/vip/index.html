@@ -367,6 +367,66 @@ footer h5, footer p, .legal, thead th{letter-spacing:normal}
 /* uppercase روی خط فارسی اثری ندارد؛ خاموش میشود تا تمیز بماند */
 .kicker, .stat .k, footer h5, .load-txt{text-transform:none}
 </style>
+
+<style>
+.vip-live-section{padding:74px 0 82px;background:linear-gradient(180deg,#07131d 0%,#091923 100%);border-block:1px solid rgba(130,184,195,.13);color:#eaf1ef}
+.vip-live-shell{width:min(1180px,calc(100% - 44px));margin:0 auto}
+.vip-live-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;margin-bottom:26px}
+.vip-live-kicker{display:block;color:#86d7ce;font:700 9px/1.5 'DM Sans',sans-serif;letter-spacing:2.1px}
+.vip-live-heading h2{margin:9px 0 8px;font:500 clamp(29px,4vw,43px)/1.3 var(--serif);color:#f1e4bb}
+.vip-live-heading p{max-width:620px;margin:0;color:#9eb0b7;font-size:12px;line-height:2}
+.vip-live-controls{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:170px}
+.vip-live-connection{display:flex;align-items:center;gap:8px;color:#b8c8c9;font-size:10px}
+.vip-live-connection i{width:7px;height:7px;border-radius:50%;background:#d6a75d;box-shadow:0 0 12px rgba(214,167,93,.5)}
+.vip-live-connection i.is-live{background:#65d5ad;box-shadow:0 0 12px rgba(101,213,173,.65)}
+.vip-live-controls small{color:#748b95;font-size:9px}
+#vip-live-refresh{border:1px solid rgba(127,210,199,.35);background:rgba(70,151,143,.12);color:#d8f3ee;padding:8px 14px;font:600 10px 'DM Sans',sans-serif;cursor:pointer;transition:.2s}
+#vip-live-refresh:hover{background:rgba(70,151,143,.24);border-color:#7fd2c7}
+.vip-live-panel{min-width:0;padding:20px;border:1px solid rgba(130,184,195,.14);background:linear-gradient(145deg,rgba(17,38,51,.88),rgba(7,19,29,.94));box-shadow:0 15px 44px rgba(0,0,0,.13)}
+.vip-live-panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
+.vip-live-panel-head span{display:block;color:#79cfc5;font:700 8px/1.4 'DM Sans',sans-serif;letter-spacing:1.6px}
+.vip-live-panel-head h3{margin:5px 0 0;color:#f0e5c5;font-size:17px;font-weight:600}
+.vip-live-panel-head>small{color:#7f969e;font-size:9px;text-align:end}
+.vip-live-assets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.vip-live-assets-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vip-live-asset{min-width:0;padding:13px 12px;border:1px solid rgba(135,174,181,.12);background:rgba(4,15,23,.46)}
+.vip-live-asset-top{display:flex;justify-content:space-between;align-items:center;gap:5px;color:#8da5ac;font:700 9px 'DM Sans',sans-serif}
+.vip-live-asset-name{color:#dce7e5;font-size:10px;font-weight:600}
+.vip-live-price{display:block;margin:11px 0 7px;color:#f3f0e7;font:600 clamp(14px,1.5vw,19px)/1.2 'DM Sans',sans-serif;letter-spacing:-.4px;white-space:nowrap}
+.vip-live-change{font:600 10px 'DM Sans',sans-serif}
+.vip-live-change.up{color:#65d5ad}.vip-live-change.down{color:#ed8e83}.vip-live-change.flat{color:#9baeb3}
+.vip-live-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.vip-live-fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vip-live-fx-item{display:flex;justify-content:space-between;gap:8px;padding:10px 11px;background:rgba(4,15,23,.46);border:1px solid rgba(135,174,181,.1);font-size:10px}
+.vip-live-fx-item span{color:#8ea4aa}.vip-live-fx-item strong{color:#e6ece8;font:600 11px 'DM Sans',sans-serif}
+.vip-live-source{margin-top:13px;padding-top:10px;border-top:1px solid rgba(130,184,195,.09);color:#6f8992;font-size:9px;line-height:1.8}
+.vip-live-index-panel{margin-top:14px}
+.vip-live-index-tape{min-height:74px;overflow:hidden}
+.vip-live-index-tape .tradingview-widget-container,.vip-live-index-tape .tradingview-widget-container__widget{width:100%;min-height:70px}
+.vip-live-index-tape .tradingview-widget-copyright{padding-top:4px;text-align:end;font:8px 'DM Sans',sans-serif;color:#6f8992}
+.vip-live-index-tape .tradingview-widget-copyright a{color:#83cfc6;text-decoration:none}
+.vip-live-signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vip-live-signal{padding:12px;background:rgba(4,15,23,.48);border:1px solid rgba(135,174,181,.1)}
+.vip-live-signal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.vip-live-signal-head strong{color:#edf1e9;font:700 11px 'DM Sans',sans-serif}
+.vip-live-bias{padding:4px 6px;font-size:8px;border:1px solid rgba(143,164,168,.2);color:#aebdc0}
+.vip-live-bias.bullish{color:#70d9b2;border-color:rgba(112,217,178,.3);background:rgba(112,217,178,.07)}
+.vip-live-bias.bearish{color:#ed9389;border-color:rgba(237,147,137,.3);background:rgba(237,147,137,.07)}
+.vip-live-signal-metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vip-live-signal-metrics span{display:block;color:#78919a;font-size:8px}
+.vip-live-signal-metrics b{display:block;margin-top:3px;color:#d9e3df;font:600 10px 'DM Sans',sans-serif}
+.vip-live-news{display:flex;flex-direction:column;gap:0}
+.vip-live-news-item{display:block;padding:11px 0;border-bottom:1px solid rgba(130,184,195,.1);text-decoration:none}
+.vip-live-news-item:first-child{padding-top:0}
+.vip-live-news-item strong{display:block;color:#dce8e4;font-size:11px;line-height:1.8;font-weight:600;transition:color .2s}
+.vip-live-news-item:hover strong{color:#e8cf8e}
+.vip-live-news-meta{display:flex;justify-content:space-between;gap:10px;margin-top:5px;color:#728b94;font:8px 'DM Sans',sans-serif}
+.vip-live-loading{padding:17px 10px;color:#82979d;font-size:10px;text-align:center;grid-column:1/-1}
+.vip-live-alert-title{margin:16px 0 7px;color:#d9c58f;font-size:10px;font-weight:600}.vip-live-alerts{display:flex;flex-direction:column;gap:6px}.vip-live-alert{padding:8px 10px;border-inline-start:2px solid #d5ad68;background:rgba(213,173,104,.07);color:#c8d2cf;font-size:9px;line-height:1.8}.vip-live-alert.warn{border-color:#e48c7e;background:rgba(228,140,126,.07)}.vip-live-alert.good{border-color:#65d5ad;background:rgba(101,213,173,.06)}.vip-live-disclaimer{margin-top:14px;color:#6e8790;font-size:9px;line-height:1.9}
+@media(max-width:900px){.vip-live-assets{grid-template-columns:repeat(3,minmax(0,1fr))}.vip-live-heading{align-items:flex-start}.vip-live-controls{min-width:145px}}
+@media(max-width:640px){.vip-live-section{padding:52px 0 58px}.vip-live-shell{width:calc(100% - 28px)}.vip-live-heading{display:block}.vip-live-controls{margin-top:15px;align-items:flex-start;display:grid;grid-template-columns:1fr auto}.vip-live-controls small{grid-column:1}.vip-live-controls button{grid-column:2;grid-row:1/3;align-self:center}.vip-live-panel{padding:14px}.vip-live-two{grid-template-columns:1fr;gap:10px;margin-top:10px}.vip-live-assets{grid-template-columns:repeat(2,minmax(0,1fr))}.vip-live-assets-two{grid-template-columns:repeat(2,minmax(0,1fr))}.vip-live-signals{grid-template-columns:1fr}.vip-live-panel-head h3{font-size:15px}.vip-live-panel-head>small{font-size:8px}.vip-live-price{font-size:17px}}
+</style>
+
 </head>
 
 <body>
@@ -449,6 +509,60 @@ footer h5, footer p, .legal, thead th{letter-spacing:normal}
 </section>
 
 <!-- ======================= آمار ======================= -->
+
+<section id="live-markets" class="vip-live-section" aria-labelledby="vip-live-title">
+  <div class="vip-live-shell">
+    <div class="vip-live-heading">
+      <div>
+        <span class="vip-live-kicker">VIP / MARKET INTELLIGENCE</span>
+        <h2 id="vip-live-title">نبض زندهٔ بازار</h2>
+        <p>قیمت‌های واقعی، وضعیت بازارهای جهانی و تحلیل تکنیکال؛ با ذکر منبع و زمان به‌روزرسانی هر داده.</p>
+      </div>
+      <div class="vip-live-controls">
+        <span class="vip-live-connection"><i id="vip-live-dot"></i><span id="vip-live-status">در حال اتصال به بازار…</span></span>
+        <small id="vip-live-updated">در انتظار دریافت داده</small>
+        <button id="vip-live-refresh" type="button">به‌روزرسانی</button>
+      </div>
+    </div>
+    <div class="vip-live-panel">
+      <div class="vip-live-panel-head"><div><span>01 / DIGITAL ASSETS</span><h3>رمزارزها</h3></div><small>قیمت دلاری · تغییر ۲۴ ساعته</small></div>
+      <div id="vip-crypto-grid" class="vip-live-assets"><div class="vip-live-loading">در حال دریافت قیمت رمزارزها…</div></div>
+      <div class="vip-live-source">منبع قیمت: <span id="vip-crypto-source">Kraken Spot API</span>؛ جریان زنده از Coinbase WebSocket برای نمادهای پشتیبانی‌شده. در صورت قطع جریان، قیمت‌ها هر ۳۰ ثانیه تازه می‌شوند.</div>
+    </div>
+    <div class="vip-live-two">
+      <div class="vip-live-panel">
+        <div class="vip-live-panel-head"><div><span>02 / PRECIOUS METALS</span><h3>فلزات گران‌بها</h3></div><small>Spot · دلار به‌ازای اونس تروا</small></div>
+        <div id="vip-metals-grid" class="vip-live-assets vip-live-assets-two"><div class="vip-live-loading">در حال دریافت قیمت طلا و نقره…</div></div>
+        <div class="vip-live-source">منبع: Gold API · قیمت Spot؛ به‌روزرسانی منبع حدود هر ۳۰ ثانیه.</div>
+      </div>
+      <div class="vip-live-panel">
+        <div class="vip-live-panel-head"><div><span>03 / FOREIGN EXCHANGE</span><h3>ارزهای جهانی</h3></div><small>نرخ مرجع</small></div>
+        <div id="vip-fx-grid" class="vip-live-fx"><div class="vip-live-loading">در حال دریافت نرخ ارز…</div></div>
+        <div class="vip-live-source">منبع: Frankfurter / بانک‌های مرکزی؛ نرخ مرجع روزانه است، نه قیمت لحظه‌ای بازار بین‌بانکی. <span id="vip-fx-date"></span></div>
+      </div>
+    </div>
+    <div class="vip-live-panel vip-live-index-panel">
+      <div class="vip-live-panel-head"><div><span>04 / GLOBAL MARKETS</span><h3>شاخص‌ها و جفت‌ارزها</h3></div><small>نمای بازار جهانی</small></div>
+      <div id="vip-index-tape" class="vip-live-index-tape"><span>در حال بارگذاری شاخص‌های جهانی…</span></div>
+      <div class="vip-live-source">نمایش زنده/با تأخیر مطابق مجوز و بازار هر نماد · منبع و دادهٔ قیمت: TradingView.</div>
+    </div>
+    <div class="vip-live-two vip-live-bottom">
+      <div class="vip-live-panel">
+        <div class="vip-live-panel-head"><div><span>05 / QUANT SIGNALS</span><h3>تحلیل تکنیکال الگوریتمی</h3></div><small>BTC · ETH · SOL</small></div>
+        <div id="vip-signal-grid" class="vip-live-signals"><div class="vip-live-loading">در حال محاسبهٔ شاخص‌ها…</div></div>
+        <div class="vip-live-alert-title">هشدارهای خودکار بازار</div><div id="vip-alerts" class="vip-live-alerts"><span>در حال بررسی شرایط بازار…</span></div>
+        <div class="vip-live-source">محاسبه از کندل‌های واقعی Binance · EMA 20/50، RSI 14، MACD و ATR · خروجی، سوگیری آماری است نه توصیهٔ معامله.</div>
+      </div>
+      <div class="vip-live-panel">
+        <div class="vip-live-panel-head"><div><span>06 / MARKET BRIEF</span><h3>اخبار مالی و کریپتو</h3></div><small>آخرین تیترها</small></div>
+        <div id="vip-news-list" class="vip-live-news"><div class="vip-live-loading">در حال دریافت خبرها…</div></div>
+        <div class="vip-live-source">منابع: CNBC، MarketWatch، The Block، Cointelegraph و Decrypt · تیترها و پیوندها متعلق به ناشران اصلی‌اند.</div>
+      </div>
+    </div>
+    <div class="vip-live-disclaimer">این داشبورد برای پایش و تحلیل اطلاعات بازار است؛ داده‌ها ممکن است با تأخیر یا قطعی منبع همراه باشند و هیچ خروجی آن تضمین‌کنندهٔ نتیجه یا سیگنال خریدوفروش نیست.</div>
+  </div>
+</section>
+
 <section class="section" id="performance">
   <div class="vid-layer">
     <video class="loop-video" muted loop playsinline autoplay preload="none" aria-hidden="true">
@@ -1187,5 +1301,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   setTimeout(function(){ var l = $("#loader"); if(l) l.classList.add("hide"); }, 3500);  /* ضمانت بستهشدن لودر */
 })();
 </script>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const number = (v, max=2) => Number.isFinite(Number(v)) ? new Intl.NumberFormat('en-US',{maximumFractionDigits:max}).format(Number(v)) : '—';
+  const price = (v) => { const n=Number(v); if(!Number.isFinite(n)) return '—'; const digits=n>=1000?2:n>=1?3:6; return '$'+new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:digits}).format(n); };
+  const safeText = (el, value) => { if(el) el.textContent = value == null ? '' : String(value); };
+  let wsConnected=false;
+  const setStatus = (text, live) => { safeText($('vip-live-status'),text); const dot=$('vip-live-dot'); if(dot) dot.classList.toggle('is-live',!!live); };
+  const assetCard = (a) => { const hasChange=a.change24h!==null&&a.change24h!==undefined&&Number.isFinite(Number(a.change24h)); const change=hasChange?Number(a.change24h):0, cls=change>0?'up':change<0?'down':'flat'; const symbol=String(a.symbol||'').toUpperCase(); return '<article class="vip-live-asset" data-asset="'+symbol+'"><div class="vip-live-asset-top"><span>'+symbol+'</span><span class="vip-live-asset-name">'+String(a.name||'')+'</span></div><strong class="vip-live-price" data-price>'+price(a.price)+'</strong><span class="vip-live-change '+cls+'" data-change>'+(hasChange?(change>0?'+':'')+number(change,2)+'%':'تغییر روزانه: —')+'</span></article>'; };
+  function renderAlerts(crypto,signals){const root=$('vip-alerts');if(!root)return;const alerts=[];(crypto||[]).forEach(x=>{const c=Number(x.change24h||0);if(c>=3)alerts.push({kind:'good',text:x.symbol+' بیش از ۳٪ رشد ۲۴ ساعته دارد.'});else if(c<=-3)alerts.push({kind:'warn',text:x.symbol+' بیش از ۳٪ افت ۲۴ ساعته دارد.'});});(signals||[]).forEach(x=>{if(Number(x.rsi)>=70)alerts.push({kind:'warn',text:x.symbol+' در تایم‌فریم '+x.timeframe+' به محدودهٔ اشباع خرید RSI رسیده است.'});else if(Number(x.rsi)<=30)alerts.push({kind:'good',text:x.symbol+' در تایم‌فریم '+x.timeframe+' به محدودهٔ اشباع فروش RSI رسیده است.'});});root.innerHTML=alerts.length?alerts.slice(0,5).map(x=>'<div class="vip-live-alert '+x.kind+'">'+x.text+'</div>').join(''):'<div class="vip-live-alert good">در حال حاضر هشدار آستانه‌ای مهمی فعال نیست.</div>'; }
+  function renderSignals(list){ const root=$('vip-signal-grid'); if(!root)return; if(!list.length){root.innerHTML='<div class="vip-live-loading">دادهٔ کافی برای محاسبهٔ شاخص‌ها دریافت نشد.</div>';return;} root.innerHTML=list.map(s=>{const bias=s.bias||'neutral',label=bias==='bullish'?'سوگیری مثبت':bias==='bearish'?'سوگیری منفی':'خنثی';return '<article class="vip-live-signal"><div class="vip-live-signal-head"><strong>'+s.symbol+'</strong><span class="vip-live-bias '+bias+'">'+label+' · '+s.timeframe+'</span></div><div class="vip-live-signal-metrics"><div><span>RSI 14</span><b>'+number(s.rsi,1)+'</b></div><div><span>EMA 20</span><b>'+price(s.ema20)+'</b></div><div><span>EMA 50</span><b>'+price(s.ema50)+'</b></div><div><span>MACD</span><b>'+number(s.macd,3)+'</b></div><div><span>ATR 14</span><b>'+number(s.atr,2)+'</b></div></div></article>';}).join(''); }
+  function renderMarket(d){const crypto=$('vip-crypto-grid'),metals=$('vip-metals-grid'),fx=$('vip-fx-grid');if(crypto)crypto.innerHTML=(d.crypto||[]).map(assetCard).join('')||'<div class="vip-live-loading">قیمت رمزارزها در دسترس نیست.</div>';if(metals)metals.innerHTML=(d.metals||[]).map(assetCard).join('')||'<div class="vip-live-loading">قیمت فلزات در دسترس نیست.</div>';if(fx)fx.innerHTML=(d.fx||[]).map(x=>'<div class="vip-live-fx-item"><span>'+String(x.pair)+'</span><strong>'+number(x.rate,5)+'</strong></div>').join('')||'<div class="vip-live-loading">نرخ مرجع ارز در دسترس نیست.</div>';safeText($('vip-crypto-source'),d.cryptoSource==='Kraken Spot'?'Kraken Spot API':d.cryptoSource==='CoinGecko fallback'?'CoinGecko fallback':d.cryptoSource||'منبع نامشخص');renderSignals(d.signals||[]);renderAlerts(d.crypto||[],d.signals||[]);safeText($('vip-fx-date'),d.fxDate?' · تاریخ نرخ مرجع: '+d.fxDate:'');const updated=d.updatedAt?new Date(d.updatedAt):new Date();safeText($('vip-live-updated'),'آخرین دریافت: '+updated.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));if(wsConnected)setStatus('جریان زندهٔ رمزارز فعال است',true);else if(d.errors&&d.errors.length)setStatus('بخشی از منابع موقتاً در دسترس نیست',false);else if(d.crypto&&d.crypto.length)setStatus('دادهٔ بازار دریافت شد؛ به‌روزرسانی دوره‌ای',false);}
+  async function refreshMarket(){const btn=$('vip-live-refresh');if(btn)btn.disabled=true;try{const res=await fetch('/api/vip/market',{cache:'no-store'});if(!res.ok)throw new Error('market '+res.status);renderMarket(await res.json());}catch(e){setStatus('اتصال به بعضی منابع بازار برقرار نشد',false);}finally{if(btn)btn.disabled=false;}}
+  function renderNews(data){const root=$('vip-news-list');if(!root)return;const items=data.items||[];if(!items.length){root.innerHTML='<div class="vip-live-loading">خبر تازه‌ای از منابع انتخاب‌شده دریافت نشد.</div>';return;}root.innerHTML=items.slice(0,7).map(x=>{const href=/^https?:\/\//i.test(x.url||'')?x.url:'#';return '<a class="vip-live-news-item" href="'+href.replace(/"/g,'%22')+'" target="_blank" rel="noopener noreferrer"><strong></strong><span class="vip-live-news-meta"><span></span><span></span></span></a>';}).join('');Array.from(root.querySelectorAll('.vip-live-news-item')).forEach((el,i)=>{const x=items[i];safeText(el.querySelector('strong'),x.title);safeText(el.querySelectorAll('.vip-live-news-meta span')[0],x.source);safeText(el.querySelectorAll('.vip-live-news-meta span')[1],x.publishedAt?new Date(x.publishedAt).toLocaleString('fa-IR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'');});}
+  async function refreshNews(){try{const r=await fetch('/api/vip/news',{cache:'no-store'});if(!r.ok)throw new Error('news '+r.status);renderNews(await r.json());}catch(e){const root=$('vip-news-list');if(root)root.innerHTML='<div class="vip-live-loading">دریافت خبرها موقتاً با مشکل روبه‌رو شد.</div>';}}
+  function connectCryptoStream(){if(!('WebSocket'in window))return;try{const ws=new WebSocket('wss://ws-feed.exchange.coinbase.com');ws.onopen=()=>{ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD','ETH-USD','SOL-USD','XRP-USD','ADA-USD','DOGE-USD','LINK-USD','AVAX-USD'],channels:['ticker']}));wsConnected=true;setStatus('جریان زندهٔ Coinbase فعال است',true);};ws.onmessage=(event)=>{try{const tick=JSON.parse(event.data);if(tick.type!=='ticker'||!tick.product_id)return;const symbol=tick.product_id.split('-')[0];const root=$('vip-crypto-grid');if(!root)return;const card=root.querySelector('[data-asset="'+symbol+'"]');if(!card)return;const p=card.querySelector('[data-price]');if(p)p.textContent=price(tick.price);const c=card.querySelector('[data-change]');const open=Number(tick.open_24h),last=Number(tick.price);if(c&&open>0&&Number.isFinite(last)){const v=(last/open-1)*100;c.textContent=(v>0?'+':'')+number(v,2)+'%';c.className='vip-live-change '+(v>0?'up':v<0?'down':'flat');}}catch(e){}};ws.onerror=()=>{wsConnected=false;setStatus('به‌روزرسانی دوره‌ای فعال است؛ WebSocket در دسترس نیست',false);};ws.onclose=()=>{wsConnected=false;setStatus('به‌روزرسانی دوره‌ای فعال است؛ جریان زنده قطع شد',false);setTimeout(connectCryptoStream,15000);};}catch(e){}}
+  function loadIndexTape(){const mount=$('vip-index-tape');if(!mount||mount.dataset.loaded)return;mount.dataset.loaded='1';const container=document.createElement('div');container.className='tradingview-widget-container';const widget=document.createElement('div');widget.className='tradingview-widget-container__widget';const credit=document.createElement('div');credit.className='tradingview-widget-copyright';const link=document.createElement('a');link.href='https://www.tradingview.com/';link.target='_blank';link.rel='noopener nofollow';link.textContent='TradingView';credit.append(link);container.append(widget,credit);const script=document.createElement('script');script.async=true;script.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';script.textContent=JSON.stringify({symbols:[{proName:'FOREXCOM:SPXUSD',title:'S&P 500'},{proName:'FOREXCOM:NSXUSD',title:'NASDAQ 100'},{proName:'FOREXCOM:DJI',title:'DOW'},{proName:'XETR:DAX',title:'DAX'},{proName:'TVC:UKX',title:'FTSE 100'},{proName:'TVC:NI225',title:'NIKKEI 225'},{proName:'TVC:HSI',title:'HANG SENG'},{proName:'CBOE:VIX',title:'VIX'},{proName:'TVC:DXY',title:'DXY'},{proName:'FX:EURUSD',title:'EUR/USD'},{proName:'FX:GBPUSD',title:'GBP/USD'},{proName:'FX:USDJPY',title:'USD/JPY'},{proName:'FX:AUDUSD',title:'AUD/USD'},{proName:'FX:USDCAD',title:'USD/CAD'},{proName:'FX:USDCHF',title:'USD/CHF'}],showSymbolLogo:true,colorTheme:'dark',isTransparent:true,displayMode:'adaptive',locale:'en'});script.onerror=()=>{mount.textContent='ویجت شاخص‌ها موقتاً در دسترس نیست؛ منبع: TradingView.';};container.append(script);mount.replaceChildren(container);}
+  refreshMarket();refreshNews();connectCryptoStream();loadIndexTape();setInterval(refreshMarket,30000);setInterval(refreshNews,300000);const button=$('vip-live-refresh');if(button)button.addEventListener('click',()=>{refreshMarket();refreshNews();});
+})();
+</script>
+
 </body>
 </html>
