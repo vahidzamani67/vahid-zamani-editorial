@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+export function getStaticPaths() { return ['fa', 'en'].map(lang => ({ params: { lang } })); }
 const { lang } = Astro.params;
 const fa = lang === 'fa';
 const copy = fa ? {
