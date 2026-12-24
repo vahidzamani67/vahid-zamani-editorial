@@ -33,8 +33,8 @@ for (const article of articles) {
     if (!title) continue;
     const description = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
     const normalizedDescription = String(description || title).replace(/\s+/g, ' ').trim();
-    const seoTitle = title.length > 48 ? title.slice(0, 47).trimEnd() + 'â¦ | VZ' : title + ' | VZ';
-    const seoDescription = normalizedDescription.length > 155 ? normalizedDescription.slice(0, 152).replace(/\s+\S*$/, '') + 'â¦' : normalizedDescription.length < 80 ? (normalizedDescription + ' â ' + (lang === 'fa' ? 'Ø²ÙÛÙÙ Ù ÙÚ©Ø§Øª Ú©ÙÛØ¯Û Ø§ÛÙ ÛØ§Ø¯Ø¯Ø§Ø´Øª Ø±Ø§ Ø¨Ø®ÙØ§ÙÛØ¯.' : 'Explore the context and key points in this article.')).slice(0, 155) : normalizedDescription;
+    const seoTitle = title.length > 48 ? title.slice(0, 47).trimEnd() + '… | VZ' : title + ' | VZ';
+    const seoDescription = normalizedDescription.length > 155 ? normalizedDescription.slice(0, 152).replace(/\s+\S*$/, '') + '…' : normalizedDescription.length < 80 ? (normalizedDescription + ' — ' + (lang === 'fa' ? 'زمینه و نکات کلیدی این یادداشت را بخوانید.' : 'Explore the context and key points in this article.')).slice(0, 155) : normalizedDescription;
     const routeDir = path.resolve(`src/pages/${lang}/articles`);
     await mkdir(routeDir, { recursive: true });
     const relativePath = `src/pages/${lang}/articles/${slug}.astro`;
@@ -68,7 +68,7 @@ for (const article of articles) {
 
       article.cover_image = articleImage;`,
       `const canonical = new URL(${JSON.stringify('/' + lang + '/articles/' + slug + '/')}, 'https://www.vzamani1988.ir').href;`,
-      `const articleSchema = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: modifiedAt.toISOString(), wordCount: String(${JSON.stringify(lang === 'fa' ? article.body_fa : article.body_en)} || '').trim().split(/\\s+/).filter(Boolean).length, keywords: [article.category || 'Financial markets'], about: [{ '@type': 'Thing', name: article.category || 'Financial markets' }], articleSection: article.category || 'Financial markets', image: articleImage, author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')} }, { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [ { '@type': 'ListItem', position: 1, name: ${JSON.stringify(lang === 'fa' ? 'Ø®Ø§ÙÙ' : 'Home')}, item: ${JSON.stringify('https://www.vzamani1988.ir/' + lang + '/')} }, { '@type': 'ListItem', position: 2, name: ${JSON.stringify(lang === 'fa' ? 'ÛØ§Ø¯Ø¯Ø§Ø´ØªâÙØ§' : 'Journal')}, item: ${JSON.stringify('https://www.vzamani1988.ir/' + lang + '/#journal')} }, { '@type': 'ListItem', position: 3, name: title, item: canonical } ] } ] };`,
+      `const articleSchema = { '@context': 'https://schema.org', '@graph': [ { '@type': 'Article', '@id': canonical + '#article', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: modifiedAt.toISOString(), wordCount: String(${JSON.stringify(lang === 'fa' ? article.body_fa : article.body_en)} || '').trim().split(/\\s+/).filter(Boolean).length, keywords: [article.category || 'Financial markets'], about: [{ '@type': 'Thing', name: article.category || 'Financial markets' }], articleSection: article.category || 'Financial markets', image: articleImage, author: { '@id': 'https://www.vzamani1988.ir/#person' }, publisher: { '@id': 'https://www.vzamani1988.ir/#person' }, mainEntityOfPage: canonical, inLanguage: ${JSON.stringify(lang === 'fa' ? 'fa-IR' : 'en')} }, { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [ { '@type': 'ListItem', position: 1, name: ${JSON.stringify(lang === 'fa' ? 'خانه' : 'Home')}, item: ${JSON.stringify('https://www.vzamani1988.ir/' + lang + '/')} }, { '@type': 'ListItem', position: 2, name: ${JSON.stringify(lang === 'fa' ? 'یادداشت‌ها' : 'Journal')}, item: ${JSON.stringify('https://www.vzamani1988.ir/' + lang + '/#journal')} }, { '@type': 'ListItem', position: 3, name: title, item: canonical } ] } ] };`,
       '---',
       '<Base lang="' + lang + '" title={' + JSON.stringify(seoTitle) + '} description={' + JSON.stringify(seoDescription) + '} ogType="article" ogImage={new URL(articleImage, "https://www.vzamani1988.ir").href} ogImageAlt={title} structuredData={articleSchema} alternateFa={new URL("/fa/articles/' + slug + '/", "https://www.vzamani1988.ir").href} alternateEn={new URL("/en/articles/' + slug + '/", "https://www.vzamani1988.ir").href}>',
       '  <AdminArticle article={article} lang="' + lang + '" />',
@@ -127,8 +127,8 @@ const llmsLines = [
   '- Risk management: https://www.vzamani1988.ir/fa/risk-management/',
   '',
   '## Local editorial articles',
-  '- Ø¨Ø±Ø§Û Ø®ÙØ§ÙØ¯Ù Ø¨Ø§Ø²Ø§Ø±Ø Ø§ÙÙ Ø²ÙÛÙÙ Ø±Ø§ Ø¨Ø´ÙØ§Ø³ÛÙ â https://www.vzamani1988.ir/fa/articles/market-context/',
-  '- Read the Context Before Reading the Chart â https://www.vzamani1988.ir/en/articles/market-context/',
+  '- برای خواندن بازار، اول زمینه را بشناسیم — https://www.vzamani1988.ir/fa/articles/market-context/',
+  '- Read the Context Before Reading the Chart — https://www.vzamani1988.ir/en/articles/market-context/',
   '',
   '## Published articles'
 ];
@@ -140,7 +140,7 @@ for (const article of articles) {
     if (!title) continue;
     const excerpt = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
     if (!cleanText(excerpt) || cleanText(excerpt) === cleanText(title)) continue;
-    llmsLines.push(`- ${cleanText(title)} â ${cleanText(excerpt)} (${`https://www.vzamani1988.ir/${lang}/articles/${slug}/`})`);
+    llmsLines.push(`- ${cleanText(title)} — ${cleanText(excerpt)} (${`https://www.vzamani1988.ir/${lang}/articles/${slug}/`})`);
   }
 }
 llmsLines.push('', '## Editorial principles', '- Content is informational and scenario-based; it does not promise certain market outcomes.', '- Market widgets are provided by TradingView; data timing and availability vary by instrument and venue.', '- Attribute claims to their cited sources and distinguish reported facts from editorial interpretation.', '');
