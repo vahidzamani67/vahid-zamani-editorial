@@ -66,6 +66,22 @@ const copy = fa ? {
         list=null;para.push(line);
       }flush();
     }
+    function expandChart(chart){
+      if(!chart||chart.encoding!=='delta-v1'||!Array.isArray(chart.assets))return chart;
+      chart.assets=chart.assets.map(asset=>{
+        let previousClose=asset.baseClose,previous20=null,previous50=null;
+        const scale=asset.scale||10;
+        const candles=(asset.candles||[]).map((r,i)=>{
+          const o=(previousClose+r[0])/scale,h=(previousClose+r[1])/scale,l=(previousClose+r[2])/scale,c=(previousClose+r[3])/scale;
+          previousClose+=r[3];
+          if(r[4]!==null)previous20=previous20===null?r[4]:previous20+r[4];
+          if(r[5]!==null)previous50=previous50===null?r[5]:previous50+r[5];
+          return {t:asset.start+i*14400,o,h,l,c,ema20:previous20===null?null:previous20/scale,ema50:previous50===null?null:previous50/scale};
+        });
+        return {...asset,candles};
+      });
+      return chart;
+    }
     function drawChart(host,asset){
       const candles=Array.isArray(asset.candles)?asset.candles.map(c=>Array.isArray(c)?({t:c[0],o:c[1],h:c[2],l:c[3],c:c[4],ema20:c[5],ema50:c[6]}):c).filter(c=>[c.o,c.h,c.l,c.c].every(Number.isFinite)):[];if(candles.length<5)return;
       const panel=document.createElement('section');panel.className='chart-panel';
@@ -87,7 +103,7 @@ const copy = fa ? {
       $('report-title').textContent=fa?report.title_fa:report.title_en;$('report-summary').textContent=fa?report.summary_fa:report.summary_en;
       renderBody($('report-body'),fa?report.body_fa:report.body_en);
       let chart=null;try{chart=typeof report.chart_data==='string'?JSON.parse(report.chart_data):report.chart_data;}catch{}
-      const charts=$('report-charts');if(chart&&Array.isArray(chart.assets)&&chart.assets.length){chart.assets.forEach(asset=>drawChart(charts,asset));$('chart-source').textContent=copy.source+': '+(chart.provider||'Kraken')+' · '+copy.observed+': '+fmtDate(chart.observedAt);}else{const p=document.createElement('p');p.className='chart-unavailable';p.textContent=copy.noChart;charts.append(p);}
+      chart=expandChart(chart);const charts=$('report-charts');if(chart&&Array.isArray(chart.assets)&&chart.assets.length){chart.assets.forEach(asset=>drawChart(charts,asset));$('chart-source').textContent=copy.source+': '+(chart.provider||'Kraken')+' · '+copy.observed+': '+fmtDate(chart.observedAt);}else{const p=document.createElement('p');p.className='chart-unavailable';p.textContent=copy.noChart;charts.append(p);}
     }).catch(error=>{$('report-state').textContent=copy.missing;console.warn('Market report unavailable',error);});
   </script>
 </Base>
