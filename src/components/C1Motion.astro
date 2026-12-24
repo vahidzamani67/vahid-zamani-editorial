@@ -1,0 +1,71 @@
+<section class="c1-motion" data-c1-motion aria-label="موشن‌گرافیک آموزشی بازار سهام">
+  <div class="c1-motion-heading"><span>VZ MOTION STUDIO · C1</span><b>بازار سهام در ۷۵ ثانیه</b></div>
+  <div class="c1-motion-stage" data-scene="0" data-playing="false">
+    <div class="c1-motion-grid"></div>
+    <div class="c1-art" aria-hidden="true">
+      <div class="c1-art-scene scene-0"><div class="company-card"><span class="building-icon">▥</span><b>شرکت</b><small>مالکیت به واحدهای کوچک تقسیم می‌شود</small></div><div class="share-pieces"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="scene-tag">یک سهم = بخشی از مالکیت</div></div>
+      <div class="c1-art-scene scene-1"><div class="flow-node company-node">شرکت</div><div class="flow-arrow">←</div><div class="flow-node primary-node">بازار اولیه<small>عرضه سهام</small></div><div class="flow-arrow">←</div><div class="flow-node secondary-node">بازار ثانویه<small>معامله سرمایه‌گذاران</small></div><div class="scene-tag">عرضه با معامله بعدی فرق دارد</div></div>
+      <div class="c1-art-scene scene-2"><div class="order-node investor-node">سرمایه‌گذار</div><div class="route-line"><i></i></div><div class="order-node broker-node">کارگزار</div><div class="route-line"><i></i></div><div class="order-node exchange-node">محل اجرا</div><div class="scene-tag">مسیر ثبت و اجرای سفارش</div></div>
+      <div class="c1-art-scene scene-3"><div class="price-equation"><span>۲۰ سهم × ۵۰۰٬۰۰۰</span><b>۱۰٬۰۰۰٬۰۰۰</b><small>ارزش اولیه (تومان)</small></div><div class="price-arrow">↗</div><div class="price-equation result"><span>۲۰ سهم × ۵۵۰٬۰۰۰</span><b>۱۱٬۰۰۰٬۰۰۰</b><small>ارزش جدید (تومان)</small></div><div class="scene-tag">افزایش فرضی ارزش: ۱ میلیون تومان</div></div>
+      <div class="c1-art-scene scene-4"><div class="risk-path up"><span>رشد قیمت</span><b>↗</b></div><div class="risk-path down"><span>افت قیمت</span><b>↘</b></div><div class="dividend-token">سود نقدی؟<small>تضمین‌شده نیست</small></div><div class="scene-tag">مالکیت همراه با ریسک</div></div>
+    </div>
+    <div class="c1-motion-caption" data-caption aria-live="polite">سهم، بخشی از مالکیت یک شرکت است؛ نه وعده سود.</div>
+    <div class="c1-motion-scene-count" data-scene-count>صحنه ۱ از ۵</div>
+  </div>
+  <div class="c1-motion-controls"><button type="button" data-play>پخش موشن</button><button type="button" data-restart>از ابتدا</button><span data-clock>۰۰:۰۰ / ۰۱:۱۵</span></div>
+  <div class="c1-motion-progress" role="progressbar" aria-label="پیشرفت موشن‌گرافیک" aria-valuemin="0" aria-valuemax="75" aria-valuenow="0"><i data-progress></i></div>
+  <p class="c1-motion-note">زیرنویس‌ها با صحنه‌ها هماهنگ‌اند. این نسخه موشن‌گرافیک وب است؛ فایل نریشن صوتی جداگانه هنوز در صف تولید قرار دارد.</p>
+</section>
+<style>
+.c1-motion{width:100%;display:grid;gap:12px;color:#f2f5f4}.c1-motion-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.c1-motion-heading span{font-size:10px;letter-spacing:.14em;color:#d7b77f}.c1-motion-heading b{font-size:14px;color:#f2f5f4}.c1-motion-stage{position:relative;min-height:290px;overflow:hidden;border:1px solid rgba(215,183,127,.25);border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#173342 0%,#0b1b27 55%,#07111b 100%);display:grid;place-items:center;padding:24px 18px 74px}.c1-motion-grid{position:absolute;inset:0;opacity:.17;background-image:linear-gradient(rgba(121,216,206,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(121,216,206,.22) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent)}.c1-art{position:relative;width:min(100%,620px);min-height:170px;display:grid;place-items:center}.c1-art-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;opacity:0;transform:translateY(12px) scale(.97);pointer-events:none;transition:opacity .55s ease,transform .55s ease}.c1-motion-stage[data-scene="0"] .scene-0,.c1-motion-stage[data-scene="1"] .scene-1,.c1-motion-stage[data-scene="2"] .scene-2,.c1-motion-stage[data-scene="3"] .scene-3,.c1-motion-stage[data-scene="4"] .scene-4{opacity:1;transform:translateY(0) scale(1)}.company-card,.flow-node,.order-node,.price-equation,.risk-path,.dividend-token{border:1px solid rgba(121,216,206,.38);background:rgba(13,38,51,.88);border-radius:13px;padding:13px 16px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.2)}.company-card{display:grid;gap:5px;min-width:180px}.building-icon{font-size:34px;color:#d7b77f}.company-card b,.flow-node,.order-node{color:#eaf3f3}.company-card small,.flow-node small,.dividend-token small{display:block;color:#a9c1c8;font-size:11px}.share-pieces{display:grid;grid-template-columns:repeat(3,28px);gap:7px}.share-pieces i{height:28px;border:1px solid #d7b77f;background:rgba(215,183,127,.2);border-radius:6px;animation:c1-share .8s ease both}.share-pieces i:nth-child(2n){animation-delay:.16s}.scene-tag{position:absolute;bottom:-38px;left:0;right:0;text-align:center;color:#d7b77f;font-size:12px}.flow-node{min-width:110px;font-size:13px}.primary-node{border-color:#d7b77f}.secondary-node{border-color:#79d8ce}.flow-arrow{color:#d7b77f;font-size:23px}.order-node{min-width:100px;font-size:12px}.route-line{width:36px;height:2px;background:#79d8ce;position:relative}.route-line i{position:absolute;width:8px;height:8px;border-radius:50%;background:#f2d59b;top:-3px;left:0;animation:c1-travel 1.2s linear infinite}.price-equation{display:grid;gap:5px;min-width:190px}.price-equation span,.price-equation small{font-size:11px;color:#adc2c8}.price-equation b{font-size:20px;color:#f2f5f4}.price-equation.result b{color:#83e3d9}.price-arrow{font-size:30px;color:#d7b77f}.risk-path{display:grid;gap:5px;min-width:135px}.risk-path b{font-size:32px}.risk-path.up b{color:#83e3d9}.risk-path.down b{color:#ff8f86}.dividend-token{color:#f2d59b}.c1-motion-caption{position:absolute;bottom:15px;left:14px;right:14px;text-align:center;color:#f4f3ec;font-size:13px;line-height:1.9;min-height:48px;display:grid;place-items:center;padding:5px 12px;background:rgba(4,13,20,.62);border:1px solid rgba(215,183,127,.18);border-radius:10px}.c1-motion-scene-count{position:absolute;top:12px;left:14px;color:#9eb6bd;font-size:10px}.c1-motion-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.c1-motion-controls button{border:1px solid rgba(215,183,127,.42);border-radius:9px;padding:9px 14px;background:#132b38;color:#f3e7d0;font:inherit;font-size:12px;cursor:pointer}.c1-motion-controls button:first-child{background:#d7b77f;color:#101a20;font-weight:700}.c1-motion-controls button:focus-visible{outline:2px solid #83e3d9;outline-offset:3px}.c1-motion-controls span{margin-inline-start:auto;color:#9eb6bd;font-size:11px;font-variant-numeric:tabular-nums}.c1-motion-progress{height:4px;background:rgba(121,216,206,.16);border-radius:9px;overflow:hidden}.c1-motion-progress i{display:block;width:0;height:100%;background:#d7b77f;transition:width .1s linear}.c1-motion-note{margin:0;color:#9eb6bd;font-size:11px;line-height:1.8}@keyframes c1-share{from{opacity:0;transform:translateY(12px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes c1-travel{from{left:0}to{left:calc(100% - 8px)}}
+@media(max-width:560px){.c1-motion-stage{min-height:330px;padding-inline:10px}.c1-art{min-height:210px}.flow-node,.order-node{min-width:82px;padding:10px 8px;font-size:11px}.flow-arrow{font-size:16px}.price-equation{min-width:145px;padding:10px 8px}.price-equation b{font-size:16px}.c1-motion-caption{font-size:12px}.c1-motion-controls span{margin-inline-start:0}}
+@media(prefers-reduced-motion:reduce){.c1-art-scene,.share-pieces i,.route-line i,.c1-motion-progress i{transition:none!important;animation:none!important}}
+</style>
+<script>
+const initC1Motion = () => {
+  document.querySelectorAll('[data-c1-motion]').forEach((root) => {
+    if (root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+    const stage = root.querySelector('.c1-motion-stage');
+    const play = root.querySelector('[data-play]');
+    const restart = root.querySelector('[data-restart]');
+    const caption = root.querySelector('[data-caption]');
+    const count = root.querySelector('[data-scene-count]');
+    const clock = root.querySelector('[data-clock]');
+    const progress = root.querySelector('[data-progress]');
+    const bar = root.querySelector('[role="progressbar"]');
+    const scenes = [
+      {duration:12,caption:'سهم، بخشی از مالکیت یک شرکت است؛ نه وعده سود.'},
+      {duration:15,caption:'در بازار اولیه شرکت سهام عرضه می‌کند؛ در بازار ثانویه سرمایه‌گذاران با یکدیگر معامله می‌کنند.'},
+      {duration:15,caption:'سفارش سرمایه‌گذار از مسیر کارگزار به بورس یا محل معاملاتی می‌رسد.'},
+      {duration:17,caption:'۲۰ سهمِ ۵۰۰ هزار تومانی، ۱۰ میلیون تومان ارزش دارد؛ با قیمت ۵۵۰ هزار تومان، ارزش به ۱۱ میلیون می‌رسد.'},
+      {duration:16,caption:'قیمت ممکن است افت کند و سود نقدی تضمین نیست؛ مالکیت سهام همیشه با ریسک همراه است.'}
+    ];
+    const total = scenes.reduce((sum, item) => sum + item.duration, 0);
+    let elapsed = 0;
+    let timer = null;
+    const format = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`;
+    const render = () => {
+      let remaining = elapsed;
+      let sceneIndex = scenes.length - 1;
+      for (let i = 0; i < scenes.length; i++) { if (remaining < scenes[i].duration) { sceneIndex = i; break; } remaining -= scenes[i].duration; }
+      stage.dataset.scene = String(sceneIndex);
+      caption.textContent = scenes[sceneIndex].caption;
+      count.textContent = `صحنه ${sceneIndex + 1} از ${scenes.length}`;
+      clock.textContent = `${format(elapsed)} / ${format(total)}`;
+      progress.style.width = `${(elapsed / total) * 100}%`;
+      bar.setAttribute('aria-valuenow', String(Math.round(elapsed)));
+    };
+    const stop = () => { if (timer) window.clearInterval(timer); timer = null; stage.dataset.playing = 'false'; play.textContent = 'ادامه موشن'; };
+    const tick = () => { elapsed = Math.min(total, elapsed + 0.1); render(); if (elapsed >= total) stop(); };
+    play.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      if (elapsed >= total) elapsed = 0;
+      stage.dataset.playing = 'true'; play.textContent = 'مکث'; render(); timer = window.setInterval(tick, 100);
+    });
+    restart.addEventListener('click', () => { stop(); elapsed = 0; render(); play.textContent = 'پخش دوباره'; });
+    render();
+  });
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initC1Motion); else initC1Motion();
+</script>
