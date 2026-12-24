@@ -1,1 +1,4 @@
 / /fa/ 301
+/luxury /vip/ 301
+/luxury/ /vip/ 301
+/luxury/* /vip/:splat 301
