@@ -6,7 +6,7 @@ const description = fa ? article.excerpt_fa : article.excerpt_en;
 const body = fa ? article.body_fa : article.body_en;
 const cover = article.cover_image;
 const chartUrl = (() => {
-  const value = String(article.chart_url || '').trim();
+  const value = String(article.chart_url || article.cover_image || '').trim();
   try {
     const url = new URL(value);
     return url.protocol === 'https:' && ['tradingview.com', 'www.tradingview.com'].includes(url.hostname) && /^\/x\/[A-Za-z0-9]+\/?$/.test(url.pathname) ? url.href : '';
