@@ -13,6 +13,15 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params;
 const fa = lang === 'fa';
+const timeframeOptions = [
+  { label: '1m', value: '1' },
+  { label: '5m', value: '5' },
+  { label: '15m', value: '15' },
+  { label: '1H', value: '60' },
+  { label: '4H', value: '240' },
+  { label: '1D', value: '1D' },
+  { label: '1W', value: '1W' }
+];
 const all = await getCollection('posts', ({ data }) => !data.draft && data.lang === lang && !data.adminManaged);
 const posts = all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const featured = posts.find((post) => post.data.featured) || posts[0];
@@ -149,11 +158,11 @@ const optimizeCoverImage = (value) => {
               >
                 <div class="home-analysis-placeholder" role="status">
                   <span class="loading-indicator"></span>
-                  <strong>{copy.loading}</strong>
-                  <small>{copy.fallback}</small>
+                  <strong>{fa ? 'در حال بارگذاری نمودار زنده…' : 'Loading live chart…'}</strong>
+                  <small>{fa ? 'اگر نمودار بارگذاری نشد، اتصال مرورگر به سرویس TradingView را بررسی کنید.' : 'If the chart does not load, check your browser connection to TradingView services.'}</small>
                 </div>
               </tv-advanced-chart>
-            </section>
+            </div>
     </div>
     <p class="home-analysis-note">{fa ? 'برای تغییر سریع بازه زمانی از دکمه‌ها استفاده کنید؛ جست‌وجوی نماد، اندیکاتورها و ابزارهای رسم نیز در نوارهای خود TradingView در دسترس‌اند.' : 'Use the quick timeframe buttons; symbol search, indicators and drawing tools are also available in TradingView’s own toolbars.'}</p>
     <p class="home-analysis-disclaimer">{fa ? 'این ابزار برای تحلیل و آموزش است و امکان ثبت یا اجرای سفارش معاملاتی ندارد. داده‌ها و قابلیت‌های نمودار توسط TradingView ارائه می‌شوند و ممکن است با توجه به نماد، بازار یا منطقه جغرافیایی متفاوت باشند.' : 'This tool is for research and education and does not place or execute trades. Chart data and features are provided by TradingView and may vary by symbol, market or region.'}</p>
