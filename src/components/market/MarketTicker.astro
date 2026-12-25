@@ -1,0 +1,136 @@
+---
+const { lang = 'en' } = Astro.props;
+const fa = lang === 'fa';
+---
+<div
+  class="home-market-ticker"
+  data-home-market-ticker
+  role="region"
+  aria-label={fa ? 'قیمت‌های زنده بازار' : 'Live market prices'}
+  data-loading={fa ? 'در حال دریافت قیمت‌های بازار…' : 'Loading market prices…'}
+  data-unavailable={fa ? 'قیمت‌های بازار موقتاً در دسترس نیستند' : 'Market prices are temporarily unavailable'}
+>
+  <div class="ticker-track" data-ticker-track>
+    <span class="ticker-loading">{fa ? 'در حال دریافت قیمت‌ها…' : 'Loading prices…'}</span>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector('[data-home-market-ticker]');
+  const track = root?.querySelector('[data-ticker-track]');
+
+  if (root instanceof HTMLElement && track instanceof HTMLElement && root.dataset.initialized !== 'true') {
+    root.dataset.initialized = 'true';
+    const formatPrice = (value) => {
+      const price = Number(value);
+      if (!Number.isFinite(price)) return '—';
+      const decimals = price >= 1000 ? 2 : price >= 1 ? 3 : 5;
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: decimals }).format(price);
+    };
+    const makeQuote = (label, price, change) => {
+      const item = document.createElement('span');
+      item.className = 'ticker-quote';
+      const symbol = document.createElement('span');
+      symbol.className = 'ticker-symbol';
+      symbol.textContent = label;
+      const value = document.createElement('b');
+      value.className = 'ticker-price';
+      value.textContent = formatPrice(price);
+      item.append(symbol, value);
+      if (change !== null && change !== undefined && Number.isFinite(Number(change))) {
+        const pct = Number(change);
+        const delta = document.createElement('em');
+        delta.className = pct > 0 ? 'up' : pct < 0 ? 'dn' : 'flat';
+        delta.textContent = `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
+        item.append(delta);
+      }
+      return item;
+    };
+    const render = (payload) => {
+      const quotes = [];
+      const metals = Array.isArray(payload.metals) ? payload.metals : [];
+      const crypto = Array.isArray(payload.crypto) ? payload.crypto : [];
+      const fx = Array.isArray(payload.fx) ? payload.fx : [];
+      for (const metal of metals) {
+        if (Number.isFinite(Number(metal.price))) quotes.push(makeQuote(`${metal.symbol}/USD`, metal.price, metal.change24h));
+      }
+      for (const asset of crypto) {
+        if (Number.isFinite(Number(asset.price))) quotes.push(makeQuote(`${asset.symbol}/USD`, asset.price, asset.change24h));
+      }
+      for (const rate of fx) {
+        if (Number.isFinite(Number(rate.rate))) quotes.push(makeQuote(rate.pair, rate.rate, null));
+      }
+      if (!quotes.length) throw new Error('No market quotes in response');
+      track.replaceChildren(...quotes);
+      for (const quote of quotes) {
+        const clone = quote.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        track.append(clone);
+      }
+      track.dataset.updatedAt = payload.updatedAt || new Date().toISOString();
+      root.dataset.status = 'live';
+    };
+    const refresh = async () => {
+      try {
+        const response = await fetch('/api/vip/market', { cache: 'no-store', headers: { accept: 'application/json' } });
+        if (!response.ok) throw new Error(`Market API ${response.status}`);
+        render(await response.json());
+      } catch (error) {
+        if (root.dataset.status !== 'live') {
+          const fallback = document.createElement('span');
+          fallback.className = 'ticker-loading';
+          fallback.textContent = root.dataset.unavailable || 'Market prices are temporarily unavailable';
+          track.replaceChildren(fallback);
+        }
+        console.warn('Homepage market ticker could not refresh:', error);
+      }
+    };
+    refresh();
+    window.setInterval(refresh, 30000);
+  }
+</script>
+
+<style>
+  .home-market-ticker {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    height: 34px;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(220, 234, 235, .12);
+    background: rgba(7, 17, 27, .82);
+    color: #e8efed;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    font: 11px/1.3 'DM Sans', 'Manrope', sans-serif;
+  }
+  .ticker-track {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    width: max-content;
+    padding-inline-start: 34px;
+    white-space: nowrap;
+    direction: ltr;
+    animation: home-market-marquee 46s linear infinite;
+  }
+  .ticker-quote { display: inline-flex; align-items: center; gap: 8px; color: #9aa8ae; }
+  .ticker-quote b { color: #f0f3f1; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .ticker-quote em { font-style: normal; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .ticker-quote .up { color: #77d6b1; }
+  .ticker-quote .dn { color: #ed8585; }
+  .ticker-quote .flat { color: #9aa8ae; }
+  .ticker-loading { color: #9aa8ae; padding-inline: 8px; }
+  .home-market-ticker:hover .ticker-track { animation-play-state: paused; }
+  @keyframes home-market-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  :global(body:has(.home-market-ticker) .site-header) { top: 34px; padding-top: 0; }
+  @media (max-width: 600px) {
+    .home-market-ticker { height: 32px; font-size: 10px; }
+    .ticker-track { gap: 24px; padding-inline-start: 20px; animation-duration: 38s; }
+    .ticker-quote { gap: 6px; }
+    :global(body:has(.home-market-ticker) .site-header) { top: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+</style>
