@@ -18,6 +18,8 @@ export const GET: APIRoute = async () => {
     { path: '/en/articles/market-context/', changefreq: 'monthly', priority: '0.7' },
     { path: '/fa/markets/', changefreq: 'daily', priority: '0.9' },
     { path: '/en/markets/', changefreq: 'daily', priority: '0.9' },
+    { path: '/fa/analysis-tools/', changefreq: 'weekly', priority: '0.8' },
+    { path: '/en/analysis-tools/', changefreq: 'weekly', priority: '0.8' },
     ...['crypto', 'forex', 'gold', 'macro'].flatMap((topic) => [
       { path: '/fa/markets/' + topic + '/', changefreq: 'weekly', priority: '0.8' },
       { path: '/en/markets/' + topic + '/', changefreq: 'weekly', priority: '0.8' }
@@ -47,3 +49,4 @@ export const GET: APIRoute = async () => {
   const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries, '</urlset>'].join(nl);
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 };
+
