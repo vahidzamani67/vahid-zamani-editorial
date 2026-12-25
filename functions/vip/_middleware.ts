@@ -26,31 +26,85 @@ export async function onRequest({ next }) {
 (() => {
   const nativeFetch = window.fetch.bind(window);
   const translations = new Map();
+  const cachePrefix = 'vz-vip-title-fa-v1:';
   const hasPersian = value => /[\u0600-\u06FF]/.test(String(value || ''));
+
+  function readCache(original) {
+    try {
+      const raw = localStorage.getItem(cachePrefix + original);
+      if (!raw) return '';
+      const cached = JSON.parse(raw);
+      if (cached && cached.expiresAt > Date.now() && hasPersian(cached.title)) return cached.title;
+      localStorage.removeItem(cachePrefix + original);
+    } catch (_) {}
+    return '';
+  }
+
+  function saveCache(original, title) {
+    try {
+      localStorage.setItem(cachePrefix + original, JSON.stringify({ title, expiresAt: Date.now() + 86400000 }));
+    } catch (_) {}
+  }
+
   async function translateItem(item) {
     const original = String(item.originalTitle || item.title || '').trim();
     if (!original) return item;
     if (hasPersian(item.title) && !String(item.title).includes('ترجمهٔ فارسی این تیتر')) return item;
     if (translations.has(original)) return { ...item, title: translations.get(original) };
+
+    const cached = readCache(original);
+    if (cached) {
+      translations.set(original, cached);
+      return { ...item, title: cached };
+    }
+
+    let translated = '';
     try {
       const endpoint = new URL('https://translate.googleapis.com/translate_a/single');
       endpoint.searchParams.set('client', 'gtx');
-      endpoint.searchParams.set('sl', 'auto');
+      endpoint.searchParams.set('sl', 'en');
       endpoint.searchParams.set('tl', 'fa');
       endpoint.searchParams.set('dt', 't');
       endpoint.searchParams.set('q', original);
-      const translatedResponse = await nativeFetch(endpoint.toString(), { headers: { accept: 'application/json' } });
-      if (translatedResponse.ok) {
-        const payload = await translatedResponse.json();
-        const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
-        if (hasPersian(translated)) {
-          translations.set(original, translated);
-          return { ...item, title: translated };
-        }
+      const response = await nativeFetch(endpoint.toString(), {
+        mode: 'cors',
+        signal: AbortSignal.timeout(8000)
+      });
+      if (response.ok) {
+        const payload = await response.json();
+        translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
       }
     } catch (_) {}
-    return { ...item, title: 'ترجمهٔ فارسی در دسترس نیست — عنوان اصلی: ' + original };
+
+    if (!hasPersian(translated)) {
+      try {
+        const endpoint = new URL('https://api.mymemory.translated.net/get');
+        endpoint.searchParams.set('q', original);
+        endpoint.searchParams.set('langpair', 'en|fa');
+        const response = await nativeFetch(endpoint.toString(), {
+          mode: 'cors',
+          signal: AbortSignal.timeout(8000)
+        });
+        if (response.ok) {
+          const payload = await response.json();
+          const field = document.createElement('textarea');
+          field.innerHTML = String(payload?.responseData?.translatedText || '');
+          const candidate = field.value.trim();
+          if (Number(payload?.responseStatus) === 200 && hasPersian(candidate)) translated = candidate;
+        }
+      } catch (_) {}
+    }
+
+    if (hasPersian(translated)) {
+      translations.set(original, translated);
+      saveCache(original, translated);
+      return { ...item, title: translated };
+    }
+
+    translations.set(original, original);
+    return { ...item, title: original };
   }
+
   window.fetch = async (input, init) => {
     const response = await nativeFetch(input, init);
     const target = typeof input === 'string' ? input : (input && input.url) || '';
@@ -67,8 +121,14 @@ export async function onRequest({ next }) {
       headers.delete('content-length');
       headers.delete('content-encoding');
       headers.set('content-type', 'application/json; charset=utf-8');
-      return new Response(JSON.stringify({ ...data, items: translatedItems, translation: 'fa-browser' }), { status: response.status, statusText: response.statusText, headers });
-    } catch (_) { return response; }
+      return new Response(JSON.stringify({ ...data, items: translatedItems, translation: 'fa-browser-cache' }), {
+        status: response.status,
+        statusText: response.statusText,
+        headers
+      });
+    } catch (_) {
+      return response;
+    }
   };
 })();
 </script>`;
