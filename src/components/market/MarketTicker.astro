@@ -1,136 +1,81 @@
 ---
-const { lang = 'en' } = Astro.props;
+const { lang = 'fa' } = Astro.props;
 const fa = lang === 'fa';
 ---
-<div
-  class="home-market-ticker"
-  data-home-market-ticker
-  role="region"
-  aria-label={fa ? 'قیمت‌های زنده بازار' : 'Live market prices'}
-  data-loading={fa ? 'در حال دریافت قیمت‌های بازار…' : 'Loading market prices…'}
-  data-unavailable={fa ? 'قیمت‌های بازار موقتاً در دسترس نیستند' : 'Market prices are temporarily unavailable'}
->
-  <div class="ticker-track" data-ticker-track>
-    <span class="ticker-loading">{fa ? 'در حال دریافت قیمت‌ها…' : 'Loading prices…'}</span>
+<div class="home-market-ticker" data-market-ticker data-lang={lang} dir={fa ? 'rtl' : 'ltr'} aria-label={fa ? 'قیمت‌های لحظه‌ای بازار' : 'Live market prices'}>
+  <div class="home-market-ticker-inner">
+    <span class="home-market-live"><i aria-hidden="true"></i>{fa ? 'زنده' : 'LIVE'}</span>
+    <div class="home-market-viewport"><div class="home-market-track" data-market-ticker-track><span class="home-market-placeholder">{fa ? 'در حال دریافت قیمت‌های بازار…' : 'Loading live market prices…'}</span></div></div>
+    <a class="home-market-vip" href={`/${lang}/vip/`}>{fa ? 'داشبورد VIP' : 'VIP dashboard'} <span aria-hidden="true">↗</span></a>
   </div>
 </div>
-
 <script>
-  const root = document.querySelector('[data-home-market-ticker]');
-  const track = root?.querySelector('[data-ticker-track]');
-
-  if (root instanceof HTMLElement && track instanceof HTMLElement && root.dataset.initialized !== 'true') {
+  const root = document.querySelector('[data-market-ticker]');
+  const track = root?.querySelector('[data-market-ticker-track]');
+  if (root instanceof HTMLElement && track instanceof HTMLElement && !root.dataset.initialized) {
     root.dataset.initialized = 'true';
-    const formatPrice = (value) => {
-      const price = Number(value);
-      if (!Number.isFinite(price)) return '—';
-      const decimals = price >= 1000 ? 2 : price >= 1 ? 3 : 5;
-      return new Intl.NumberFormat('en-US', { maximumFractionDigits: decimals }).format(price);
+    const fa = root.dataset.lang === 'fa';
+    const number = (value, digits = 2) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return '—';
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: n > 0 && n < 1 ? 6 : digits }).format(n);
     };
-    const makeQuote = (label, price, change) => {
-      const item = document.createElement('span');
-      item.className = 'ticker-quote';
-      const symbol = document.createElement('span');
-      symbol.className = 'ticker-symbol';
-      symbol.textContent = label;
-      const value = document.createElement('b');
-      value.className = 'ticker-price';
-      value.textContent = formatPrice(price);
-      item.append(symbol, value);
-      if (change !== null && change !== undefined && Number.isFinite(Number(change))) {
-        const pct = Number(change);
-        const delta = document.createElement('em');
-        delta.className = pct > 0 ? 'up' : pct < 0 ? 'dn' : 'flat';
-        delta.textContent = `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
-        item.append(delta);
-      }
-      return item;
+    const makeItem = (symbol, price, change) => {
+      const item = document.createElement('span'); item.className = 'home-market-item';
+      const name = document.createElement('b'); name.className = 'home-market-symbol'; name.textContent = symbol;
+      const value = document.createElement('strong'); value.className = 'home-market-price'; value.textContent = price;
+      const delta = document.createElement('em'); delta.className = 'home-market-change';
+      const n = Number(change);
+      if (Number.isFinite(n)) { delta.textContent = `${n > 0 ? '+' : ''}${number(n)}%`; delta.classList.add(n > 0 ? 'is-up' : n < 0 ? 'is-down' : 'is-flat'); }
+      else { delta.textContent = '—'; delta.classList.add('is-flat'); }
+      item.append(name, value, delta); return item;
     };
-    const render = (payload) => {
-      const quotes = [];
-      const metals = Array.isArray(payload.metals) ? payload.metals : [];
-      const crypto = Array.isArray(payload.crypto) ? payload.crypto : [];
-      const fx = Array.isArray(payload.fx) ? payload.fx : [];
-      for (const metal of metals) {
-        if (Number.isFinite(Number(metal.price))) quotes.push(makeQuote(`${metal.symbol}/USD`, metal.price, metal.change24h));
-      }
-      for (const asset of crypto) {
-        if (Number.isFinite(Number(asset.price))) quotes.push(makeQuote(`${asset.symbol}/USD`, asset.price, asset.change24h));
-      }
-      for (const rate of fx) {
-        if (Number.isFinite(Number(rate.rate))) quotes.push(makeQuote(rate.pair, rate.rate, null));
-      }
-      if (!quotes.length) throw new Error('No market quotes in response');
-      track.replaceChildren(...quotes);
-      for (const quote of quotes) {
-        const clone = quote.cloneNode(true);
-        clone.setAttribute('aria-hidden', 'true');
-        track.append(clone);
-      }
-      track.dataset.updatedAt = payload.updatedAt || new Date().toISOString();
-      root.dataset.status = 'live';
+    const render = (data) => {
+      const items = [
+        ...(Array.isArray(data.crypto) ? data.crypto.map(x => ({ symbol: x.symbol, price: `$${number(x.price)}`, change: x.change24h })) : []),
+        ...(Array.isArray(data.metals) ? data.metals.map(x => ({ symbol: x.symbol === 'XAU' ? 'GOLD' : x.symbol === 'XAG' ? 'SILVER' : x.symbol, price: `$${number(x.price)}`, change: x.change24h })) : []),
+        ...(Array.isArray(data.fx) ? data.fx.slice(0, 2).map(x => ({ symbol: String(x.pair || '').replace('USD/', ''), price: number(x.rate, 4), change: null })) : [])
+      ].filter(x => x.symbol && x.price);
+      if (!items.length) throw new Error('No market prices returned');
+      track.replaceChildren(...items.map(x => makeItem(x.symbol, x.price, x.change)));
+      track.querySelectorAll('.home-market-item').forEach(item => item.setAttribute('aria-label', item.textContent || ''));
+      track.append(...Array.from(track.children, node => { const clone = node.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); return clone; }));
+      root.dataset.marketStatus = 'loaded';
     };
     const refresh = async () => {
       try {
-        const response = await fetch('/api/vip/market', { cache: 'no-store', headers: { accept: 'application/json' } });
+        const response = await fetch('/api/vip/market?source=home-ticker', { cache: 'no-store' });
         if (!response.ok) throw new Error(`Market API ${response.status}`);
         render(await response.json());
       } catch (error) {
-        if (root.dataset.status !== 'live') {
-          const fallback = document.createElement('span');
-          fallback.className = 'ticker-loading';
-          fallback.textContent = root.dataset.unavailable || 'Market prices are temporarily unavailable';
-          track.replaceChildren(fallback);
+        if (root.dataset.marketStatus !== 'loaded') {
+          track.textContent = fa ? 'قیمت‌های بازار موقتاً در دسترس نیستند' : 'Live prices are temporarily unavailable';
         }
-        console.warn('Homepage market ticker could not refresh:', error);
       }
     };
     refresh();
     window.setInterval(refresh, 30000);
   }
 </script>
-
 <style>
-  .home-market-ticker {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    height: 34px;
-    overflow: hidden;
-    border-bottom: 1px solid rgba(220, 234, 235, .12);
-    background: rgba(7, 17, 27, .82);
-    color: #e8efed;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    font: 11px/1.3 'DM Sans', 'Manrope', sans-serif;
-  }
-  .ticker-track {
-    display: flex;
-    align-items: center;
-    gap: 34px;
-    width: max-content;
-    padding-inline-start: 34px;
-    white-space: nowrap;
-    direction: ltr;
-    animation: home-market-marquee 46s linear infinite;
-  }
-  .ticker-quote { display: inline-flex; align-items: center; gap: 8px; color: #9aa8ae; }
-  .ticker-quote b { color: #f0f3f1; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .ticker-quote em { font-style: normal; font-size: 10px; font-variant-numeric: tabular-nums; }
-  .ticker-quote .up { color: #77d6b1; }
-  .ticker-quote .dn { color: #ed8585; }
-  .ticker-quote .flat { color: #9aa8ae; }
-  .ticker-loading { color: #9aa8ae; padding-inline: 8px; }
-  .home-market-ticker:hover .ticker-track { animation-play-state: paused; }
-  @keyframes home-market-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  :global(body:has(.home-market-ticker) .site-header) { top: 34px; padding-top: 0; }
-  @media (max-width: 600px) {
-    .home-market-ticker { height: 32px; font-size: 10px; }
-    .ticker-track { gap: 24px; padding-inline-start: 20px; animation-duration: 38s; }
-    .ticker-quote { gap: 6px; }
-    :global(body:has(.home-market-ticker) .site-header) { top: 32px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+  .home-market-ticker{position:fixed;inset:0 0 auto;z-index:45;height:36px;overflow:hidden;background:rgba(7,17,27,.88);border-bottom:1px solid rgba(121,216,206,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#eaf3f2;font:11px/1.2 var(--font-mono,ui-monospace,monospace)}
+  .home-market-ticker-inner{height:100%;max-width:1440px;margin:auto;padding:0 24px;display:flex;align-items:center;gap:18px}
+  .home-market-live{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;color:#79d8ce;font-weight:700;letter-spacing:.04em}
+  .home-market-live i{width:6px;height:6px;border-radius:50%;background:#79d8ce;box-shadow:0 0 9px #79d8ce;animation:home-market-pulse 1.7s ease-in-out infinite}
+  .home-market-viewport{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+  .home-market-track{display:flex;width:max-content;align-items:center;gap:30px;white-space:nowrap;animation:home-market-marquee 52s linear infinite}
+  .home-market-item{display:inline-flex;align-items:center;gap:8px;direction:ltr}
+  .home-market-symbol{color:#9bb0b8;font-weight:650;letter-spacing:.025em}
+  .home-market-price{color:#f3f5f4;font-weight:650;font-variant-numeric:tabular-nums}
+  .home-market-change{font-style:normal;font-size:10px;font-variant-numeric:tabular-nums}
+  .home-market-change.is-up{color:#79d8a6}.home-market-change.is-down{color:#ff8585}.home-market-change.is-flat{color:#8fa4ad}
+  .home-market-placeholder{color:#9bb0b8}
+  .home-market-vip{flex:0 0 auto;color:#79d8ce;text-decoration:none;font:600 10px/1 var(--font-sans,system-ui,sans-serif);white-space:nowrap}
+  .home-market-vip span{margin-inline-start:3px}
+  :global(body:has(.home-market-ticker) .site-header){top:36px!important}
+  @keyframes home-market-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes home-market-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media(hover:hover){.home-market-ticker:hover .home-market-track{animation-play-state:paused}}
+  @media(prefers-reduced-motion:reduce){.home-market-track{animation:none}.home-market-live i{animation:none}}
+  @media(max-width:700px){.home-market-ticker-inner{padding:0 12px;gap:10px}.home-market-track{gap:20px;font-size:10px}.home-market-vip{font-size:9px}.home-market-item{gap:6px}}
 </style>
