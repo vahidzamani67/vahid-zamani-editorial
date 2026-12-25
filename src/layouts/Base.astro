@@ -308,6 +308,16 @@ const nav = isFa
     html[dir="rtl"] body .meta { letter-spacing: 0; }
     @media(max-width:900px) { .section { padding: 78px 0; } .featured { grid-template-columns: 1fr; } .featured-visual { min-height: 290px; } .about-grid { gap: 28px; } .about-band { padding: 76px 0; } .article-body { padding-top: 140px; } }
     @media(max-width:600px) { .section { padding: 60px 0; } .section-head { margin-bottom: 24px; } .section-title { font-size: clamp(30px, 8vw, 38px); } .featured-visual { min-height: 220px; } .featured-copy { padding: 25px; } .featured h3 { font-size: 25px; line-height: 1.5; } .article-grid { gap: 10px; } .article-card { min-height: 0; padding: 22px; } .article-card h3 { font-size: 20px; line-height: 1.65; } .article-card p { font-size: 12px; line-height: 1.95; } .about-band { padding: 64px 0; } .about-grid h2 { font-size: 34px; } .about-copy { font-size: 12px; line-height: 2.15; } .contact-section { padding: 58px 0; } .article-body { padding: 125px 18px 70px; } .article-body h1 { font-size: 32px; line-height: 1.65; } .article-body .prose { font-size: 14px; line-height: 2.15; } html[dir="rtl"] body .article-body h1 { line-height: 1.75; } }
+    @media(max-width:360px) {
+      .header-inner { gap:8px; }
+      .brand { gap:7px; }
+      .brand-mark { width:28px; height:28px; flex:0 0 28px; }
+      .brand-name { font-size:9px; letter-spacing:1.2px; }
+      .brand-tag { font-size:6px; letter-spacing:.8px; }
+      .header-actions { gap:4px; flex:0 0 auto; }
+      .language-link { padding-inline:3px; font-size:8px; }
+      .menu-toggle { padding:9px 10px; font-size:10px; }
+    }
     @media(prefers-reduced-motion:reduce) { .article-card:hover, .text-link:hover { transform: none; } }
 
   
