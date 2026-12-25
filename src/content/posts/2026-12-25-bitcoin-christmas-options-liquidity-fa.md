@@ -14,9 +14,9 @@ slug: bitcoin-christmas-options-liquidity
 
 بیت‌کوین در تعطیلات کریسمس همچنان معامله می‌شود، اما بخش بزرگی از زیرساخت سنتی کشف قیمت در این روز فعال نیست. همین عدم تقارن، سررسید اختیارهای پایان سال را مهم می‌کند: بازار مشتقه به نقطه تسویه می‌رسد، در حالی که بازار سهام آمریکا و معاملات عادی صندوق‌های قابل معامله نقدی تعطیل‌اند. این وضعیت می‌تواند اثر سفارش‌های محدود را بر قیمت نقدی بزرگ‌تر کند؛ اما به‌خودی‌خود به معنای وقوع نوسان شدید یا شکست یک سطح قیمتی نیست.
 
-برآورد منتشرشده از داده‌های Deribit توسط CryptoSlate نشان می‌دهد حدود ۹.۴۸ میلیارد دلار اختیار بیت‌کوین برای سررسید ۲۵ دسامبر برنامه‌ریزی شده بود؛ این رقم در ساعت ۱۸:۴۶ به وقت UTC در ۲۴ دسامبر گردآوری شده است. Business Times نیز با استناد به داده‌های Deribit، رقم تقریبی ۹ میلیارد دلار و سهمی نزدیک به ۴۱ درصد از قراردادهای باز را گزارش کرد. اینها ارزش اسمی قراردادها هستند، نه پولی که الزاماً وارد بازار نقدی می‌شود.
+برآورد منتشرشده از داده‌های Deribit توسط CryptoSlate نشان می‌دهد حدود ۹.۴۸ میلیارد دلار اختیار بیت‌کوین برای سررسید ۲۵ دسامبر برنامه‌ریزی شده بود؛ این رقم در ساعت ۱۸:۴۶ به وقت UTC در ۲۴ دسامبر گردآوری شده است. TheStreet نیز با استناد به داده‌های Deribit، ارزش قراردادهای سررسیدشونده را بیش از ۹ میلیارد دلار گزارش کرد. اینها ارزش اسمی قراردادها هستند، نه پولی که الزاماً وارد بازار نقدی می‌شود.
 
-منابع: [CryptoSlate و داده‌های PiSpace/Deribit](https://cryptoslate.com/bitcoins-christmas-options-expiry-tops-9-billion-but-history-challenges-fears-of-a-volatility-spike/)؛ [The Business Times](https://www.businesstimes.com.sg/companies-markets/banking-finance/new-rules-drive-life-insurers-hedge-pension-risk-outside-europe).
+منابع: [CryptoSlate و داده‌های PiSpace/Deribit](https://cryptoslate.com/bitcoins-christmas-options-expiry-tops-9-billion-but-history-challenges-fears-of-a-volatility-spike/)؛ [TheStreet، ۲۳ دسامبر](https://www.thestreet.com/crypto/markets/bitcoin-bulls-face-a-9-billion-options-expiry-on-christmas-day).
 
 ## چرا ارزش اسمی با فشار خرید یا فروش یکی نیست؟
 

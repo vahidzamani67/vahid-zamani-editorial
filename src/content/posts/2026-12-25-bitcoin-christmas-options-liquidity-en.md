@@ -14,9 +14,9 @@ slug: bitcoin-christmas-options-liquidity
 
 Bitcoin continues trading through Christmas, while much of the traditional price-discovery infrastructure is shut. That mismatch makes the year-end options settlement worth watching: derivatives contracts reach expiry while U.S. equities and regular spot exchange-traded-fund sessions are closed. With fewer conventional venues and participants active, a given market order can have a larger short-term price impact. It does not follow, however, that volatility must spike or that price must break in either direction.
 
-An estimate published by CryptoSlate from PiSpace data showed approximately $9.48 billion of Bitcoin options scheduled to expire on Deribit on December 25. The data snapshot was collected at 18:46 UTC on December 24. The Business Times, also citing Deribit data, reported roughly $9 billion and about 41% of open Bitcoin options. These are notional contract values, not cash that must flow into spot Bitcoin.
+An estimate published by CryptoSlate from PiSpace data showed approximately $9.48 billion of Bitcoin options scheduled to expire on Deribit on December 25. The data snapshot was collected at 18:46 UTC on December 24. TheStreet, citing Deribit data, separately reported more than $9 billion in Bitcoin options due to expire. These are notional contract values, not cash that must flow into spot Bitcoin.
 
-Sources: [CryptoSlate, using PiSpace/Deribit data](https://cryptoslate.com/bitcoins-christmas-options-expiry-tops-9-billion-but-history-challenges-fears-of-a-volatility-spike/); [The Business Times](https://www.businesstimes.com.sg/companies-markets/banking-finance/new-rules-drive-life-insurers-hedge-pension-risk-outside-europe).
+Sources: [CryptoSlate, using PiSpace/Deribit data](https://cryptoslate.com/bitcoins-christmas-options-expiry-tops-9-billion-but-history-challenges-fears-of-a-volatility-spike/); [TheStreet, December 23](https://www.thestreet.com/crypto/markets/bitcoin-bulls-face-a-9-billion-options-expiry-on-christmas-day).
 
 ## Why notional value is not a buy or sell signal
 
