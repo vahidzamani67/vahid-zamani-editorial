@@ -2,3 +2,9 @@
 /luxury /vip/ 301
 /luxury/ /vip/ 301
 /luxury/* /vip/:splat 301
+/fa/analysis-tools /fa/#analysis-tools 301
+/fa/analysis-tools/ /fa/#analysis-tools 301
+/fa/analysis-tools/* /fa/#analysis-tools 301
+/en/analysis-tools /en/#analysis-tools 301
+/en/analysis-tools/ /en/#analysis-tools 301
+/en/analysis-tools/* /en/#analysis-tools 301
