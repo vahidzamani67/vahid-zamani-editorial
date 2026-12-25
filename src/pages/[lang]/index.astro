@@ -117,9 +117,7 @@ const optimizeCoverImage = (value) => {
         </a>
       </div>
     </section>
-    <section class="section faq-section" id="faq"><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'پاسخ‌های روشن' : 'CLEAR ANSWERS'}</div><h2 class="section-title">{fa ? 'پرسش‌های رایج' : 'Frequently asked questions'}</h2></div><p class="section-note">{fa ? 'درباره موضوعات، منابع داده و رویکرد تحلیلی این وب‌سایت.' : 'About the topics, data sources and editorial approach.'}</p></div><div class="faq-list">{faq.map((item) => <details class="faq-item"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div></div></section>
-    <section class="shell contact-section" id="markets"><div><div class="section-kicker">{fa ? 'در تماس باشیم' : 'CONTINUE THE CONVERSATION'}</div><h2>{fa ? 'برای گفت‌وگو و همکاری' : 'Let’s connect.'}</h2><p>{fa ? 'برای پیشنهاد موضوع، گفت‌وگو یا همکاری پیام بفرستید.' : 'For editorial ideas, conversations or collaboration, get in touch.'}</p></div><a class="contact-large" href="mailto:vahidzamani198867@gmail.com">{fa ? 'ارسال ایمیل' : 'Send an email'} <span>↗</span></a></section>
-<section class="section home-analysis-section" id="analysis-tools" aria-labelledby="home-analysis-title">
+    <section class="section home-analysis-section" id="analysis-tools" aria-labelledby="home-analysis-title">
   <div class="shell">
     <div class="home-analysis-heading">
       <div class="section-kicker">VZ / ANALYSIS TOOLS</div>
@@ -163,11 +161,14 @@ const optimizeCoverImage = (value) => {
                 </div>
               </tv-advanced-chart>
             </div>
-    </div>
     <p class="home-analysis-note">{fa ? 'برای تغییر سریع بازه زمانی از دکمه‌ها استفاده کنید؛ جست‌وجوی نماد، اندیکاتورها و ابزارهای رسم نیز در نوارهای خود TradingView در دسترس‌اند.' : 'Use the quick timeframe buttons; symbol search, indicators and drawing tools are also available in TradingView’s own toolbars.'}</p>
     <p class="home-analysis-disclaimer">{fa ? 'این ابزار برای تحلیل و آموزش است و امکان ثبت یا اجرای سفارش معاملاتی ندارد. داده‌ها و قابلیت‌های نمودار توسط TradingView ارائه می‌شوند و ممکن است با توجه به نماد، بازار یا منطقه جغرافیایی متفاوت باشند.' : 'This tool is for research and education and does not place or execute trades. Chart data and features are provided by TradingView and may vary by symbol, market or region.'}</p>
   </div>
 </section>
+    
+    <section class="section faq-section" id="faq"><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'پاسخ‌های روشن' : 'CLEAR ANSWERS'}</div><h2 class="section-title">{fa ? 'پرسش‌های رایج' : 'Frequently asked questions'}</h2></div><p class="section-note">{fa ? 'درباره موضوعات، منابع داده و رویکرد تحلیلی این وب‌سایت.' : 'About the topics, data sources and editorial approach.'}</p></div><div class="faq-list">{faq.map((item) => <details class="faq-item"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div></div></section>
+    <section class="shell contact-section" id="markets"><div><div class="section-kicker">{fa ? 'در تماس باشیم' : 'CONTINUE THE CONVERSATION'}</div><h2>{fa ? 'برای گفت‌وگو و همکاری' : 'Let’s connect.'}</h2><p>{fa ? 'برای پیشنهاد موضوع، گفت‌وگو یا همکاری پیام بفرستید.' : 'For editorial ideas, conversations or collaboration, get in touch.'}</p></div><a class="contact-large" href="mailto:vahidzamani198867@gmail.com">{fa ? 'ارسال ایمیل' : 'Send an email'} <span>↗</span></a></section>
+
   </main>
 
 <script>
