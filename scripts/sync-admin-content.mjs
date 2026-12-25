@@ -53,7 +53,10 @@ for (const article of articles) {
         if (typeof value !== 'string') return false;
         try {
           const url = new URL(value);
-          return (url.protocol === 'https:' && (/\\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname) || url.hostname === 'images.unsplash.com')) || (url.origin === 'https://www.vzamani1988.ir' && /^\\/(?:images|uploads)\\/.+\\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname));
+          const pathname = url.pathname.toLowerCase();
+          const hasImageExtension = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'].some((extension) => pathname.endsWith(extension));
+          const isLocalAsset = url.origin === 'https://www.vzamani1988.ir' && (pathname.startsWith('/images/') || pathname.startsWith('/uploads/'));
+          return url.protocol === 'https:' && (hasImageExtension || url.hostname === 'images.unsplash.com' || isLocalAsset);
         } catch { return false; }
       };
       const optimizeCoverImage = (value) => {
