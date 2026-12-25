@@ -21,12 +21,12 @@ const rawUpdatedDate = article.updated_at || rawDate;
 const updatedValue = new Date(rawUpdatedDate);
 const updatedDate = Number.isNaN(updatedValue.valueOf()) ? date : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(updatedValue);
 
-const rawType = String(article.content_type || article.article_type || article.type || '').trim().toLowerCase();
-const articleType = ['news', 'news_report', 'خبر', 'گزارش خبری'].includes(rawType)
+const rawType = String(article.content_type || article.article_type || article.type || article.category || '').trim().toLowerCase();
+const articleType = ['news', 'news_report', 'ai-editorial', 'خبر', 'گزارش خبری'].includes(rawType)
   ? (fa ? 'خبر' : 'News')
   : ['analysis', 'independent_analysis', 'تحلیل', 'تحلیل مستقل'].includes(rawType)
     ? (fa ? 'تحلیل مستقل' : 'Independent analysis')
-    : ['education', 'educational', 'آموزش'].includes(rawType)
+    : ['education', 'educational', 'journal', 'آموزش'].includes(rawType)
       ? (fa ? 'آموزش' : 'Education')
       : (fa ? 'یادداشت بازار' : 'Market journal');
 const sourceName = String(article.source_name || article.source || '').trim();
