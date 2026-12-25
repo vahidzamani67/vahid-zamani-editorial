@@ -42,10 +42,37 @@ const schema = { '@context': 'https://schema.org', '@graph': [
   <header><span>VZ / {fa ? 'دفتر تحریریه' : 'THE JOURNAL'}</span><h1>{title}</h1><p>{description}</p></header>
   <section class="hub-answer"><h2>{fa ? 'در این بخش چه پیدا می‌کنید؟' : 'What will you find here?'}</h2><p>{fa ? 'این صفحه فهرست یکپارچه یادداشت‌ها و مقاله‌های منتشرشده است. هر مطلب با چکیده، تاریخ انتشار و پیوند مستقیم نمایش داده می‌شود. برای مطالعه دقیق‌تر، موضوع را انتخاب کنید و متن کامل را بخوانید؛ مطالب بازار سناریومحور و آموزشی‌اند و نباید به‌عنوان پیش‌بینی قطعی یا سیگنال معامله تلقی شوند.' : 'This is the consolidated index of published research and editorial notes. Each entry includes a short summary, publication date and a direct link to the full article. Articles are scenario-based and informational, not certain predictions or trading signals.'}</p></section>
   <div class="hub-tools"><span>{posts.length} {fa ? 'مطلب منتشرشده' : 'published articles'}</span><a href={'/' + lang + '/markets/'}>{fa ? 'راهنمای بازارها ↗' : 'Market guides ↗'}</a></div>
-  {posts.length ? <div class="hub-grid">{posts.map((post) => <article class="hub-card"><div class="hub-meta"><time datetime={post.date.toISOString()}>{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(post.date)}</time><span>{post.source === 'admin' ? (fa ? 'مقاله' : 'Article') : (fa ? 'یادداشت تحریریه' : 'Editorial note')}</span></div><h2><a href={post.href}>{post.title}</a></h2><p>{post.description}</p><a class="hub-read" href={post.href}>{fa ? 'مطالعه مقاله' : 'Read article'} ↗</a></article>)}</div> : <p>{fa ? 'در حال حاضر مقاله‌ای برای نمایش در دسترس نیست.' : 'No articles are currently available.'}</p>}
+  {posts.length ? <div class="hub-grid" id="article-hub-grid">{posts.map((post) => <article class="hub-card" data-admin-managed={post.source === "admin" ? "true" : undefined}><div class="hub-meta"><time datetime={post.date.toISOString()}>{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(post.date)}</time><span>{post.source === 'admin' ? (fa ? 'مقاله' : 'Article') : (fa ? 'یادداشت تحریریه' : 'Editorial note')}</span></div><h2><a href={post.href}>{post.title}</a></h2><p>{post.description}</p><a class="hub-read" href={post.href}>{fa ? 'مطالعه مقاله' : 'Read article'} ↗</a></article>)}</div> : <p>{fa ? 'در حال حاضر مقاله‌ای برای نمایش در دسترس نیست.' : 'No articles are currently available.'}</p>}
   <footer><a href={'/' + lang + '/about/'}>{fa ? 'درباره نویسنده' : 'About the author'} ↗</a><a href={'/' + lang + '/editorial-policy/'}>{fa ? 'سیاست تحریریه' : 'Editorial policy'} ↗</a><a href={'/' + lang + '/analysis-tools/'}>{fa ? 'ابزار تحلیل' : 'Analysis tools'} ↗</a></footer>
  </div>
 </main>
+
+<script>
+  const articleHubGrid = document.getElementById("article-hub-grid");
+  if (articleHubGrid) {
+    fetch("https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content", { cache: "no-store" })
+      .then((response) => { if (!response.ok) throw new Error("Public content unavailable"); return response.json(); })
+      .then((payload) => {
+        const isFa = document.querySelector('main[dir="rtl"]') !== null;
+        const entries = (payload.articles || []).filter((item) => String(item.category || "").toLowerCase() === "analysis" && (isFa ? item.title_fa && item.body_fa : item.title_en && item.body_en)).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
+        articleHubGrid.querySelectorAll('[data-admin-managed="true"]').forEach((node) => node.remove());
+        const cards = entries.map((item) => {
+          const card = document.createElement("article"); card.className = "hub-card"; card.dataset.adminManaged = "true";
+          const meta = document.createElement("div"); meta.className = "hub-meta";
+          const time = document.createElement("time"); const published = new Date(item.published_at || item.created_at); time.dateTime = published.toISOString(); time.textContent = new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran" }).format(published);
+          const type = document.createElement("span"); type.textContent = isFa ? "تحلیل شخصی" : "Personal analysis"; meta.append(time, type);
+          const title = document.createElement("h2"); title.textContent = isFa ? item.title_fa : item.title_en;
+          const excerpt = document.createElement("p"); excerpt.textContent = isFa ? (item.excerpt_fa || "") : (item.excerpt_en || "");
+          const details = document.createElement("details"); details.className = "personal-analysis-expanded"; const summary = document.createElement("summary"); summary.textContent = isFa ? "مشاهده متن کامل تحلیل" : "Read the full analysis"; details.append(summary);
+          if (typeof item.cover_image === "string" && item.cover_image.startsWith("https://")) { const image = document.createElement("img"); image.src = item.cover_image; image.alt = isFa ? "تصویر چارت تحلیل" : "Analysis chart"; image.loading = "lazy"; image.style.cssText = "display:block;width:100%;height:auto;border-radius:10px;margin:14px 0"; details.append(image); }
+          const body = document.createElement("div"); body.textContent = isFa ? item.body_fa : item.body_en; body.style.cssText = "white-space:pre-wrap;line-height:2;font-size:14px;margin-top:12px"; details.append(body);
+          const read = document.createElement("div"); read.className = "hub-read"; read.textContent = isFa ? "تحلیل منتشرشده" : "Published analysis";
+          card.append(meta, title, excerpt, details, read); return card;
+        });
+        articleHubGrid.prepend(...cards);
+      }).catch((error) => console.warn("Live article hub could not refresh:", error));
+  }
+</script>
 </Base>
 <style>
 .article-hub{min-height:80vh;padding:145px 24px 90px;background:radial-gradient(ellipse at 75% 0%,rgba(55,116,145,.13),transparent 40%),#07111b;color:#f3f5f4}.hub-shell{max-width:1120px;margin:auto}.hub-shell nav{font-size:12px;color:#9aa8ae;margin-bottom:38px}.hub-shell nav a,.hub-shell footer a{color:#e3c58e}.hub-shell header>span{font-size:10px;letter-spacing:2px;color:#c6a36b}.hub-shell h1{font-size:clamp(34px,6vw,64px);line-height:1.35;margin:14px 0}.hub-shell header>p,.hub-answer p{max-width:820px;color:#aab8bf;font-size:15px;line-height:2.1}.hub-answer{margin:38px 0;padding:22px 26px;border-inline-start:2px solid #79d8ce;background:rgba(255,255,255,.035)}.hub-answer h2{font-size:19px;margin:0 0 8px}.hub-answer p{margin:0}.hub-tools{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:30px 0 15px;color:#9aa8ae;font-size:12px}.hub-tools a{color:#83e3d9}.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.hub-card{display:flex;flex-direction:column;min-height:220px;padding:24px;border:1px solid rgba(220,234,235,.14);background:linear-gradient(145deg,rgba(17,37,51,.8),rgba(8,20,30,.8))}.hub-meta{display:flex;justify-content:space-between;gap:10px;color:#9aa8ae;font-size:10px}.hub-card h2{font-size:21px;line-height:1.6;margin:18px 0 8px}.hub-card h2 a{color:#f3f5f4}.hub-card p{color:#9aa8ae;font-size:13px;line-height:2;margin:0 0 20px}.hub-read{margin-top:auto;color:#83e3d9;font-size:12px}.hub-shell footer{display:flex;gap:24px;flex-wrap:wrap;border-top:1px solid rgba(220,234,235,.14);margin-top:42px;padding-top:22px;font-size:12px}
