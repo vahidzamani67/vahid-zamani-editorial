@@ -31,6 +31,23 @@ async function translateTitle(title) {
       if (hasPersian(translated)) return translated;
     } catch (_) {}
   }
+  try {
+    const endpoint = new URL('https://api.mymemory.translated.net/get');
+    endpoint.searchParams.set('q', title);
+    endpoint.searchParams.set('langpair', 'en|fa');
+    const response = await fetch(endpoint, {
+      headers: {
+        accept: 'application/json',
+        'user-agent': 'Mozilla/5.0 (compatible; VZMarket/1.0; +https://www.vzamani1988.ir)'
+      },
+      signal: AbortSignal.timeout(7000)
+    });
+    if (response.ok) {
+      const payload = await response.json();
+      const translated = decode(payload?.responseData?.translatedText || '');
+      if (hasPersian(translated) && payload?.responseStatus === 200) return translated;
+    }
+  } catch (_) {}
   return title;
 }
 
