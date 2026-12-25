@@ -46,7 +46,7 @@ const telegramUrl = (() => {
 })();
 const relatedUrl = (() => {
   const value = String(article.related_url || '').trim();
-  return /^\\/(fa|en)\\/articles\\/[a-zA-Z0-9._~!const updatedDate = Number.isNaN(updatedValue.valueOf()) ? date : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(updatedValue);'()*+,;=:@%/-]+$/.test(value) ? value : '';
+  return /^\/(fa|en)\/articles\/[a-zA-Z0-9._~!$&'()*+,;=:@%/-]+$/.test(value) ? value : '';
 })();
 const relatedTitle = String(fa ? (article.related_title_fa || '') : (article.related_title_en || '')).trim();
 
