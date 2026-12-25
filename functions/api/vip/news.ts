@@ -16,7 +16,7 @@ async function translateTitle(title) {
       endpoint.searchParams.set('tl', 'fa');
       endpoint.searchParams.set('dt', 't');
       endpoint.searchParams.set('q', title);
-      const response = await fetch(endpoint, { signal: AbortSignal.timeout(7000) });
+      const response = await fetch(endpoint, { headers: { accept: 'application/json,text/plain,*/*', 'user-agent': 'Mozilla/5.0 (compatible; VZMarket/1.0; +https://www.vzamani1988.ir)', referer: 'https://translate.google.com/' }, signal: AbortSignal.timeout(7000) });
       if (!response.ok) continue;
       const payload = await response.json();
       const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
