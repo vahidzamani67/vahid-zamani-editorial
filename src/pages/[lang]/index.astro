@@ -80,6 +80,7 @@ const optimizeCoverImage = (value) => {
 ---
 <Base lang={lang} title={fa ? 'وحید زمانی | تحلیل رمزارز، فارکس، طلا و اقتصاد کلان' : 'Vahid Zamani | Crypto, FX, Gold & Macro Analysis'} description={fa ? 'تحلیل‌ها و یادداشت‌های وحید زمانی درباره‌ی رمزارز، فارکس، طلا و اقتصاد کلان، با تمرکز بر ساختار بازار و مدیریت ریسک.' : 'Vahid Zamani’s analysis and notes on crypto, FX, gold and macroeconomics, focused on market structure and risk management.'} faqData={faq} showParticles={true}>
   <main data-lang={lang}>
+    <!-- Compact live prices reuse the verified VIP market data endpoint. -->
     <MarketTicker lang={lang} />
     <section class="hero" aria-label={fa ? 'معرفی وب‌سایت وحید زمانی' : 'Vahid Zamani market journal'}>
       <MarketGlobe lang={lang} />
