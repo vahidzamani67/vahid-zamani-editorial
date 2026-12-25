@@ -30,7 +30,7 @@ const {course}=Astro.props;
       {course.code === 'A' && <a class="academy-text-link" href="/fa/academy/money-and-value/">مشاهده نسخه تعاملی کامل دوره پول و ارزش ↗</a>}
       <div class="academy-lesson-list">
         {course.lessons.map(([code,title],i)=><a class="academy-lesson-row" href={`/fa/academy/lessons/${code.toLowerCase()}/`}>
-          <span class="academy-lesson-number">{String(i+1).padStart(2,'0')}</span><span class="academy-lesson-code">{code}</span><strong>{title}</strong><span class="academy-lesson-duration">حدود ۶۰ ثانیه</span><b>↗</b>
+          <span class="academy-lesson-number">{String(i+1).padStart(2,'0')}</span><span class="academy-lesson-code">{code}</span><strong>{title}</strong><span class="academy-lesson-duration">{code==='A1'?'حدود ۴۲ ثانیه':['C1','C2','C3'].includes(code)?'حدود ۷۵ ثانیه':'حدود ۶۰ ثانیه'}</span><b>↗</b>
         </a>)}
       </div>
       <a class="academy-text-link" href="/fa/academy/">بازگشت به همه دوره‌ها ↗</a>
