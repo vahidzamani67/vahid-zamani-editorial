@@ -118,6 +118,7 @@ const llmsLines = [
   '- Lesson B4, Compound interest: https://www.vzamani1988.ir/fa/academy/lessons/b4/',
   '- Lesson B5, Time horizon: https://www.vzamani1988.ir/fa/academy/lessons/b5/',
   '- Lesson C1, Stock market basics: https://www.vzamani1988.ir/fa/academy/lessons/c1/',
+  '- Lesson C2, Foreign exchange market basics: https://www.vzamani1988.ir/fa/academy/lessons/c2/',
   '',
   '## Analysis tools and market guides',
   '- Persian analysis tools: https://www.vzamani1988.ir/fa/analysis-tools/',
