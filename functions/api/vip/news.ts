@@ -8,23 +8,49 @@ const FEEDS = [
 const decode = value => String(value || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 async function translateTitle(title) {
   const hasPersian = value => /[\u0600-\u06FF]/.test(String(value || ''));
+  const cache = caches.default;
+  const cacheKey = new Request('https://www.vzamani1988.ir/__vip_cache/translation-fa/' + encodeURIComponent(title));
+  try {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const data = await cached.json();
+      if (hasPersian(data?.title)) return data.title;
+    }
+  } catch (_) {}
+  const save = async translated => {
+    try {
+      const response = new Response(JSON.stringify({ title: translated }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=604800' } });
+      await cache.put(cacheKey, response);
+    } catch (_) {}
+  };
   for (const host of ['translate.google.com', 'translate.googleapis.com']) {
     for (const source of ['auto', 'en']) {
       try {
         const endpoint = new URL('https://' + host + '/translate_a/single');
-      endpoint.searchParams.set('client', 'gtx');
-      endpoint.searchParams.set('sl', source);
-      endpoint.searchParams.set('tl', 'fa');
-      endpoint.searchParams.set('dt', 't');
-      endpoint.searchParams.set('q', title);
-      const response = await fetch(endpoint, { headers: { accept: 'application/json,text/plain,*/*', 'user-agent': 'Mozilla/5.0 (compatible; VZMarket/1.0; +https://www.vzamani1988.ir)', referer: 'https://translate.google.com/' }, signal: AbortSignal.timeout(7000) });
-      if (!response.ok) continue;
-      const payload = await response.json();
-      const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
-        if (hasPersian(translated)) return translated;
+        endpoint.searchParams.set('client', 'gtx');
+        endpoint.searchParams.set('sl', source);
+        endpoint.searchParams.set('tl', 'fa');
+        endpoint.searchParams.set('dt', 't');
+        endpoint.searchParams.set('q', title);
+        const response = await fetch(endpoint, { headers: { accept: 'application/json,text/plain,*/*', 'user-agent': 'Mozilla/5.0 (compatible; VZMarket/1.0; +https://www.vzamani1988.ir)', referer: 'https://translate.google.com/' }, signal: AbortSignal.timeout(5000) });
+        if (!response.ok) continue;
+        const payload = await response.json();
+        const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
+        if (hasPersian(translated)) { await save(translated); return translated; }
       } catch (_) {}
     }
   }
+  try {
+    const endpoint = new URL('https://api.mymemory.translated.net/get');
+    endpoint.searchParams.set('q', title.slice(0, 500));
+    endpoint.searchParams.set('langpair', 'en|fa');
+    const response = await fetch(endpoint, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; VZMarket/1.0; +https://www.vzamani1988.ir)' }, signal: AbortSignal.timeout(6000) });
+    if (response.ok) {
+      const payload = await response.json();
+      const translated = String(payload?.responseData?.translatedText || '').trim();
+      if (hasPersian(translated)) { await save(translated); return translated; }
+    }
+  } catch (_) {}
   return 'ترجمهٔ فارسی این تیتر موقتاً در دسترس نیست';
 }
 function tag(block, name) {
