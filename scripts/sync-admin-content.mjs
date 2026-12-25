@@ -24,8 +24,7 @@ const generatedRoutes = [];
 for (const article of articles) {
   const slug = String(article.slug || '').trim().toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-    console.warn('Skipping published article with an invalid slug:', article.slug);
-    continue;
+    throw new Error(`Published article has an invalid slug: ${article.slug || '(empty)'}`);
   }
 
   for (const lang of ['fa', 'en']) {
@@ -158,4 +157,5 @@ await writeFile(path.resolve('public/llms.txt'), llmsLines.join('\n'), 'utf8');
 
 await mkdir(path.dirname(manifestPath), { recursive: true });
 await writeFile(manifestPath, JSON.stringify(generatedRoutes, null, 2), 'utf8');
-console.log(`Generated ${generatedRoutes.length} bilingual article pages from ${articles.length} published admin articles.`);
+const categoryCount = (names) => articles.filter((article) => names.includes(String(article.category || '').trim().toLowerCase())).length;
+console.log(`Generated ${generatedRoutes.length} bilingual article pages from ${articles.length} published admin articles (${categoryCount(['news', 'ai-editorial'])} news, ${categoryCount(['analysis', 'independent_analysis'])} analysis, ${categoryCount(['education', 'journal'])} education).`);
