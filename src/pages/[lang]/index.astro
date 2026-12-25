@@ -13,6 +13,15 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params;
 const fa = lang === 'fa';
+const timeframeOptions = [
+  { label: '1m', value: '1' },
+  { label: '5m', value: '5' },
+  { label: '15m', value: '15' },
+  { label: '1H', value: '60' },
+  { label: '4H', value: '240' },
+  { label: '1D', value: '1D' },
+  { label: '1W', value: '1W' }
+];
 const all = await getCollection('posts', ({ data }) => !data.draft && data.lang === lang && !data.adminManaged);
 const posts = all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const featured = posts.find((post) => post.data.featured) || posts[0];
@@ -110,6 +119,55 @@ const optimizeCoverImage = (value) => {
     </section>
     <section class="section faq-section" id="faq"><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'پاسخ‌های روشن' : 'CLEAR ANSWERS'}</div><h2 class="section-title">{fa ? 'پرسش‌های رایج' : 'Frequently asked questions'}</h2></div><p class="section-note">{fa ? 'درباره موضوعات، منابع داده و رویکرد تحلیلی این وب‌سایت.' : 'About the topics, data sources and editorial approach.'}</p></div><div class="faq-list">{faq.map((item) => <details class="faq-item"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div></div></section>
     <section class="shell contact-section" id="markets"><div><div class="section-kicker">{fa ? 'در تماس باشیم' : 'CONTINUE THE CONVERSATION'}</div><h2>{fa ? 'برای گفت‌وگو و همکاری' : 'Let’s connect.'}</h2><p>{fa ? 'برای پیشنهاد موضوع، گفت‌وگو یا همکاری پیام بفرستید.' : 'For editorial ideas, conversations or collaboration, get in touch.'}</p></div><a class="contact-large" href="mailto:vahidzamani198867@gmail.com">{fa ? 'ارسال ایمیل' : 'Send an email'} <span>↗</span></a></section>
+<section class="section home-analysis-section" id="analysis-tools" aria-labelledby="home-analysis-title">
+  <div class="shell">
+    <div class="home-analysis-heading">
+      <div class="section-kicker">VZ / ANALYSIS TOOLS</div>
+      <h2 class="section-title" id="home-analysis-title">{fa ? 'ابزار تحلیل بازار' : 'Market Analysis Tools'}</h2>
+      <p>{fa ? 'ترمینال حرفه‌ای تحلیل بازار با جست‌وجوی نماد، تایم‌فریم‌های مختلف، اندیکاتورها و ابزارهای رسم؛ مستقیم در صفحه اصلی.' : 'A professional market chart with symbol search, multiple timeframes, indicators and drawing tools — right here on the homepage.'}</p>
+    </div>
+    <div class="home-analysis-panel">
+              <div class="home-analysis-topline">
+                <span class="home-analysis-mark"><span class="home-analysis-live-dot"></span> {fa ? 'نمودار زنده' : 'LIVE CHART'}</span>
+                <span class="home-analysis-provider">TRADINGVIEW</span>
+              </div>
+              <div class="home-analysis-timeframes" role="group" aria-label={fa ? 'بازه زمانی نمودار' : 'Chart timeframe'}>
+                <span class="home-analysis-timeframes-label">{fa ? 'بازه زمانی' : 'TIMEFRAME'}</span>
+                {timeframeOptions.map((option) => (
+                  <button
+                    type="button"
+                    class="home-analysis-timeframe"
+                    data-terminal-interval={option.value}
+                    aria-pressed={option.value === '60' ? 'true' : 'false'}
+                  >{option.label}</button>
+                ))}
+              </div>
+              <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
+              <tv-advanced-chart
+                class="home-analysis-chart"
+                symbol="BINANCE:BTCUSDT"
+                interval="60"
+                timezone="Etc/UTC"
+                chart-type="candles"
+                theme="dark"
+                allow-symbol-change="true"
+                show-drawing-toolbar="true"
+                show-date-ranges="true"
+                hide-volume="false"
+                hide-snapshot-button="false"
+              >
+                <div class="home-analysis-placeholder" role="status">
+                  <span class="loading-indicator"></span>
+                  <strong>{fa ? 'در حال بارگذاری نمودار زنده…' : 'Loading live chart…'}</strong>
+                  <small>{fa ? 'اگر نمودار بارگذاری نشد، اتصال مرورگر به سرویس TradingView را بررسی کنید.' : 'If the chart does not load, check your browser connection to TradingView services.'}</small>
+                </div>
+              </tv-advanced-chart>
+            </div>
+    </div>
+    <p class="home-analysis-note">{fa ? 'برای تغییر سریع بازه زمانی از دکمه‌ها استفاده کنید؛ جست‌وجوی نماد، اندیکاتورها و ابزارهای رسم نیز در نوارهای خود TradingView در دسترس‌اند.' : 'Use the quick timeframe buttons; symbol search, indicators and drawing tools are also available in TradingView’s own toolbars.'}</p>
+    <p class="home-analysis-disclaimer">{fa ? 'این ابزار برای تحلیل و آموزش است و امکان ثبت یا اجرای سفارش معاملاتی ندارد. داده‌ها و قابلیت‌های نمودار توسط TradingView ارائه می‌شوند و ممکن است با توجه به نماد، بازار یا منطقه جغرافیایی متفاوت باشند.' : 'This tool is for research and education and does not place or execute trades. Chart data and features are provided by TradingView and may vary by symbol, market or region.'}</p>
+  </div>
+</section>
   </main>
 
 <script>
@@ -278,6 +336,32 @@ fetch(CONTENT_API, {cache:'no-store'}).then(r => {
 }).catch(error => console.warn('Live editorial content could not be refreshed:', error));
 </script>
 
+
+<script>
+  const homeAnalysisChart = document.querySelector('#analysis-tools tv-advanced-chart');
+  const homeAnalysisButtons = Array.from(document.querySelectorAll('#analysis-tools [data-terminal-interval]'));
+  const setHomeAnalysisInterval = (value) => {
+    if (!homeAnalysisChart) return;
+    homeAnalysisChart.interval = value;
+    homeAnalysisChart.setAttribute('interval', value);
+    homeAnalysisButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', button.dataset.terminalInterval === value ? 'true' : 'false');
+    });
+  };
+  if (homeAnalysisChart) {
+    customElements.whenDefined('tv-advanced-chart').then(() => {
+      homeAnalysisChart.watchlist = [
+        'BINANCE:BTCUSDT','BINANCE:ETHUSDT','BINANCE:BNBUSDT','BINANCE:SOLUSDT',
+        'BINANCE:XRPUSDT','BINANCE:ADAUSDT','BINANCE:DOGEUSDT','BINANCE:LINKUSDT'
+      ];
+      homeAnalysisChart.studies = [
+        'Volume@tv-basicstudies','Relative Strength Index@tv-basicstudies','MACD@tv-basicstudies'
+      ];
+      homeAnalysisButtons.forEach((button) => button.addEventListener('click', () => setHomeAnalysisInterval(button.dataset.terminalInterval)));
+    });
+  }
+</script>
+
 </Base>
 <style>
 .article-pagination{display:flex;align-items:center;justify-content:center;gap:18px;margin:30px auto 0;direction:inherit}
@@ -296,6 +380,26 @@ fetch(CONTENT_API, {cache:'no-store'}).then(r => {
 .vip-access-card:hover{border-color:var(--gold);transform:translateY(-3px);background:radial-gradient(circle at 85% 50%,rgba(190,151,82,.17),transparent 40%),rgba(255,255,255,.035)}
 .vip-access-copy{position:relative;z-index:1;max-width:680px}.vip-access-copy .section-title{margin:10px 0 12px}.vip-access-copy p{max-width:620px;margin:0;color:var(--muted);font-size:14px;line-height:2}.vip-access-link{display:inline-flex;align-items:center;gap:10px;margin-top:22px;color:var(--gold-light);font-size:13px;font-weight:700}.vip-access-mark{flex:0 0 auto;color:rgba(220,184,119,.16);font-family:Manrope, sans-serif;font-size:clamp(66px,13vw,150px);font-weight:800;letter-spacing:-.08em;line-height:1}
 @media(max-width:600px){.vip-access-section{padding-top:20px;padding-bottom:52px}.vip-access-card{min-height:180px;padding:22px;border-radius:17px}.vip-access-mark{font-size:58px}.vip-access-copy p{font-size:12px}}
+
+
+.home-analysis-section{padding-top:72px;padding-bottom:78px;border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(8,20,29,.2),rgba(8,20,29,.58))}
+.home-analysis-heading{max-width:820px;margin:0 auto 28px;text-align:center}.home-analysis-heading .section-kicker{margin-bottom:12px}
+.home-analysis-heading p{max-width:720px;margin:10px auto 0;color:var(--muted);font-size:13px;line-height:2}
+.home-analysis-panel{overflow:hidden;border:1px solid rgba(151,190,195,.22);border-radius:16px;background:#07111b;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.home-analysis-topline{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(151,190,195,.14);background:#0b1925;color:#8da5a9;font:700 9px 'DM Sans',sans-serif;letter-spacing:1.3px}
+.home-analysis-mark{display:flex;align-items:center;gap:8px}.home-analysis-provider{color:#71878d;letter-spacing:2px}
+.home-analysis-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#70d7b5;box-shadow:0 0 14px rgba(112,215,181,.7)}
+.home-analysis-timeframes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid rgba(151,190,195,.14);background:#091724;direction:ltr}
+.home-analysis-timeframes-label{margin-right:5px;color:#71878d;font:700 9px 'DM Sans',sans-serif;letter-spacing:1.2px}
+.home-analysis-timeframe{min-width:39px;padding:6px 9px;border:1px solid rgba(151,190,195,.2);border-radius:7px;background:transparent;color:#9bb0b8;font:700 10px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.home-analysis-timeframe[aria-pressed="true"]{border-color:rgba(112,215,181,.65);background:rgba(112,215,181,.12);color:#eaf7f3}
+.home-analysis-timeframe:focus-visible{outline:2px solid #70d7b5;outline-offset:2px}
+.home-analysis-chart{display:block;width:100%;height:680px;min-height:520px;background:#07111b;color:#aab9bd}
+.home-analysis-placeholder{box-sizing:border-box;display:flex;min-height:520px;height:100%;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:linear-gradient(145deg,#091724,#07111b);color:#aab9bd}
+.home-analysis-placeholder strong{font-size:14px;font-weight:600}.home-analysis-placeholder small{max-width:420px;color:#71878d;font-size:11px;line-height:1.8}
+.home-analysis-note,.home-analysis-disclaimer{max-width:980px;margin:16px auto 0;color:var(--muted);font-size:11px;line-height:1.9;text-align:center}
+.home-analysis-disclaimer{margin-top:8px;font-size:10px}
+@media(max-width:720px){.home-analysis-section{padding-top:48px;padding-bottom:54px}.home-analysis-heading{margin-bottom:20px}.home-analysis-timeframes{gap:5px;padding:8px}.home-analysis-timeframes-label{width:100%;margin:0 0 2px}.home-analysis-timeframe{min-width:36px;padding:6px 7px}.home-analysis-chart{height:570px;min-height:500px}.home-analysis-placeholder{min-height:500px}}
 
 </style>
 <style>
