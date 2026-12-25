@@ -25,8 +25,9 @@ const fa = lang === 'fa';
       const name = document.createElement('b'); name.className = 'home-market-symbol'; name.textContent = symbol;
       const value = document.createElement('strong'); value.className = 'home-market-price'; value.textContent = price;
       const delta = document.createElement('em'); delta.className = 'home-market-change';
-      const n = Number(change);
-      if (Number.isFinite(n)) { delta.textContent = `${n > 0 ? '+' : ''}${number(n)}%`; delta.classList.add(n > 0 ? 'is-up' : n < 0 ? 'is-down' : 'is-flat'); }
+      const hasChange = change !== null && change !== undefined && change !== '';
+      const n = hasChange ? Number(change) : Number.NaN;
+      if (hasChange && Number.isFinite(n)) { delta.textContent = `${n > 0 ? '+' : ''}${number(n)}%`; delta.classList.add(n > 0 ? 'is-up' : n < 0 ? 'is-down' : 'is-flat'); }
       else { delta.textContent = '—'; delta.classList.add('is-flat'); }
       item.append(name, value, delta); return item;
     };
