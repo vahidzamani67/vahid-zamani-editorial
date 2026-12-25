@@ -37,7 +37,7 @@ const copy = fa ? {
         <p id="report-summary" class="report-summary"></p>
         <section class="chart-section">
           <div class="chart-heading">
-            <div><span class="report-eyebrow">MARKET STRUCTURE / OHLC</span><h2>{fa ? 'نمودار ثبت‌شدهٔ بازار' : 'Captured market chart'}</h2></div>
+            <div><span class="report-eyebrow">{fa ? 'ساختار بازار / OHLC' : 'MARKET STRUCTURE / OHLC'}</span><h2>{fa ? 'نمودار ثبت‌شدهٔ بازار' : 'Captured market chart'}</h2></div>
             <span class="chart-timeframe">4H · KRAKEN</span>
           </div>
           <div id="report-charts" class="report-charts"></div>
@@ -58,7 +58,7 @@ const copy = fa ? {
     const node=(tag,attrs={},parent)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(parent)parent.append(n);return n;};
     const fmtDate=value=>{const d=new Date(value||'');return Number.isNaN(d.valueOf())?'':new Intl.DateTimeFormat(fa?'fa-IR':'en-US',{dateStyle:'long',timeStyle:'short'}).format(d);};
     function renderBody(target,source){
-      const lines=String(source||'').split(/\r?\n/);let para=[],list=null;
+      const lines=String(source||'').split(/\r?\n/).filter(line=>!(fa&&/Data source:/i.test(line)));let para=[],list=null;
       const flush=()=>{if(!para.length)return;const p=document.createElement('p');p.textContent=para.join(' ').replace(/\*\*/g,'').trim();target.append(p);para=[];};
       for(const raw of lines){const line=raw.trim();if(!line){flush();list=null;continue;}if(line==='---'){flush();list=null;continue;}
         const heading=line.match(/^(#{1,3})\s+(.+)$/);if(heading){flush();list=null;const h=document.createElement(heading[1].length===1?'h2':'h3');h.textContent=heading[2].replace(/\*\*/g,'');target.append(h);continue;}
@@ -99,11 +99,11 @@ const copy = fa ? {
     fetch(API,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('API '+r.status);return r.json();}).then(payload=>{
       const report=(payload.markets||[]).find(x=>String(x.id)===String(id));if(!report){$('report-state').textContent=copy.missing;return;}
       $('report-state').hidden=true;$('report-article').hidden=false;
-      const meta=$('report-meta');[report.asset,report.timeframe,report.bias,fmtDate(report.published_at||report.created_at)].filter(Boolean).forEach(value=>{const s=document.createElement('span');s.textContent=value;meta.append(s);});
+      const meta=$('report-meta');[report.asset,report.timeframe,fa?(({bullish:'صعودی',bearish:'نزولی',neutral:'خنثی'})[String(report.bias||'').toLowerCase()]||report.bias):report.bias,fmtDate(report.published_at||report.created_at)].filter(Boolean).forEach(value=>{const s=document.createElement('span');s.textContent=value;meta.append(s);});
       $('report-title').textContent=fa?report.title_fa:report.title_en;$('report-summary').textContent=fa?report.summary_fa:report.summary_en;
       renderBody($('report-body'),fa?report.body_fa:report.body_en);
       let chart=null;try{chart=typeof report.chart_data==='string'?JSON.parse(report.chart_data):report.chart_data;}catch{}
-      chart=expandChart(chart);const charts=$('report-charts');if(chart&&Array.isArray(chart.assets)&&chart.assets.length){chart.assets.forEach(asset=>drawChart(charts,asset));$('chart-source').textContent=copy.source+': '+(chart.provider||'Kraken')+' · '+copy.observed+': '+fmtDate(chart.observedAt);}else{const p=document.createElement('p');p.className='chart-unavailable';p.textContent=copy.noChart;charts.append(p);}
+      chart=expandChart(chart);const charts=$('report-charts');if(chart&&Array.isArray(chart.assets)&&chart.assets.length){chart.assets.forEach(asset=>drawChart(charts,asset));const provider=chart.provider||'Kraken';const providerLabel=fa?String(provider).replace(/public spot/ig,'بازار نقدی عمومی').replace(/OHLC/ig,'کندل OHLC').replace(/\(historical reconstruction\)/ig,'(بازسازی تاریخی)'):provider;$('chart-source').textContent=copy.source+': '+providerLabel+' · '+copy.observed+': '+fmtDate(chart.observedAt);}else{const p=document.createElement('p');p.className='chart-unavailable';p.textContent=copy.noChart;charts.append(p);}
     }).catch(error=>{$('report-state').textContent=copy.missing;console.warn('Market report unavailable',error);});
   </script>
 </Base>
