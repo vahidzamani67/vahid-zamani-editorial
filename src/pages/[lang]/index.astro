@@ -31,13 +31,13 @@ const fmt = (date) => new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'n
 const faFaq = [
   { question: 'این وب‌سایت درباره چه موضوعاتی است؟', answer: 'یادداشت‌ها و تحلیل‌های مستقل درباره بازار رمزارز، بیت‌کوین، اتریوم، فارکس، طلا، اقتصاد کلان، ساختار بازار و مدیریت ریسک.' },
   { question: 'آیا مطالب سایت سیگنال خریدوفروش هستند؟', answer: 'خیر. مطالب برای اطلاع‌رسانی و بررسی سناریوهای بازار منتشر می‌شوند و جایگزین تحقیق مستقل یا تصمیم‌گیری شخصی نیستند.' },
-  { question: 'داده‌های زنده بازار از کجا می‌آیند؟', answer: 'ویجت رسمی TradingView برای نمایش بازار استفاده می‌شود. زمان و شرایط داده می‌تواند با توجه به نماد و بازار متفاوت باشد.' },
+  { question: 'داده‌های زنده بازار از کجا می‌آیند؟', answer: 'نوار قیمت بالای صفحه از API بازار VIP استفاده می‌کند: رمزارزها از Kraken، طلا و نقره از Gold API و نرخ‌های مرجع ارز از Frankfurter دریافت می‌شوند. داده‌ها با توجه به منبع و نوع بازار زمان‌بندی به‌روزرسانی متفاوتی دارند.' },
   { question: 'رویکرد تحلیلی سایت چیست؟', answer: 'تمرکز بر درک زمینه بازار، ساختار قیمت، عوامل کلان و مدیریت ریسک است؛ نه پیش‌بینی قطعی آینده.' }
 ];
 const enFaq = [
   { question: 'What topics does this website cover?', answer: 'Independent perspectives on cryptocurrency, Bitcoin, Ethereum, FX, gold, macroeconomics, market structure and risk management.' },
   { question: 'Are the articles buy or sell signals?', answer: 'No. Articles are informational and discuss market context and scenarios; they are not a substitute for independent research or personal decisions.' },
-  { question: 'Where does live market data come from?', answer: 'The website uses official TradingView widgets. Data timing and availability may vary by symbol and market.' },
+  { question: 'Where does live market data come from?', answer: 'The homepage price strip reuses the VIP market API: crypto prices from Kraken, gold and silver from Gold API, and reference FX rates from Frankfurter. Update timing varies by provider and market.' },
   { question: 'What is the editorial approach?', answer: 'The focus is on market context, price structure, macro factors and risk management rather than certain predictions.' }
 ];
 const faq = fa ? faFaq : enFaq;

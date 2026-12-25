@@ -18,7 +18,7 @@ const fa = lang === 'fa';
     const number = (value, digits = 2) => {
       const n = Number(value);
       if (!Number.isFinite(n)) return '—';
-      return new Intl.NumberFormat('en-US', { maximumFractionDigits: n > 0 && n < 1 ? 6 : digits }).format(n);
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(n);
     };
     const makeItem = (symbol, price, change) => {
       const item = document.createElement('span'); item.className = 'home-market-item';
@@ -32,9 +32,9 @@ const fa = lang === 'fa';
     };
     const render = (data) => {
       const items = [
-        ...(Array.isArray(data.crypto) ? data.crypto.map(x => ({ symbol: x.symbol, price: `$${number(x.price)}`, change: x.change24h })) : []),
-        ...(Array.isArray(data.metals) ? data.metals.map(x => ({ symbol: x.symbol === 'XAU' ? 'GOLD' : x.symbol === 'XAG' ? 'SILVER' : x.symbol, price: `$${number(x.price)}`, change: x.change24h })) : []),
-        ...(Array.isArray(data.fx) ? data.fx.slice(0, 2).map(x => ({ symbol: String(x.pair || '').replace('USD/', ''), price: number(x.rate, 4), change: null })) : [])
+        ...(Array.isArray(data.crypto) ? data.crypto.map(x => ({ symbol: x.symbol, price: `$${number(x.price, Number(x.price) > 0 && Number(x.price) < 1 ? 6 : 2)}`, change: x.change24h })) : []),
+        ...(Array.isArray(data.metals) ? data.metals.map(x => ({ symbol: x.symbol === 'XAU' ? 'GOLD' : x.symbol === 'XAG' ? 'SILVER' : x.symbol, price: `$${number(x.price, Number(x.price) > 0 && Number(x.price) < 1 ? 6 : 2)}`, change: x.change24h })) : []),
+        ...(Array.isArray(data.fx) ? data.fx.slice(0, 2).map(x => ({ symbol: String(x.pair || ''), price: number(x.rate, 4), change: null })) : [])
       ].filter(x => x.symbol && x.price);
       if (!items.length) throw new Error('No market prices returned');
       track.replaceChildren(...items.map(x => makeItem(x.symbol, x.price, x.change)));
