@@ -21,6 +21,35 @@ const rawUpdatedDate = article.updated_at || rawDate;
 const updatedValue = new Date(rawUpdatedDate);
 const updatedDate = Number.isNaN(updatedValue.valueOf()) ? date : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(updatedValue);
 
+const rawType = String(article.content_type || article.article_type || article.type || '').trim().toLowerCase();
+const articleType = ['news', 'news_report', 'خبر', 'گزارش خبری'].includes(rawType)
+  ? (fa ? 'خبر' : 'News')
+  : ['analysis', 'independent_analysis', 'تحلیل', 'تحلیل مستقل'].includes(rawType)
+    ? (fa ? 'تحلیل مستقل' : 'Independent analysis')
+    : ['education', 'educational', 'آموزش'].includes(rawType)
+      ? (fa ? 'آموزش' : 'Education')
+      : (fa ? 'یادداشت بازار' : 'Market journal');
+const sourceName = String(article.source_name || article.source || '').trim();
+const sourceUrl = (() => {
+  const value = String(article.source_url || '').trim();
+  if (!value) return '';
+  try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
+  catch { return ''; }
+})();
+const telegramUrl = (() => {
+  const value = String(article.telegram_url || '').trim();
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me'].includes(url.hostname) ? url.href : '';
+  } catch { return ''; }
+})();
+const relatedUrl = (() => {
+  const value = String(article.related_url || '').trim();
+  return /^\\/(fa|en)\\/articles\\/[a-zA-Z0-9._~!const updatedDate = Number.isNaN(updatedValue.valueOf()) ? date : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(updatedValue);'()*+,;=:@%/-]+$/.test(value) ? value : '';
+})();
+const relatedTitle = String(fa ? (article.related_title_fa || '') : (article.related_title_en || '')).trim();
+
 const inlineParts = (value) => {
   const parts = [];
   const pattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
@@ -97,12 +126,13 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
   <div class="article-shell">
     <a class="back-link" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>
     <header class="article-hero">
-      <div class="article-kicker"><span>{fa ? 'یادداشت بازار' : 'Market Journal'}</span><i></i><span>{date}</span><i></i><span>{fa ? 'به‌روزرسانی: ' + updatedDate : 'Updated: ' + updatedDate}</span><i></i><span>{fa ? 'مطالعه: ' + readingMinutes + ' دقیقه' : 'Read time: ' + readingMinutes + ' min'}</span></div>
+      <div class="article-kicker"><span>{articleType}</span><i></i><span>{date}</span><i></i><span>{fa ? 'به‌روزرسانی: ' + updatedDate : 'Updated: ' + updatedDate}</span><i></i><span>{fa ? 'مطالعه: ' + readingMinutes + ' دقیقه' : 'Read time: ' + readingMinutes + ' min'}</span></div>
       <h1>{title}</h1>
       {description && <p class="article-deck">{description}</p>}
-      <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
+      <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'نویسنده و گردآورنده' : 'Editorial author'}</small></span></div>
     </header>
-    <section class="article-summary"><strong>{fa ? 'خلاصه این یادداشت' : 'At a glance'}</strong><p>{description}</p></section>
+    <section class="article-summary"><strong>{fa ? 'خلاصه مطلب' : 'Article summary'}</strong><p>{description}</p></section>
+    {sourceUrl && <section class="article-source"><strong>{fa ? 'منبع خبر' : 'Source'}</strong><span>{sourceName || new URL(sourceUrl).hostname}</span><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{fa ? 'مشاهده منبع ↗' : 'View source ↗'}</a></section>}
     {validCover && <figure class="article-cover"><img src={optimizedCover} alt={title} width="1200" height="630" decoding="async" loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
     <div class="article-layout">
       <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><nav class="article-toc" id="article-toc" aria-label={fa ? 'فهرست مطالب' : 'Table of contents'}><strong>{fa ? 'فهرست مطالب' : 'IN THIS ARTICLE'}</strong><div></div></nav><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
@@ -111,7 +141,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
         <div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div>
       </article>
     </div>
-    <footer class="article-footer"><span>{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</span><a href={`/${lang}/`}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></footer>
+    <footer class="article-footer"><span>{fa ? 'دیدگاه و اطلاعات بازارهای مالی' : 'Financial market coverage'}</span><div class="article-footer-links">{telegramUrl && <a class="article-cta" href={telegramUrl} target="_blank" rel="noopener noreferrer">{fa ? 'عضویت در کانال تلگرام ↗' : 'Join Telegram ↗'}</a>}{relatedUrl && <a href={relatedUrl}>{relatedTitle || (fa ? 'مقاله مرتبط ↗' : 'Related article ↗')}</a>}<a href={`/${lang}/`}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></div></footer>
   </div>
 </main>
 <script>
@@ -130,7 +160,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
   if (!headings.length && toc) toc.hidden = true;
 </script>
 <style>
-.article-summary{max-width:900px;margin:0 auto 44px;padding:22px 26px;border-inline-start:2px solid var(--accent,#c6a66b);background:rgba(255,255,255,.035)}.article-summary strong{display:block;color:var(--accent,#c6a66b);font-size:13px;margin-bottom:7px}.article-summary p{margin:0;color:var(--muted);font-size:14px;line-height:2}.article-toc{display:grid;gap:8px;margin:16px 0 24px}.article-toc strong{font-size:10px;color:var(--accent,#c6a66b)}.article-toc a{font-size:11px;color:var(--muted);line-height:1.7}.article-toc .level-3{padding-inline-start:12px}
+.article-summary{max-width:900px;margin:0 auto 44px;padding:22px 26px;border-inline-start:2px solid var(--accent,#c6a66b);background:rgba(255,255,255,.035)}.article-source{max-width:900px;margin:-22px auto 42px;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.article-source strong{color:var(--accent,#c6a66b)}.article-source a{color:var(--text);text-decoration:none;margin-inline-start:auto}.article-footer-links{display:flex;gap:18px;flex-wrap:wrap}.article-footer-links .article-cta{color:var(--accent,#c6a66b)}.article-summary strong{display:block;color:var(--accent,#c6a66b);font-size:13px;margin-bottom:7px}.article-summary p{margin:0;color:var(--muted);font-size:14px;line-height:2}.article-toc{display:grid;gap:8px;margin:16px 0 24px}.article-toc strong{font-size:10px;color:var(--accent,#c6a66b)}.article-toc a{font-size:11px;color:var(--muted);line-height:1.7}.article-toc .level-3{padding-inline-start:12px}
 .article-page{min-height:100vh;padding:clamp(110px,14vw,170px) 24px 70px;background:radial-gradient(ellipse at 50% 0%,rgba(55,116,145,.12),transparent 38%)}
 .article-shell{max-width:1160px;margin:auto;min-width:0}.back-link{display:inline-flex;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:52px;transition:color .2s}.back-link:hover{color:var(--text)}
 .article-hero{max-width:900px;margin:0 auto 54px;text-align:center}.article-kicker{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:11px;letter-spacing:.08em}.article-kicker i{width:3px;height:3px;border-radius:50%;background:var(--accent,#c6a66b)}
