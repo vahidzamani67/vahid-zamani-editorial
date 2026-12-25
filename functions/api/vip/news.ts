@@ -6,25 +6,6 @@ const FEEDS = [
   { source: 'Decrypt', url: 'https://decrypt.co/feed/rss' }
 ];
 const decode = value => String(value || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-async function translateTitle(title) {
-  const hasPersian = value => /[\u0600-\u06FF]/.test(String(value || ''));
-  for (const source of ['auto', 'en']) {
-    try {
-      const endpoint = new URL('https://translate.googleapis.com/translate_a/single');
-      endpoint.searchParams.set('client', 'gtx');
-      endpoint.searchParams.set('sl', source);
-      endpoint.searchParams.set('tl', 'fa');
-      endpoint.searchParams.set('dt', 't');
-      endpoint.searchParams.set('q', title);
-      const response = await fetch(endpoint, { signal: AbortSignal.timeout(7000) });
-      if (!response.ok) continue;
-      const payload = await response.json();
-      const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
-      if (hasPersian(translated)) return translated;
-    } catch (_) {}
-  }
-  return 'ترجمهٔ فارسی این تیتر موقتاً در دسترس نیست';
-}
 function tag(block, name) {
   const match = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
   return match ? decode(match[1]) : '';
@@ -50,11 +31,7 @@ export async function onRequestGet({ request, waitUntil }) {
   results.forEach((result, i) => { if (result.status === 'fulfilled') items.push(...result.value); else errors.push(FEEDS[i].source); });
   const seen = new Set();
   const unique = items.filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; }).sort((a,b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 12);
-  const displayItems = await Promise.all(unique.slice(0, 7).map(async item => ({
-    ...item,
-    originalTitle: item.title,
-    title: await translateTitle(item.title)
-  })));
+  const displayItems = unique.slice(0, 7).map(item => ({ ...item, originalTitle: item.title, title: item.title }));
   const response = json({ ok: displayItems.length > 0, updatedAt: new Date().toISOString(), items: displayItems, errors, translation: 'fa' });
   try { waitUntil(caches.default.put(cacheKey, response.clone())); } catch (_) {}
   return response;
