@@ -8,9 +8,10 @@ const FEEDS = [
 const decode = value => String(value || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 async function translateTitle(title) {
   const hasPersian = value => /[\u0600-\u06FF]/.test(String(value || ''));
-  for (const source of ['auto', 'en']) {
-    try {
-      const endpoint = new URL('https://translate.googleapis.com/translate_a/single');
+  for (const host of ['translate.google.com', 'translate.googleapis.com']) {
+    for (const source of ['auto', 'en']) {
+      try {
+        const endpoint = new URL('https://' + host + '/translate_a/single');
       endpoint.searchParams.set('client', 'gtx');
       endpoint.searchParams.set('sl', source);
       endpoint.searchParams.set('tl', 'fa');
@@ -20,8 +21,9 @@ async function translateTitle(title) {
       if (!response.ok) continue;
       const payload = await response.json();
       const translated = (payload?.[0] || []).map(part => part?.[0] || '').join('').trim();
-      if (hasPersian(translated)) return translated;
-    } catch (_) {}
+        if (hasPersian(translated)) return translated;
+      } catch (_) {}
+    }
   }
   return 'ترجمهٔ فارسی این تیتر موقتاً در دسترس نیست';
 }
