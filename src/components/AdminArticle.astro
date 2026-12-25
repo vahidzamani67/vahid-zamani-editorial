@@ -5,6 +5,13 @@ const title = fa ? article.title_fa : article.title_en;
 const description = fa ? article.excerpt_fa : article.excerpt_en;
 const body = fa ? article.body_fa : article.body_en;
 const cover = article.cover_image;
+const chartUrl = (() => {
+  const value = String(article.chart_url || '').trim();
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['tradingview.com', 'www.tradingview.com'].includes(url.hostname) && /^\/x\/[A-Za-z0-9]+\/?$/.test(url.pathname) ? url.href : '';
+  } catch { return ''; }
+})();
 const coverUrl = typeof cover === 'string' ? (() => { try { return new URL(cover, 'https://www.vzamani1988.ir'); } catch { return null; } })() : null;
 const localCover = Boolean(coverUrl && coverUrl.origin === 'https://www.vzamani1988.ir' && (coverUrl.pathname.startsWith('/images/') || coverUrl.pathname.startsWith('/uploads/')) && ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'].some((ext) => coverUrl.pathname.toLowerCase().endsWith(ext)));
 const validCover = Boolean(coverUrl && coverUrl.protocol === 'https:' && (localCover || coverUrl.hostname === 'images.unsplash.com' || ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'].some((ext) => coverUrl.pathname.toLowerCase().endsWith(ext))));
@@ -132,6 +139,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
       <div class="article-author"><span class="author-mark">VZ</span><span><strong>Vahid Zamani</strong><small>{fa ? 'نویسنده و گردآورنده' : 'Editorial author'}</small></span></div>
     </header>
     <section class="article-summary"><strong>{fa ? 'خلاصه مطلب' : 'Article summary'}</strong><p>{description}</p></section>
+    {chartUrl && <section class="article-chart-link"><strong>{fa ? 'نمودار تحلیل' : 'Analysis chart'}</strong><span>TradingView</span><a href={chartUrl} target="_blank" rel="noopener noreferrer">{fa ? 'مشاهده نمودار ثبت‌شده ↗' : 'Open saved chart ↗'}</a></section>}
     {sourceUrl && <section class="article-source"><strong>{fa ? 'منبع خبر' : 'Source'}</strong><span>{sourceName || new URL(sourceUrl).hostname}</span><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{fa ? 'مشاهده منبع ↗' : 'View source ↗'}</a></section>}
     {validCover && <figure class="article-cover"><img src={optimizedCover} alt={title} width="1200" height="630" decoding="async" loading="eager" /><figcaption>{fa ? 'یادداشت بازار · وحید زمانی' : 'Market journal · Vahid Zamani'}</figcaption></figure>}
     <div class="article-layout">
@@ -160,7 +168,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(body || '').split(/\s+/).len
   if (!headings.length && toc) toc.hidden = true;
 </script>
 <style>
-.article-summary{max-width:900px;margin:0 auto 44px;padding:22px 26px;border-inline-start:2px solid var(--accent,#c6a66b);background:rgba(255,255,255,.035)}.article-source{max-width:900px;margin:-22px auto 42px;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.article-source strong{color:var(--accent,#c6a66b)}.article-source a{color:var(--text);text-decoration:none;margin-inline-start:auto}.article-footer-links{display:flex;gap:18px;flex-wrap:wrap}.article-footer-links .article-cta{color:var(--accent,#c6a66b)}.article-summary strong{display:block;color:var(--accent,#c6a66b);font-size:13px;margin-bottom:7px}.article-summary p{margin:0;color:var(--muted);font-size:14px;line-height:2}.article-toc{display:grid;gap:8px;margin:16px 0 24px}.article-toc strong{font-size:10px;color:var(--accent,#c6a66b)}.article-toc a{font-size:11px;color:var(--muted);line-height:1.7}.article-toc .level-3{padding-inline-start:12px}
+.article-chart-link{max-width:900px;margin:-22px auto 42px;padding:15px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.article-chart-link strong{color:var(--accent,#c6a66b)}.article-chart-link a{color:var(--text);text-decoration:none;margin-inline-start:auto}.article-summary{max-width:900px;margin:0 auto 44px;padding:22px 26px;border-inline-start:2px solid var(--accent,#c6a66b);background:rgba(255,255,255,.035)}.article-source{max-width:900px;margin:-22px auto 42px;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.article-source strong{color:var(--accent,#c6a66b)}.article-source a{color:var(--text);text-decoration:none;margin-inline-start:auto}.article-footer-links{display:flex;gap:18px;flex-wrap:wrap}.article-footer-links .article-cta{color:var(--accent,#c6a66b)}.article-summary strong{display:block;color:var(--accent,#c6a66b);font-size:13px;margin-bottom:7px}.article-summary p{margin:0;color:var(--muted);font-size:14px;line-height:2}.article-toc{display:grid;gap:8px;margin:16px 0 24px}.article-toc strong{font-size:10px;color:var(--accent,#c6a66b)}.article-toc a{font-size:11px;color:var(--muted);line-height:1.7}.article-toc .level-3{padding-inline-start:12px}
 .article-page{min-height:100vh;padding:clamp(110px,14vw,170px) 24px 70px;background:radial-gradient(ellipse at 50% 0%,rgba(55,116,145,.12),transparent 38%)}
 .article-shell{max-width:1160px;margin:auto;min-width:0}.back-link{display:inline-flex;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:52px;transition:color .2s}.back-link:hover{color:var(--text)}
 .article-hero{max-width:900px;margin:0 auto 54px;text-align:center}.article-kicker{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:11px;letter-spacing:.08em}.article-kicker i{width:3px;height:3px;border-radius:50%;background:var(--accent,#c6a66b)}

@@ -47,6 +47,8 @@ for (const article of articles) {
       `const description = ${JSON.stringify(description || title)};`,
       `const publishedAt = new Date(article.published_at || article.created_at);`,
       `const modifiedAt = new Date(article.updated_at || article.published_at || article.created_at);`,
+      `const chartUrl = (() => { try { const url = new URL(String(article.cover_image || '')); return url.protocol === 'https:' && ['tradingview.com', 'www.tradingview.com'].includes(url.hostname) && /^\\/x\\/[A-Za-z0-9]+\\/?$/.test(url.pathname) ? url.href : ''; } catch { return ''; } })();`,
+      `article.chart_url = chartUrl;`,
       `const isImageUrl = (value) => {
         if (typeof value !== 'string') return false;
         try {
