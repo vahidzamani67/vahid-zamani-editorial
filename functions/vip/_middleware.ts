@@ -27,7 +27,7 @@ export async function onRequest({ next }) {
   const nativeFetch = window.fetch.bind(window);
   const translations = new Map();
   const cachePrefix = 'vz-vip-title-fa-v1:';
-  const hasPersian = value => /[\\u0600-\\u06FF]/.test(String(value || ''));
+  const hasPersian = value => /[\u0600-\u06FF]/.test(String(value || ''));
 
   function readCache(original) {
     try {
