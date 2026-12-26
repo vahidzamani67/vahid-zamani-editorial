@@ -54,13 +54,13 @@ const schema = { '@context': 'https://schema.org', '@graph': [
       .then((response) => { if (!response.ok) throw new Error("Public content unavailable"); return response.json(); })
       .then((payload) => {
         const isFa = document.querySelector('main[dir="rtl"]') !== null;
-        const entries = (payload.articles || []).filter((item) => String(item.category || "").toLowerCase() === "analysis" && (isFa ? item.title_fa && item.body_fa : item.title_en && item.body_en)).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
+        const entries = (payload.articles || []).filter((item) => (isFa ? item.title_fa && item.body_fa : item.title_en && item.body_en)).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
         articleHubGrid.querySelectorAll('[data-admin-managed="true"]').forEach((node) => node.remove());
         const cards = entries.map((item) => {
           const card = document.createElement("article"); card.className = "hub-card"; card.dataset.adminManaged = "true";
           const meta = document.createElement("div"); meta.className = "hub-meta";
           const time = document.createElement("time"); const published = new Date(item.published_at || item.created_at); time.dateTime = published.toISOString(); time.textContent = new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran" }).format(published);
-          const type = document.createElement("span"); type.textContent = isFa ? "تحلیل شخصی" : "Personal analysis"; meta.append(time, type);
+          const type = document.createElement("span"); const isAnalysis = String(item.category || "").toLowerCase() === "analysis"; type.textContent = isAnalysis ? (isFa ? "تحلیل شخصی" : "Personal analysis") : (isFa ? "مقاله" : "Article"); meta.append(time, type);
           const title = document.createElement("h2"); title.textContent = isFa ? item.title_fa : item.title_en;
           const excerpt = document.createElement("p"); excerpt.textContent = isFa ? (item.excerpt_fa || "") : (item.excerpt_en || "");
           const details = document.createElement("details"); details.className = "personal-analysis-expanded"; const summary = document.createElement("summary"); summary.textContent = isFa ? "مشاهده متن کامل تحلیل" : "Read the full analysis"; details.append(summary);
