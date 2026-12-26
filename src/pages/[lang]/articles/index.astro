@@ -50,10 +50,41 @@ const schema = { '@context': 'https://schema.org', '@graph': [
 <script>
   const articleHubGrid = document.getElementById("article-hub-grid");
   if (articleHubGrid) {
+    const isFa = document.querySelector('main[dir="rtl"]') !== null;
+    const paginateArticles = () => {
+      const pageSize = 6;
+      const allCards = Array.from(articleHubGrid.querySelectorAll(".hub-card"));
+      let pager = articleHubGrid.parentElement.querySelector(".hub-pagination");
+      if (!pager) {
+        pager = document.createElement("nav");
+        pager.className = "hub-pagination";
+        articleHubGrid.after(pager);
+      }
+      pager.setAttribute("aria-label", isFa ? "صفحه‌بندی مقالات" : "Article pagination");
+      const pageCount = Math.max(1, Math.ceil(allCards.length / pageSize));
+      let currentPage = 1;
+      const renderPage = () => {
+        allCards.forEach((card, index) => {
+          card.style.display = index >= (currentPage - 1) * pageSize && index < currentPage * pageSize ? "" : "none";
+        });
+        pager.replaceChildren();
+        for (let page = 1; page <= pageCount; page += 1) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = String(page);
+          button.setAttribute("aria-label", isFa ? `صفحه ${page}` : `Page ${page}`);
+          if (page === currentPage) button.setAttribute("aria-current", "page");
+          button.addEventListener("click", () => { currentPage = page; renderPage(); });
+          pager.append(button);
+        }
+      };
+      renderPage();
+    };
+    // Keep the six-card layout even if the live content API is temporarily unavailable.
+    paginateArticles();
     fetch("https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content", { cache: "no-store" })
       .then((response) => { if (!response.ok) throw new Error("Public content unavailable"); return response.json(); })
       .then((payload) => {
-        const isFa = document.querySelector('main[dir="rtl"]') !== null;
         const entries = (payload.articles || []).filter((item) => (isFa ? item.title_fa && item.body_fa : item.title_en && item.body_en)).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
         articleHubGrid.querySelectorAll('[data-admin-managed="true"]').forEach((node) => node.remove());
         const cards = entries.map((item) => {
@@ -70,30 +101,7 @@ const schema = { '@context': 'https://schema.org', '@graph': [
           card.append(meta, title, excerpt, details, read); return card;
         });
         articleHubGrid.prepend(...cards);
-        const pageSize = 6;
-        const allCards = Array.from(articleHubGrid.querySelectorAll(".hub-card"));
-        const pageCount = Math.max(1, Math.ceil(allCards.length / pageSize));
-        const pager = document.createElement("nav");
-        pager.className = "hub-pagination";
-        pager.setAttribute("aria-label", isFa ? "صفحه‌بندی مقالات" : "Article pagination");
-        let currentPage = 1;
-        const renderPage = () => {
-          allCards.forEach((card, index) => {
-            card.style.display = index >= (currentPage - 1) * pageSize && index < currentPage * pageSize ? "" : "none";
-          });
-          pager.replaceChildren();
-          for (let page = 1; page <= pageCount; page += 1) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = String(page);
-            button.setAttribute("aria-label", isFa ? `صفحه ${page}` : `Page ${page}`);
-            if (page === currentPage) button.setAttribute("aria-current", "page");
-            button.addEventListener("click", () => { currentPage = page; renderPage(); });
-            pager.append(button);
-          }
-        };
-        articleHubGrid.after(pager);
-        renderPage();
+        paginateArticles();
       }).catch((error) => console.warn("Live article hub could not refresh:", error));
   }
 </script>
