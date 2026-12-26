@@ -217,8 +217,24 @@ const renderReportBody = (container, markdown) => {
     flushList(); paragraph.push(line);
   } flushParagraph();flushList();
 };
+const expandReportChart = (chart) => {
+  if(!chart||chart.encoding!=='delta-v1'||!Array.isArray(chart.assets))return chart;
+  chart.assets=chart.assets.map(asset=>{
+    let previousClose=asset.baseClose,previous20=null,previous50=null;
+    const scale=asset.scale||10;
+    const candles=(asset.candles||[]).map((row,index)=>{
+      const o=(previousClose+row[0])/scale,h=(previousClose+row[1])/scale,l=(previousClose+row[2])/scale,c=(previousClose+row[3])/scale;
+      previousClose+=row[3];
+      if(row[4]!==null)previous20=previous20===null?row[4]:previous20+row[4];
+      if(row[5]!==null)previous50=previous50===null?row[5]:previous50+row[5];
+      return {t:asset.start+index*14400,o,h,l,c,ema20:previous20===null?null:previous20/scale,ema50:previous50===null?null:previous50/scale};
+    });
+    return {...asset,candles};
+  });
+  return chart;
+};
 const parseReportChart = (item) => {
-  try { return typeof item.chart_data === 'string' ? JSON.parse(item.chart_data) : item.chart_data; }
+  try { return expandReportChart(typeof item.chart_data === 'string' ? JSON.parse(item.chart_data) : item.chart_data); }
   catch { return null; }
 };
 const normalizeReportCandles = (asset) => (Array.isArray(asset?.candles) ? asset.candles : [])
