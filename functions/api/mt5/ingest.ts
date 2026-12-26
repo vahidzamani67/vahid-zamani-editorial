@@ -110,9 +110,16 @@ export async function onRequestPost({ request, env }) {
     }
 
     for (const item of payload.deals) {
+      const rawType = text(item.type, 24, 'deal_type', true).toUpperCase();
+      const normalizedType = rawType.replace(/^DEAL_TYPE_/, '');
+      const rawSymbol = text(item.symbol, 32, 'deal_symbol');
+      const nonTradingTypes = new Set(['BALANCE', 'CREDIT', 'CHARGE', 'CORRECTION', 'BONUS', 'COMMISSION', 'INTEREST', 'TAX']);
+      // Deposits/withdrawals and account adjustments are not market trades and often have no symbol.
+      // Keep account balance/equity sync intact, but do not store these as symbol-based trade deals.
+      if (!rawSymbol && nonTradingTypes.has(normalizedType)) continue;
       const ticket = text(item.ticket, 40, 'deal_ticket', true);
-      const symbol = text(item.symbol, 32, 'deal_symbol', true);
-      const type = text(item.type, 24, 'deal_type', true);
+      const symbol = text(rawSymbol, 32, 'deal_symbol', true);
+      const type = rawType;
       const entry = text(item.entry, 24, 'deal_entry', true);
       statements.push(env.MT5_DB.prepare(
         'INSERT INTO mt5_deals (account_login, ticket, order_ticket, position_id, symbol, deal_type, entry_type, volume, price, profit, commission, swap, fee, deal_time, comment) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_login, ticket) DO UPDATE SET order_ticket=excluded.order_ticket, position_id=excluded.position_id, symbol=excluded.symbol, deal_type=excluded.deal_type, entry_type=excluded.entry_type, volume=excluded.volume, price=excluded.price, profit=excluded.profit, commission=excluded.commission, swap=excluded.swap, fee=excluded.fee, deal_time=excluded.deal_time, comment=excluded.comment'
