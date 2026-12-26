@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>اتصال MT5 | پنل VIP وحید زمانی</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1014;--panel:#111a20;--line:#26343b;--muted:#91a0a6;--text:#edf3f2;--gold:#d8b56b;--teal:#5cc7b2;--red:#e77b78}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#19302d 0,transparent 42%),var(--bg);color:var(--text);font-family:Vazirmatn,system-ui,-apple-system,sans-serif;min-height:100vh}
+main{width:min(1120px,calc(100% - 32px));margin:42px auto 80px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold);direction:ltr;text-align:right}.top h1{font-size:25px;margin:8px 0 0}.sub{color:var(--muted);font-size:13px;margin-top:8px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:12px}
+.panel{background:linear-gradient(145deg,#131e23,#0e151a);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 20px 70px #0005}.login{max-width:430px;margin:70px auto}.login h2{margin:0 0 8px;font-size:19px}.login p{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 22px}
+label{display:block;color:#b9c5c6;font-size:12px;margin-bottom:8px}input{width:100%;border:1px solid #35454b;border-radius:10px;background:#0a1115;color:var(--text);padding:13px;font:inherit;outline:none}input:focus{border-color:var(--teal)}
+button{border:0;border-radius:10px;background:var(--gold);color:#17130a;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:transparent;color:var(--muted);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}.form-actions{display:flex;gap:10px;margin-top:14px}.error{color:var(--red);font-size:12px;min-height:22px;margin-top:10px}
+.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{padding:18px;border:1px solid var(--line);background:#10191e;border-radius:14px}.stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:22px;margin-top:9px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.section{margin-top:22px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section h2{font-size:16px;margin:0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px}th,td{padding:12px 14px;text-align:right;border-bottom:1px solid #202d33;white-space:nowrap}th{color:var(--muted);font-weight:500;background:#111a20}tr:last-child td{border-bottom:0}.positive{color:var(--teal)}.negative{color:var(--red)}.empty{color:var(--muted);padding:22px;text-align:center;font-size:13px}.foot{color:#718087;font-size:11px;margin-top:22px;line-height:1.8}
+@media(max-width:760px){main{margin-top:24px}.top{align-items:flex-start}.top h1{font-size:21px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:18px}.panel{padding:17px}.pill{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div><div class="eyebrow">V / MARKET INTELLIGENCE</div><h1>تاریخچه معاملات متاتریدر ۵</h1><div class="sub">اتصال محلی، فقط‌خواندنی و رمزنگاری‌شده</div></div>
+<div class="pill" id="status">اتصال امن</div>
+</header>
+<section class="panel login" id="loginPanel">
+<h2>ورود به گزارش معاملاتی</h2>
+<p>برای مشاهده اطلاعات حساب متصل‌شده، رمز اختصاصی داشبورد را وارد کن. این رمز با رمز ورود متاتریدر متفاوت است.</p>
+<form id="loginForm">
+<label for="password">رمز داشبورد</label>
+<input id="password" type="password" autocomplete="current-password" required maxlength="256">
+<div class="form-actions"><button id="loginButton" type="submit">ورود امن</button></div>
+<div class="error" id="loginError" role="status"></div>
+</form>
+</section>
+<section id="dashboard" class="hidden">
+<div class="section-head"><div><div class="eyebrow">ACCOUNT OVERVIEW</div><div class="sub" id="accountLabel">—</div></div><button class="secondary" id="logoutButton" type="button">خروج امن</button></div>
+<div class="stats">
+<div class="stat"><small>موجودی حساب</small><strong id="balance">—</strong></div>
+<div class="stat"><small>ارزش حساب (Equity)</small><strong id="equity">—</strong></div>
+<div class="stat"><small>سود / زیان شناور</small><strong id="floating">—</strong></div>
+<div class="stat"><small>مارجین آزاد</small><strong id="freeMargin">—</strong></div>
+</div>
+<div class="section">
+<div class="section-head"><h2>پوزیشن‌های باز</h2><span class="pill" id="positionCount">۰ موقعیت</span></div>
+<div class="table-wrap"><table><thead><tr><th>نماد</th><th>نوع</th><th>حجم</th><th>قیمت ورود</th><th>قیمت فعلی</th><th>حد ضرر</th><th>حد سود</th><th>سود شناور</th></tr></thead><tbody id="positions"></tbody></table><div class="empty hidden" id="noPositions">در حال حاضر پوزیشن بازی ثبت نشده است.</div></div>
+</div>
+<div class="section">
+<div class="section-head"><h2>آخرین معاملات ثبت‌شده</h2><span class="pill" id="dealCount">۰ معامله</span></div>
+<div class="table-wrap"><table><thead><tr><th>زمان</th><th>نماد</th><th>نوع</th><th>ورود / خروج</th><th>حجم</th><th>قیمت</th><th>سود / زیان</th><th>کمیسیون</th></tr></thead><tbody id="deals"></tbody></table><div class="empty hidden" id="noDeals">هنوز معامله‌ای دریافت نشده است.</div></div>
+</div>
+<div class="foot" id="syncInfo">اطلاعات فقط از حساب MT5 متصل‌شده خوانده می‌شود. هیچ سفارش یا تغییری در حساب ارسال نمی‌شود.</div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (value, digits=2) => Number(value || 0).toLocaleString('fa-IR',{maximumFractionDigits:digits,minimumFractionDigits:digits});
+const dateFmt = value => value ? new Date(value).toLocaleString('fa-IR') : '—';
+function cell(row,value,className){const td=row.insertCell();td.textContent=value===null||value===undefined||value===''?'—':String(value);if(className)td.className=className;return td}
+function showLogin(message){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');$('loginError').textContent=message||''}
+function render(data){
+ if(!data.connected){$('status').textContent='در انتظار اتصال MT5';$('accountLabel').textContent='هنوز داده‌ای از متاتریدر دریافت نشده است.';$('dashboard').classList.remove('hidden');$('loginPanel').classList.add('hidden');return}
+ const a=data.account, currency=a.currency||'';
+ $('status').textContent='متصل • فقط‌خواندنی';
+ $('accountLabel').textContent='حساب '+a.account_login+' · '+a.server+' · اهرم ۱:'+a.leverage;
+ $('balance').textContent=fmt(a.balance)+' '+currency;
+ $('equity').textContent=fmt(a.equity)+' '+currency;
+ $('floating').textContent=fmt(a.floating_profit)+' '+currency;
+ $('floating').className=Number(a.floating_profit)>=0?'positive':'negative';
+ $('freeMargin').textContent=fmt(a.free_margin)+' '+currency;
+ $('positionCount').textContent=Number(data.positions.length).toLocaleString('fa-IR')+' موقعیت';
+ $('dealCount').textContent=Number(data.deals.length).toLocaleString('fa-IR')+' معامله';
+ const p=$('positions');p.replaceChildren();
+ for(const x of data.positions){const tr=p.insertRow();cell(tr,x.symbol);cell(tr,x.position_type);cell(tr,fmt(x.volume,3));cell(tr,fmt(x.price_open,5));cell(tr,fmt(x.price_current,5));cell(tr,fmt(x.stop_loss,5));cell(tr,fmt(x.take_profit,5));cell(tr,fmt(x.profit),Number(x.profit)>=0?'positive':'negative')}
+ $('noPositions').classList.toggle('hidden',data.positions.length>0);
+ const d=$('deals');d.replaceChildren();
+ for(const x of data.deals){const tr=d.insertRow();cell(tr,dateFmt(x.deal_time));cell(tr,x.symbol);cell(tr,x.deal_type);cell(tr,x.entry_type);cell(tr,fmt(x.volume,3));cell(tr,fmt(x.price,5));cell(tr,fmt(x.profit),Number(x.profit)>=0?'positive':'negative');cell(tr,fmt(x.commission))}
+ $('noDeals').classList.toggle('hidden',data.deals.length>0);
+ $('syncInfo').textContent='آخرین همگام‌سازی: '+dateFmt(data.lastSync?.completed_at)+' · '+(data.lastSync?.deals_received||0).toLocaleString('fa-IR')+' معامله دریافت‌شده در آخرین نوبت. داده‌ها فقط‌خواندنی هستند.';
+ $('dashboard').classList.remove('hidden');$('loginPanel').classList.add('hidden');
+}
+async function load(){
+ const response=await fetch('/api/mt5/summary',{credentials:'same-origin',cache:'no-store'});
+ if(response.status===401){showLogin('');return}
+ const data=await response.json();
+ if(!response.ok||!data.ok){showLogin('فعلاً امکان دریافت گزارش وجود ندارد.');return}
+ render(data);
+}
+$('loginForm').addEventListener('submit',async event=>{
+ event.preventDefault();$('loginButton').disabled=true;$('loginError').textContent='';
+ try{
+  const response=await fetch('/api/mt5/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('password').value})});
+  const data=await response.json();
+  if(!response.ok||!data.ok){$('loginError').textContent=response.status===429?'تعداد تلاش‌ها زیاد است. ۱۵ دقیقه دیگر دوباره تلاش کن.':'رمز واردشده صحیح نیست.';return}
+  $('password').value='';await load();
+ }catch(_){$('loginError').textContent='خطا در ارتباط با سرور.'}
+ finally{$('loginButton').disabled=false}
+});
+$('logoutButton').addEventListener('click',async()=>{
+ await fetch('/api/mt5/logout',{method:'POST',credentials:'same-origin'});
+ showLogin('از حساب خارج شدی.');$('status').textContent='اتصال امن';
+});
+load().catch(()=>showLogin('خطا در دریافت اطلاعات.'));
+</script>
+</body>
+</html>
