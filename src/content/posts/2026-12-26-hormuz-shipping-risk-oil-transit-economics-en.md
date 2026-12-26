@@ -18,7 +18,7 @@ Production and commercial inventories are not the whole story. Oil can be produc
 
 ## What maritime authorities have confirmed
 
-UKMTO Warning 270-26, issued on December 25, reported that a tanker had been struck by an unidentified projectile 66 nautical miles northeast of Al Jubail, Saudi Arabia. The fire was extinguished, the crew were reported safe and no environmental impact was reported. UKMTO did not identify the source of the projectile and advised vessels to transit with caution. See the [official UKMTO Warning 270-26](https://www.ukmto.org/-/media/ukmto/products/20261225-ukmto_warning_270-26.pdf).
+UKMTO Warning 270-26, issued on December 25, reported that a tanker had been struck by an unidentified projectile 66 nautical miles northeast of Al Jubail, Saudi Arabia. The fire was extinguished, the crew were reported safe and no environmental impact was reported. UKMTO did not identify the source of the projectile and advised vessels to transit with caution. See the [official UKMTO Warning 270-26](https://www.ukmto.org/-/media/ukmto/products/20261225-ukmto_warning_270_26.pdf?rev=56a8685a8e0d4a2591d908f74bd964ea).
 
 A broader picture appears in UKMTO’s official weekly overview ending December 25. The agency described Strait of Hormuz traffic as approximately 80% below pre-conflict levels. For the seven days through December 23, it corroborated 92 outbound and 84 inbound transits through AIS or vessel reporting. UKMTO explicitly cautioned that these are minimum verifiable counts, not the full volume of traffic. See the [UKMTO weekly overview dated December 25](https://www.ukmto.org/-/media/ukmto/products/20261225-ukmto_vra_overview_u.pdf).
 
