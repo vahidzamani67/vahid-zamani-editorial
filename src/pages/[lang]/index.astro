@@ -103,7 +103,7 @@ const optimizeCoverImage = (value) => {
     <section class="section academy-home-section" id="academy"><div class="shell academy-home-card"><div><div class="section-kicker">{fa ? 'یادگیری ساختارمند' : 'STRUCTURED LEARNING'}</div><h2 class="section-title">{fa ? 'آکادمی بازار' : 'Market Academy'}</h2><p>{fa ? 'آموزش مفاهیم پایه بازار، تحلیل و مدیریت ریسک؛ قدم‌به‌قدم و کاربردی.' : 'Practical, step-by-step lessons on market fundamentals, analysis and risk management.'}</p></div><a class="text-link" href={fa ? '/fa/academy/' : '/en/academy/'}>{fa ? 'ورود به آکادمی' : 'Explore the Academy'} <span>↗</span></a></div></section>
     <section class="section news-home-section" id="news"><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'به‌روزرسانی بازار' : 'MARKET UPDATES'}</div><h2 class="section-title">{fa ? 'اخبار بازار' : 'Market News'}</h2></div><p class="section-note">{fa ? 'خبرها از تحلیل و دیدگاه شخصی جدا نگه داشته می‌شوند.' : 'News is kept distinct from original analysis and opinion.'}</p></div>{newsArticles.length ? <div class="article-grid">{newsArticles.map((item) => <article class="article-card" data-published-at={item.published_at || item.created_at || ''}><div class="meta">{fa ? 'خبر' : 'NEWS'} · {adminDate(item)}</div><h3>{fa ? item.title_fa : item.title_en}</h3><p>{fa ? item.excerpt_fa : item.excerpt_en}</p><a class="text-link" href={`/${lang}/articles/${encodeURIComponent(item.slug)}/`}>{fa ? 'ادامه خبر' : 'Read news'} <span>↗</span></a></article>)}</div> : <p class="market-report-empty">{fa ? 'خبر تأییدشده‌ای برای نمایش در این بخش موجود نیست.' : 'No verified news items are available for this section yet.'}</p>}</div></section>
     <section class="telegram-invite-section"><div class="shell telegram-invite-card telegram-invite-card-3d"><div class="telegram-invite-copy"><div class="section-kicker">VZ / TELEGRAM CHANNEL</div><h2>{fa ? 'تحلیل‌ها را در تلگرام دنبال کن' : 'Follow the analysis on Telegram'}</h2><p>{fa ? 'یادداشت‌های تازه و سناریوهای بازار، بدون وعده‌ی سود.' : 'Fresh notes and market scenarios, without promises of profit.'}</p><a class="telegram-join-link" href="https://t.me/vahidzamanix" target="_blank" rel="noopener noreferrer">{fa ? 'عضویت در کانال' : 'Join the channel'} <span>↗</span></a></div><a class="telegram-visual-3d" href="https://t.me/vahidzamanix" target="_blank" rel="noopener noreferrer" aria-label={fa ? 'ورود به کانال تلگرام وحید زمانی' : 'Visit Vahid Zamani Telegram channel'}><span class="telegram-visual-glow" aria-hidden="true"></span><img class="telegram-channel-image" src="https://i.postimg.cc/Y9GGvZjb/photo-1405-10-04-13-36-05.jpg" alt={fa ? 'تصویر کانال تلگرام وحید زمانی' : 'Vahid Zamani Telegram channel visual'} loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a></div></section>
-    <section class="section market-reports-section" id="live-market-reports" hidden><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'دیدگاه و سناریو' : 'MARKET BRIEFINGS'}</div><h2 class="section-title">{fa ? 'آخرین گزارش بازار' : 'Latest market report'}</h2></div><p class="section-note">{fa ? 'آخرین گزارش تأییدشده از میز تحریریه' : 'The latest published editorial snapshot'}</p></div><div class="article-grid market-report-grid" id="live-market-report-grid"></div></div></section>
+    <section class="section market-reports-section" id="live-market-reports"><div class="shell"><div class="section-head"><div><div class="section-kicker">{fa ? 'تحلیل داده‌محور / 4H' : 'DATA-LED RESEARCH / 4H'}</div><h2 class="section-title">{fa ? 'گزارش‌های روزانه بازار' : 'Daily market reports'}</h2></div><p class="section-note">{fa ? 'سه گزارش اخیر در هر صفحه؛ همراه نمودار کندلی و سناریوی معاملاتی مشروط برای BTC، ETH و BNB.' : 'Three reports per page, with saved 4H candles and conditional trade scenarios for BTC, ETH and BNB.'}</p></div><div class="article-grid market-report-grid" id="live-market-report-grid"></div><nav class="article-pagination market-report-pagination" id="market-report-pagination" aria-label={fa ? 'صفحه‌بندی گزارش‌های بازار' : 'Market report pagination'} hidden><button class="article-page-button" id="market-report-prev" type="button">{fa ? 'گزارش‌های جدیدتر' : 'Newer reports'}</button><span class="article-page-status" id="market-report-page-status"></span><button class="article-page-button" id="market-report-next" type="button">{fa ? 'گزارش‌های قدیمی‌تر' : 'Older reports'}</button></nav><p class="market-report-disclaimer">{fa ? 'سیگنال‌ها سناریوهای مشروط و محاسبه‌شده از کندل‌های بسته‌شده زمان انتشار هستند؛ توصیه قطعی خریدوفروش نیستند. پیش از هر تصمیم، داده زنده و ریسک معامله را مستقل بررسی کنید.' : 'Signals are conditional scenarios calculated from candles closed at publication time, not definitive trade instructions. Verify live data and risk independently before acting.'}</p></div></section>
     <section class="about-band" id="about"><div class="shell about-grid"><div class="about-identity"><div class="section-kicker">{fa ? 'درباره نویسنده' : 'THE AUTHOR'}</div><div class="about-photo-frame"><img class="about-photo" width="320" height="320" decoding="async" src="https://unavatar.io/x/vahidzamani67" alt={fa ? 'عکس پروفایل وحید زمانی' : 'Vahid Zamani profile photo'} loading="lazy" referrerpolicy="no-referrer" /></div><h2>{fa ? 'وحید زمانی' : 'Vahid Zamani'}</h2><div class="about-socials"><a href="mailto:vahidzamani198867@gmail.com" aria-label="Email">✉ <span>{fa ? 'ایمیل' : 'Email'}</span></a><a href="https://x.com/vahidzamani67" target="_blank" rel="noopener noreferrer" aria-label="X profile">𝕏 <span>@vahidzamani67</span></a><a href="https://t.me/vahidzamanix" target="_blank" rel="noopener noreferrer" aria-label="Telegram">➤ <span>{fa ? 'کانال تلگرام' : 'Telegram channel'}</span></a></div></div><div><p class="about-copy">{fa ? 'من وحید زمانی‌ام و از سال ۱۳۹۷ در بازارهای مالی، شامل سهام، رمزارز و فارکس فعالیت می‌کنم. در تحلیل، اول ساختار قیمت و نقدینگی را می‌بینم، بعد شرایط کلان را. برای هر ایده مشخص می‌کنم کجا ممکن است اشتباه از آب دربیاید و چه ریسکی دارد. این‌جا پیش‌گویی نمی‌کنم؛ سناریو می‌نویسم.' : 'I’m Vahid Zamani, and I have been active in financial markets since 2018, including equities, cryptocurrencies and forex. In my analysis, I look first at price structure and liquidity, then at the broader macro environment. I define what could invalidate an idea and what risk it carries. I do not make predictions; I write scenarios.'}</p><div class="principles"><span>{fa ? 'تحلیل مستقل' : 'Independent research'}</span><span>{fa ? 'سناریو به‌جای پیش‌گویی' : 'Scenarios over predictions'}</span><span>{fa ? 'مدیریت ریسک' : 'Risk management'}</span></div></div></div></section>
     <section class="section vip-access-section" aria-labelledby="vip-access-title">
       <div class="shell">
@@ -217,35 +217,156 @@ const renderReportBody = (container, markdown) => {
     flushList(); paragraph.push(line);
   } flushParagraph();flushList();
 };
-const renderReportCharts = (target, item) => {
-  const allowed = { BTC: { symbol: 'KRAKEN:BTCUSD', fa: 'بیت‌کوین', en: 'Bitcoin' }, ETH: { symbol: 'KRAKEN:ETHUSD', fa: 'اتریوم', en: 'Ethereum' }, BNB: { symbol: 'KRAKEN:BNBUSD', fa: 'بایننس‌کوین', en: 'BNB' } };
-  const intervalMap = { '15M':'15', '30M':'30', '1H':'60', '4H':'240', '1D':'D', '1W':'W' };
-  const interval = intervalMap[String(item.timeframe || '4H').toUpperCase()] || '240';
-  const assets = [...new Set(String(item.asset || '').toUpperCase().match(/BTC|ETH|BNB/g) || [])].filter(key => allowed[key]);
-  if (!assets.length) return;
-  const section=node('section','report-chart-section');
-  const heading=node('div','report-chart-heading');
-  heading.append(node('h3','',fa ? 'نمودارهای قیمت' : 'Price charts'));
-  heading.append(node('span','report-chart-timeframe',`${fa ? 'بازه زمانی' : 'Timeframe'} · ${item.timeframe || '4H'}`));
-  section.append(heading);
-  const grid=node('div','report-chart-grid');
-  assets.forEach(key=>{
-    const meta=allowed[key]; const card=node('div','report-chart-card');
-    card.append(node('div','report-chart-title',`${fa ? meta.fa : meta.en} Â· ${key}`));
-    const mount=node('div','report-tv-mount');
-    const container=node('div','tradingview-widget-container');
-    const widget=node('div','tradingview-widget-container__widget');
-    container.append(widget);
-    const script=document.createElement('script'); script.type='text/javascript'; script.async=true;
-    script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-    script.textContent=JSON.stringify({autosize:true,symbol:meta.symbol,interval,timezone:'Etc/UTC',theme:'dark',style:'1',locale:'en',allow_symbol_change:false,calendar:false,hide_top_toolbar:true,hide_legend:false,save_image:false,backgroundColor:'rgba(8, 17, 24, 1)',gridColor:'rgba(130, 184, 195, 0.10)',support_host:'https://www.tradingview.com'});
-    container.append(script); mount.append(container); card.append(mount);
-    const source=node('a','report-chart-source',fa ? 'نمایش در TradingView ↗' : 'View on TradingView ↗'); source.href=`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(meta.symbol)}`; source.target='_blank'; source.rel='noopener noreferrer'; card.append(source);
-    grid.append(card);
+const expandReportChart = (chart) => {
+  if(!chart||chart.encoding!=='delta-v1'||!Array.isArray(chart.assets))return chart;
+  chart.assets=chart.assets.map(asset=>{
+    let previousClose=asset.baseClose,previous20=null,previous50=null;
+    const scale=asset.scale||10;
+    const candles=(asset.candles||[]).map((row,index)=>{
+      const o=(previousClose+row[0])/scale,h=(previousClose+row[1])/scale,l=(previousClose+row[2])/scale,c=(previousClose+row[3])/scale;
+      previousClose+=row[3];
+      if(row[4]!==null)previous20=previous20===null?row[4]:previous20+row[4];
+      if(row[5]!==null)previous50=previous50===null?row[5]:previous50+row[5];
+      return {t:asset.start+index*14400,o,h,l,c,ema20:previous20===null?null:previous20/scale,ema50:previous50===null?null:previous50/scale};
+    });
+    return {...asset,candles};
   });
-  section.append(grid);
-  const note=node('p','report-chart-note',fa ? 'نمودارها از TradingView بارگذاری می‌شوند. منبع داده و زمان به‌روزرسانی نمودار ممکن است با داده‌های تحلیلی گزارش متفاوت باشد.' : 'Charts are provided by TradingView. Their feed and update time may differ from the analytical data cited in this report.');
-  section.append(note); target.append(section);
+  return chart;
+};
+const parseReportChart = (item) => {
+  try { return expandReportChart(typeof item.chart_data === 'string' ? JSON.parse(item.chart_data) : item.chart_data); }
+  catch { return null; }
+};
+const normalizeReportCandles = (asset) => (Array.isArray(asset?.candles) ? asset.candles : [])
+  .map(c => Array.isArray(c)
+    ? ({t:+c[0],o:+c[1],h:+c[2],l:+c[3],c:+c[4],ema20:+c[5],ema50:+c[6]})
+    : ({t:+c.t,o:+c.o,h:+c.h,l:+c.l,c:+c.c,ema20:Number(c.ema20),ema50:Number(c.ema50)}))
+  .filter(c => [c.o,c.h,c.l,c.c].every(Number.isFinite));
+const average = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : 0;
+const priceLabel = value => new Intl.NumberFormat(fa ? 'fa-IR' : 'en-US', { maximumFractionDigits: value >= 1000 ? 1 : value >= 1 ? 2 : 5 }).format(value);
+const calculateReportSignal = (asset) => {
+  const candles=normalizeReportCandles(asset), last=candles[candles.length-1];
+  const wait=(reason,trigger=null)=>({side:'wait',reason,trigger,price:last?.c});
+  if(candles.length<55||!last||!Number.isFinite(last.ema20)||!Number.isFinite(last.ema50)) return wait(fa?'داده کندلی یا میانگین‌های لازم کامل نیست.':'Insufficient candles or moving-average data.');
+  const prior=candles.slice(-6,-1);
+  const recent=candles.slice(-15);
+  const ranges=[];
+  for(let i=1;i<recent.length;i++){
+    const c=recent[i],prev=recent[i-1].c;
+    ranges.push(Math.max(c.h-c.l,Math.abs(c.h-prev),Math.abs(c.l-prev)));
+  }
+  const atr=average(ranges.slice(-14));
+  if(!Number.isFinite(atr)||atr<=0) return wait(fa?'ATR معتبر محاسبه نشد.':'A valid ATR could not be calculated.');
+  const high5=Math.max(...prior.map(c=>c.h)),low5=Math.min(...prior.map(c=>c.l));
+  const slopeRef=candles[candles.length-4]?.ema20;
+  const up=last.c>last.ema20&&last.ema20>last.ema50&&Number.isFinite(slopeRef)&&last.ema20>slopeRef;
+  const down=last.c<last.ema20&&last.ema20<last.ema50&&Number.isFinite(slopeRef)&&last.ema20<slopeRef;
+  const longBreak=last.c>high5,shortBreak=last.c<low5;
+  let side='wait',entry=last.c,stop=0,reason='';
+  if(up&&longBreak){side='long';stop=Math.min(...prior.map(c=>c.l))-atr*.15;}
+  else if(down&&shortBreak){side='short';stop=Math.max(...prior.map(c=>c.h))+atr*.15;}
+  else if(up){reason=fa?'روند صعودی است؛ اما بسته‌شدن کندل بالای سقف پنج کندل قبلی هنوز تأیید نشده.':'Bullish alignment, but no confirmed close above the prior five-candle high.';return wait(reason,high5);}
+  else if(down){reason=fa?'روند نزولی است؛ اما بسته‌شدن کندل زیر کف پنج کندل قبلی هنوز تأیید نشده.':'Bearish alignment, but no confirmed close below the prior five-candle low.';return wait(reason,low5);}
+  else return wait(fa?'EMA20 و EMA50 هم‌جهت نیستند؛ فعلاً ورود تأیید نمی‌شود.':'EMA20 and EMA50 are not aligned; no entry is confirmed.');
+  const risk=Math.abs(entry-stop),riskPct=risk/entry;
+  if(!Number.isFinite(risk)||risk<=0||riskPct>.04) return wait(fa?'فاصله حد ضرر نسبت به قیمت زیاد است؛ ورود از این نقطه مناسب نیست.':'Stop distance is too wide for this setup.');
+  const direction=side==='long'?1:-1;
+  return {side,entry,stop,target1:entry+direction*risk*2,target2:entry+direction*risk*3,riskPct,rr:'1:2 / 1:3',price:last.c};
+};
+const drawReportSnapshot = (host, asset) => {
+  const candles=normalizeReportCandles(asset);
+  if(candles.length<5){host.append(node('p','market-report-empty',fa?'داده کندلی ذخیره‌شده برای این نماد موجود نیست.':'No saved candle data is available for this asset.'));return;}
+  const svgNS='http://www.w3.org/2000/svg';
+  const svgNode=(tag,attrs,parent)=>{const el=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));if(parent)parent.append(el);return el;};
+  const panel=node('div','market-snapshot-panel');
+  const head=node('div','market-snapshot-head');
+  head.append(node('strong','',asset.asset||''));
+  head.append(node('span','',priceLabel(candles[candles.length-1].c)));
+  panel.append(head);
+  const svg=svgNode('svg',{viewBox:'0 0 760 250',role:'img','aria-label':(asset.asset||'')+' 4H candlestick chart'},panel);
+  svgNode('rect',{x:0,y:0,width:760,height:250,fill:'#091722'},svg);
+  const values=candles.flatMap(c=>[c.l,c.h]);
+  let min=Math.min(...values),max=Math.max(...values);
+  if(max===min){max+=1;min-=1;}
+  const pad=(max-min)*.08;min-=pad;max+=pad;
+  const left=34,right=738,top=18,bottom=212,plotH=bottom-top,plotW=right-left;
+  const x=i=>left+(i+.5)*plotW/candles.length,y=v=>top+(max-v)/(max-min)*plotH,step=plotW/candles.length;
+  for(let i=0;i<5;i++){const yy=top+i*plotH/4;svgNode('line',{x1:left,y1:yy,x2:right,y2:yy,class:'market-chart-grid'},svg);}
+  candles.forEach((c,i)=>{
+    const xx=x(i),up=c.c>=c.o,color=up?'#72c9b8':'#d78379';
+    svgNode('line',{x1:xx,y1:y(c.h),x2:xx,y2:y(c.l),stroke:color,'stroke-width':1.3},svg);
+    const topY=y(Math.max(c.o,c.c)),height=Math.max(1.5,Math.abs(y(c.o)-y(c.c)));
+    svgNode('rect',{x:xx-Math.max(1.8,step*.29),y:topY,width:Math.max(3.6,step*.58),height,fill:color,rx:.5},svg);
+  });
+  for(const [key,cls] of [['ema20','market-ema20'],['ema50','market-ema50']]){
+    let d='',drawing=false;
+    candles.forEach((c,i)=>{const v=c[key];if(Number.isFinite(v)&&v>=min&&v<=max){d+=(drawing?' L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2);drawing=true;}else drawing=false;});
+    if(d)svgNode('path',{d,class:cls},svg);
+  }
+  const labels=node('div','market-chart-axis');
+  labels.append(node('span','',dateLabel(candles[0].t*1000)),node('span','',dateLabel(candles[candles.length-1].t*1000)));
+  panel.append(labels);
+  const legend=node('div','market-chart-legend');
+  [['market-ema20','EMA 20'],['market-ema50','EMA 50']].forEach(([cls,label])=>{const item=node('span','');const sw=node('i',cls);item.append(sw,document.createTextNode(label));legend.append(item);});
+  panel.append(legend);host.append(panel);
+};
+const renderReportSignal = (asset) => {
+  const meta={BTC:fa?'بیت‌کوین':'Bitcoin',ETH:fa?'اتریوم':'Ethereum',BNB:fa?'بایننس‌کوین':'BNB'};
+  const signal=calculateReportSignal(asset);
+  const card=node('article','market-signal-card signal-'+signal.side);
+  const top=node('div','market-signal-top');
+  top.append(node('strong','',meta[asset.asset]||asset.asset));
+  const state=signal.side==='long'?(fa?'خرید مشروط':'CONDITIONAL BUY'):signal.side==='short'?(fa?'فروش مشروط':'CONDITIONAL SELL'):(fa?'انتظار':'WAIT');
+  top.append(node('span','market-signal-state',state));card.append(top);
+  card.append(node('div','market-signal-price',(fa?'قیمت آخرین کندل: ':'Last closed candle: ')+(Number.isFinite(signal.price)?priceLabel(signal.price):'—')));
+  if(signal.side==='wait'){
+    card.append(node('p','market-signal-reason',signal.reason));
+    if(Number.isFinite(signal.trigger))card.append(node('p','market-signal-trigger',(fa?'سطح تأیید شکست: ':'Breakout confirmation: ')+priceLabel(signal.trigger)));
+  }else{
+    const levels=node('dl','market-signal-levels');
+    const rows=[[fa?'ورود':'Entry',signal.entry],[fa?'حد ضرر':'Stop',signal.stop],[fa?'هدف اول':'Target 1',signal.target1],[fa?'هدف دوم':'Target 2',signal.target2]];
+    rows.forEach(([label,value])=>{const wrap=node('div','');wrap.append(node('dt','',label),node('dd','',priceLabel(value)));levels.append(wrap);});
+    card.append(levels,node('p','market-signal-rr',(fa?'نسبت بازده به ریسک هدف‌ها: ':'Target reward/risk: ')+signal.rr));
+  }
+  return card;
+};
+const createMarketReportCard = (item) => {
+  const card=node('article','article-card market-report-card');
+  const meta=node('div','meta',[item.asset,item.timeframe||'4H',item.bias].filter(Boolean).join(' · '));
+  card.append(meta,node('div','report-date',dateLabel(item.published_at||item.created_at)),node('h3','',fa?item.title_fa:item.title_en),node('p','',fa?item.summary_fa:item.summary_en));
+  const chart=parseReportChart(item),assets=Array.isArray(chart?.assets)?chart.assets:[];
+  const supported=assets.filter(a=>['BTC','ETH','BNB'].includes(String(a.asset||'').toUpperCase())).map(a=>({...a,asset:String(a.asset).toUpperCase()}));
+  const signals=node('div','market-report-signals');
+  if(supported.length){supported.forEach(asset=>signals.append(renderReportSignal(asset)));}
+  else signals.append(node('p','market-report-empty',fa?'داده کافی برای محاسبه سناریوی معاملاتی ذخیره نشده است.':'Insufficient saved data to calculate trade scenarios.'));
+  card.append(signals);
+  const chartSection=node('section','market-report-snapshot');
+  const chartHeading=node('div','market-report-chart-heading');
+  chartHeading.append(node('h4','',fa?'نمودار کندلی ثبت‌شده':'Saved candlestick chart'),node('span','',fa?'۴ ساعته · Kraken':'4H · Kraken'));
+  chartSection.append(chartHeading);
+  if(supported.length){
+    const tabs=node('div','market-report-asset-tabs');
+    const chartHost=node('div','market-report-chart-host');
+    let selected=supported.find(a=>a.asset==='BTC')||supported[0];
+    const renderSelected=()=>{
+      tabs.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.asset===selected.asset?'true':'false'));
+      chartHost.replaceChildren();drawReportSnapshot(chartHost,selected);
+    };
+    supported.forEach(asset=>{
+      const button=node('button','market-report-asset-tab',asset.asset);button.type='button';button.dataset.asset=asset.asset;
+      button.addEventListener('click',()=>{selected=asset;renderSelected();});tabs.append(button);
+    });
+    chartSection.append(tabs,chartHost);renderSelected();
+  }else chartSection.append(node('p','market-report-empty',fa?'نمودار ثبت‌شده برای این گزارش در دسترس نیست.':'No saved chart is available for this report.'));
+  const chartNote=node('p','market-report-chart-note',fa?'این نمودار از کندل‌های ۴ ساعته ذخیره‌شده در زمان انتشار ساخته شده است؛ قیمت آن لزوماً قیمت لحظه‌ای نیست.':'This chart uses 4H candles saved at publication time; it is not necessarily the live price.');
+  chartSection.append(chartNote);card.append(chartSection);
+  const body=node('div','report-body report-prose');body.hidden=true;body.dir=fa?'rtl':'ltr';body.lang=fa?'fa':'en';
+  renderReportBody(body,fa?(item.body_fa||''):(item.body_en||''));
+  const open=node('button','report-open-button',fa?'باز کردن متن کامل گزارش':'Open full report');open.type='button';open.setAttribute('aria-expanded','false');
+  open.addEventListener('click',()=>{const show=body.hidden;body.hidden=!show;open.setAttribute('aria-expanded',String(show));open.textContent=show?(fa?'بستن گزارش':'Close report'):(fa?'باز کردن متن کامل گزارش':'Open full report');});
+  const full=node('a','market-report-full-link',fa?'صفحه کامل گزارش ↗':'Full report page ↗');full.href='/'+lang+'/market-report/?id='+encodeURIComponent(item.id);
+  card.append(open,body,full);
+  return card;
 };
 const dateLabel = (value) => {
   const date = new Date(value || '');
@@ -288,54 +409,47 @@ if (articleGrid && articlePager) {
   next.addEventListener('click', () => { if (currentPage < pageCount - 1) { currentPage += 1; renderArticlePage(); } });
   renderArticlePage();
 }
-fetch(CONTENT_API, {cache:'no-store'}).then(r => {
-  if (!r.ok) throw new Error('content API ' + r.status);
-  return r.json();
+fetch(CONTENT_API, {cache:'no-store'}).then(response => {
+  if (!response.ok) throw new Error('content API ' + response.status);
+  return response.json();
 }).then(payload => {
-  const reports = Array.isArray(payload.markets) ? payload.markets : [];
-  const section = document.getElementById('live-market-reports');
-  const grid = document.getElementById('live-market-report-grid');
-  const now = Date.now();
-  const latest = reports
-    .map(item => ({ item, timestamp: Date.parse(item.published_at || item.created_at || '') }))
-    .filter(entry => Number.isFinite(entry.timestamp) && entry.timestamp <= now + 5 * 60 * 1000)
-    .sort((a, b) => b.timestamp - a.timestamp)[0];
-  const reportFreshnessMs = 30 * 60 * 60 * 1000;
-  if (section && grid) {
-    section.hidden = false;
-    if (!latest || now - latest.timestamp > reportFreshnessMs) {
-      grid.append(node('p', 'market-report-empty', fa
-        ? 'در ۳۰ ساعت گذشته گزارش تازه‌ای منتشر نشده است؛ برای جلوگیری از نمایش تحلیل قدیمی به‌عنوان وضعیت فعلی، گزارش قبلی پنهان شده است.'
-        : 'No market report has been published in the last 30 hours. The previous snapshot is hidden so outdated analysis is not presented as current.'));
-    } else {
-      const item = latest.item;
-      const card = node('article','article-card market-report-card');
-      card.append(node('div','meta',[item.asset,item.timeframe,item.bias].filter(Boolean).join(' Â· ')));
-      card.append(node('h3','',fa ? item.title_fa : item.title_en));
-      card.append(node('p','',fa ? item.summary_fa : item.summary_en));
-      card.append(node('span','report-date',dateLabel(item.published_at || item.created_at)));
-      const openButton = node('button','report-open-button',fa ? 'باز کردن گزارش' : 'Open report');
-      openButton.type = 'button';
-      openButton.setAttribute('aria-expanded','false');
-      const reportBody = node('div','report-body report-prose');
-      reportBody.hidden = true;
-      reportBody.dir = fa ? 'rtl' : 'ltr';
-      reportBody.lang = fa ? 'fa' : 'en';
-      renderReportCharts(reportBody, item);
-      const reportText = node('div','report-prose-content');
-      renderReportBody(reportText, fa ? (item.body_fa || '') : (item.body_en || ''));
-      reportBody.append(reportText);
-      openButton.addEventListener('click', () => {
-        const isOpen = !reportBody.hidden;
-        reportBody.hidden = isOpen;
-        openButton.setAttribute('aria-expanded', String(!isOpen));
-        openButton.textContent = isOpen ? (fa ? 'باز کردن گزارش' : 'Open report') : (fa ? 'بستن گزارش' : 'Close report');
-      });
-      card.append(openButton, reportBody);
-      grid.append(card);
-    }
+  const reports=(Array.isArray(payload.markets)?payload.markets:[])
+    .filter(item=>String(item.timeframe||'4H').toUpperCase()==='4H')
+    .sort((a,b)=>(Date.parse(b.published_at||b.created_at||'')||0)-(Date.parse(a.published_at||a.created_at||'')||0));
+  const section=document.getElementById('live-market-reports');
+  const grid=document.getElementById('live-market-report-grid');
+  const pager=document.getElementById('market-report-pagination');
+  const previous=document.getElementById('market-report-prev');
+  const next=document.getElementById('market-report-next');
+  const status=document.getElementById('market-report-page-status');
+  if(!section||!grid||!pager||!previous||!next||!status)return;
+  section.hidden=false;
+  grid.replaceChildren();
+  if(!reports.length){
+    grid.append(node('p','market-report-empty',fa?'هنوز گزارش ۴ ساعته منتشرشده‌ای برای نمایش وجود ندارد.':'No published 4H market reports are available yet.'));
+    pager.hidden=true;return;
   }
-}).catch(error => console.warn('Live editorial content could not be refreshed:', error));
+  const cards=reports.map(createMarketReportCard);
+  cards.forEach(card=>grid.append(card));
+  const pageSize=3,pageCount=Math.ceil(cards.length/pageSize);
+  let currentPage=0;
+  const renderPage=()=>{
+    const start=currentPage*pageSize,end=Math.min(start+pageSize,cards.length);
+    cards.forEach((card,index)=>{card.hidden=index<start||index>=end;});
+    previous.disabled=currentPage===0;next.disabled=currentPage>=pageCount-1;
+    status.textContent=fa
+      ? new Intl.NumberFormat('fa-IR').format(start+1)+' تا '+new Intl.NumberFormat('fa-IR').format(end)+' از '+new Intl.NumberFormat('fa-IR').format(cards.length)+' گزارش'
+      : (start+1)+'–'+end+' of '+cards.length+' reports';
+    pager.hidden=pageCount<=1;
+  };
+  previous.addEventListener('click',()=>{if(currentPage>0){currentPage-=1;renderPage();}});
+  next.addEventListener('click',()=>{if(currentPage<pageCount-1){currentPage+=1;renderPage();}});
+  renderPage();
+}).catch(error=>{
+  const section=document.getElementById('live-market-reports'),grid=document.getElementById('live-market-report-grid');
+  if(section&&grid){section.hidden=false;grid.replaceChildren(node('p','market-report-empty',fa?'دریافت گزارش‌های بازار موقتاً ممکن نشد.':'Market reports could not be loaded right now.'));}
+  console.warn('Live market reports could not be refreshed:',error);
+});
 </script>
 
 
@@ -431,4 +545,49 @@ fetch(CONTENT_API, {cache:'no-store'}).then(r => {
 <style>
 .faq-section{border-top:1px solid var(--line)}.faq-list{max-width:900px;margin:0 auto;display:grid;gap:10px}.faq-item{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.018);padding:0 20px}.faq-item summary{cursor:pointer;list-style:none;padding:19px 32px 19px 0;position:relative;font-size:14px;font-weight:600}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary:after{content:'+';position:absolute;inset-inline-end:0;color:var(--gold-light);font-size:20px;top:13px}.faq-item[open] summary:after{content:'â'}.faq-item p{margin:0;padding:0 0 20px;color:var(--muted);font-size:13px;line-height:2;max-width:760px}
 @media(prefers-reduced-motion:reduce){.telegram-visual-3d{width:min(100%,230px);transform:none;transition:none}.telegram-visual-3d:hover{transform:none}}
+
+/* Daily market report cards: saved 4H candles, deterministic scenarios and compact pagination. */
+.market-report-grid{grid-template-columns:minmax(0,1fr);gap:22px}
+.market-report-card{width:100%;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(17,37,51,.82),rgba(8,20,30,.9));}
+.market-report-card[hidden]{display:none!important}
+.market-report-card>.meta{display:flex;flex-wrap:wrap;gap:8px}
+.market-report-card>h3{margin:12px 0;font-size:clamp(20px,2.4vw,27px);line-height:1.6}
+.market-report-card>p{color:var(--muted);font-size:13px;line-height:2}
+.market-report-signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 24px}
+.market-signal-card{min-width:0;padding:15px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.025)}
+.market-signal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.market-signal-top strong{font-size:14px;color:#e9efec}
+.market-signal-state{padding:5px 8px;border:1px solid rgba(160,180,185,.25);border-radius:99px;color:#aebdc2;font-size:9px;font-weight:700}
+.signal-long .market-signal-state{border-color:rgba(92,196,153,.4);color:#7dd5b2}
+.signal-short .market-signal-state{border-color:rgba(215,131,121,.45);color:#e39a91}
+.market-signal-price{margin-top:12px;color:#b9c8cc;font-size:11px}
+.market-signal-reason,.market-signal-trigger,.market-signal-rr{margin:9px 0 0!important;color:var(--muted);font-size:10px!important;line-height:1.8!important}
+.market-signal-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0 0}
+.market-signal-levels>div{padding:8px;border-radius:8px;background:rgba(255,255,255,.035)}
+.market-signal-levels dt{color:var(--muted);font-size:9px}
+.market-signal-levels dd{margin:4px 0 0;color:#e9d2a8;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.market-report-snapshot{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:13px;background:rgba(5,13,20,.55)}
+.market-report-chart-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.market-report-chart-heading h4{margin:0;color:var(--gold-light);font-size:14px}
+.market-report-chart-heading span{color:var(--muted);font-size:10px}
+.market-report-asset-tabs{display:flex;gap:7px;margin-bottom:10px;direction:ltr}
+.market-report-asset-tab{min-width:54px;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:transparent;color:#aebdc2;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+.market-report-asset-tab[aria-pressed="true"]{border-color:var(--gold);background:rgba(198,163,107,.12);color:var(--gold-light)}
+.market-snapshot-panel{padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#091722}
+.market-snapshot-head{display:flex;justify-content:space-between;gap:10px;color:#e8f0ed;font-size:12px}
+.market-snapshot-head span{color:#c5d3d0;font-variant-numeric:tabular-nums}
+.market-snapshot-panel svg{display:block;width:100%;height:auto;margin-top:8px}
+.market-chart-grid{stroke:rgba(160,184,190,.13);stroke-width:1}
+.market-ema20{fill:none;stroke:#e2bb70;stroke-width:2}
+.market-ema50{fill:none;stroke:#81b9d1;stroke-width:2}
+.market-chart-axis{display:flex;justify-content:space-between;gap:10px;color:#80959e;font-size:9px}
+.market-chart-legend{display:flex;gap:16px;margin-top:10px;color:#9eb0b6;font-size:10px}
+.market-chart-legend span{display:flex;align-items:center;gap:7px}
+.market-chart-legend i{display:inline-block;width:17px;height:2px}
+.market-chart-legend .market-ema20{background:#e2bb70}
+.market-chart-legend .market-ema50{background:#81b9d1}
+.market-report-chart-note,.market-report-disclaimer{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.9}
+.market-report-full-link{display:inline-flex;margin:18px 0 0 14px;color:var(--gold-light);font-size:11px}
+.market-report-pagination{margin-top:28px}
+@media(max-width:760px){.market-report-signals{grid-template-columns:1fr}.market-report-snapshot{padding:10px}.market-report-chart-heading{align-items:flex-start;flex-direction:column}.market-report-card{padding:18px}.market-report-full-link{margin-inline-start:0}}
 </style>
