@@ -1,28 +1,325 @@
 ---
 import Base from '../../../layouts/Base.astro';
-export function getStaticPaths(){return ['fa','en'].flatMap(lang=>['crypto','forex','gold','macro'].map(topic=>({params:{lang,topic}})));}
-const {lang,topic}=Astro.params;const fa=lang==='fa';
-const labels={crypto:['بازار رمزارزها','Digital Asset Markets'],forex:['بازار فارکس','Foreign Exchange Markets'],gold:['بازار طلا و کالاها','Gold & Commodities'],macro:['اقتصاد کلان و بازارها','Macroeconomics & Markets']};
-const title=(labels[topic]||[])[fa?0:1];if(!title)throw new Error('Unknown topic');
-const descriptions={
- crypto: fa ? 'راهنمای بازار رمزارزها: ساختار صرافی‌ها، نقدینگی، شبکه‌ها، نوسان، نگه‌داری دارایی و ریسک‌های بازار دارایی دیجیتال.' : 'Digital asset market guide covering exchanges, liquidity, networks, volatility, custody and crypto-market risks.',
- forex: fa ? 'راهنمای بازار فارکس: جفت‌ارزها، نرخ بهره، بانک‌های مرکزی، نقدینگی، ساعات معامله و ریسک اهرم.' : 'Foreign exchange guide to currency pairs, interest rates, central banks, liquidity, trading sessions and leverage risk.',
- gold: fa ? 'راهنمای طلا و کالاها: عوامل عرضه و تقاضا، نرخ واقعی، ارز، هزینه نگه‌داری و ریسک ابزارهای معاملاتی.' : 'Gold and commodities guide to supply, demand, real rates, currencies, carrying costs and instrument risks.',
- macro: fa ? 'راهنمای اقتصاد کلان و بازارها: تورم، اشتغال، رشد، سیاست پولی و مسیر انتقال داده‌های اقتصادی به قیمت دارایی‌ها.' : 'Macroeconomics guide to inflation, employment, growth, monetary policy and how economic data flows into asset prices.'
+
+export function getStaticPaths() {
+  return ['fa', 'en'].flatMap((lang) =>
+    ['crypto', 'forex', 'gold', 'macro'].map((topic) => ({ params: { lang, topic } }))
+  );
+}
+
+const { lang, topic } = Astro.params;
+const fa = lang === 'fa';
+const origin = Astro.site?.origin || 'https://www.vzamani1988.ir';
+const url = new URL('/' + lang + '/markets/' + topic + '/', origin).href;
+const labels = {
+  crypto: ['بازار رمزارزها', 'Digital Asset Markets'],
+  forex: ['بازار فارکس', 'Foreign Exchange Markets'],
+  gold: ['طلا و کالاها', 'Gold & Commodities'],
+  macro: ['اقتصاد کلان و بازارها', 'Macroeconomics & Markets']
 };
-const description=descriptions[topic];
-const origin=Astro.site?.origin||'https://www.vzamani1988.ir',url=new URL('/'+lang+'/markets/'+topic+'/',origin).href;
-const schema={'@context':'https://schema.org','@graph':[{'@type':'CollectionPage','@id':url+'#page',name:title,description,url,inLanguage:fa?'fa-IR':'en'},{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:fa?'خانه':'Home',item:new URL('/'+lang+'/',origin).href},{'@type':'ListItem',position:2,name:fa?'بازارها':'Markets',item:new URL('/'+lang+'/markets/',origin).href},{'@type':'ListItem',position:3,name:title,item:url}]}]};
-const topicDetails={
-crypto: fa ? [['ساختار بازار رمزارز','بازار رمزارزها در صرافی‌های متمرکز و غیرمتمرکز، بازار نقدی و مشتقه و شبکه‌های گوناگون جریان دارد. پیش از مقایسه قیمت، نماد دقیق، جفت‌ارز، محل معامله و عمق دفتر سفارش را مشخص کنید.'],['محرک‌های قیمت','عرضه و تقاضا، جریان سرمایه، نقدشوندگی، اخبار شبکه و پروتکل، مقررات، نرخ‌های تأمین مالی و شرایط کلان می‌توانند هم‌زمان اثر بگذارند. حجم گزارش‌شده در همه پلتفرم‌ها کیفیت یکسانی ندارد.'],['ریسک‌های ویژه','ریسک نگه‌داری و کلید خصوصی، هک، قرارداد هوشمند، نقدشوندگی پایین، شکاف قیمت بین صرافی‌ها و نوسان شدید را جداگانه بررسی کنید.']] : [['Market structure','Crypto trades across centralized and decentralized venues, spot and derivatives markets, and multiple networks. Identify the exact instrument, pair, venue and order-book depth before comparing prices.'],['Price drivers','Supply and demand, capital flows, liquidity, protocol news, regulation, funding rates and macro conditions can interact. Reported volume quality differs by venue.'],['Specific risks','Assess custody and private-key risk, exchange or smart-contract failures, thin liquidity, venue price gaps and sharp volatility separately.']],
-forex: fa ? [['ساختار بازار فارکس','فارکس شبکه‌ای از معامله‌گران بانکی و غیربانکی و کارگزاران است و یک دفتر سفارش متمرکز جهانی ندارد. مظنه، اسپرد و شرایط اجرا ممکن است میان ارائه‌دهندگان متفاوت باشد.'],['محرک‌های نرخ ارز','اختلاف نرخ بهره، انتظارات سیاست پولی، تورم، رشد، تراز خارجی و جریان ریسک می‌توانند بر نرخ ارز اثر بگذارند. تقویم اقتصادی و زمان انتشار داده اهمیت دارد.'],['ریسک‌های ویژه','اهرم، گسترش اسپرد در خبرها، لغزش قیمت، هزینه نگه‌داری شبانه و ریسک طرف مقابل را پیش از بررسی هر ابزار بشناسید.']] : [['Market structure','FX is a network of bank and non-bank participants and brokers, not one centralized global order book. Quotes, spreads and execution can differ by provider.'],['Currency drivers','Interest-rate differentials, monetary-policy expectations, inflation, growth, external balances and risk flows can influence exchange rates. Economic release timing matters.'],['Specific risks','Understand leverage, spread widening around news, slippage, overnight financing and counterparty risk before assessing an instrument.']],
-gold: fa ? [['ساختار بازار طلا و کالا','قیمت طلا در بازار نقدی، قراردادهای آتی، صندوق‌ها و ابزارهای فیزیکی یکسان تجربه نمی‌شود. هر ابزار هزینه، ساعات معامله، شیوه تسویه و ریسک نگه‌داری متفاوتی دارد.'],['محرک‌های قیمت','نرخ‌های بهره واقعی، ارزش ارزهای مرجع، تقاضای سرمایه‌گذاری و صنعتی، خرید بانک‌های مرکزی و شرایط عرضه می‌توانند در قیمت نقش داشته باشند. رابطه‌ها ثابت و مکانیکی نیستند.'],['ریسک‌های ویژه','هزینه ساخت و نگه‌داری، اختلاف قیمت خریدوفروش، سررسید قرارداد، اهرم، ریسک نقدشوندگی و تفاوت قیمت ابزار با دارایی پایه را در نظر بگیرید.']] : [['Market structure','Gold exposure can come through spot markets, futures, funds or physical products. Each instrument has different costs, trading hours, settlement and custody risks.'],['Price drivers','Real interest rates, reserve-currency values, investment and industrial demand, central-bank purchases and supply conditions may matter. Relationships are not fixed or mechanical.'],['Specific risks','Consider fabrication and storage costs, bid-ask spreads, futures expiry, leverage, liquidity and tracking differences versus the underlying asset.']],
-macro: fa ? [['داده‌های کلان مهم','تورم، اشتغال، رشد اقتصادی، دستمزد و شاخص‌های فعالیت تصویری ناقص اما مفید از شرایط اقتصاد می‌دهند. تعریف شاخص، دوره آماری و بازنگری داده‌ها را بررسی کنید.'],['از داده تا بازار','بانک مرکزی از داده‌ها و چشم‌انداز برای تصمیم سیاست پولی استفاده می‌کند. بازار نیز به تفاوت عدد واقعی با انتظارات واکنش نشان می‌دهد؛ بنابراین غافلگیری گاهی از خود عدد مهم‌تر است.'],['ریسک تفسیر','یک داده منفرد جهت قطعی بازار را تعیین نمی‌کند. ترکیب شاخص‌ها، واکنش نرخ‌ها، شرایط مالی و تغییر انتظارات را در کنار هم ببینید.']] : [['Relevant indicators','Inflation, employment, growth, wages and activity indicators provide an incomplete but useful picture. Check each measure’s definition, reference period and revision history.'],['From data to markets','Central banks use data and outlooks when setting policy. Markets react to outcomes relative to expectations, so the surprise can matter more than the headline number.'],['Interpretation risk','One release does not determine market direction. Consider the full indicator set, rate reactions, financial conditions and shifts in expectations.']]
+const title = (labels[topic] || [])[fa ? 0 : 1];
+if (!title) throw new Error('Unknown market topic');
+
+const descriptions = {
+  crypto: fa
+    ? 'مرجع بازار رمزارزها؛ رصد بیت‌کوین و دارایی‌های اصلی، ساختار نقدینگی، جریان سرمایه، مشتقات، شبکه‌ها و ریسک‌های بازار دیجیتال.'
+    : 'A practical digital-asset research hub covering major coins, liquidity, capital flows, derivatives, networks and crypto-market risks.',
+  forex: fa
+    ? 'مرجع بازار ارز؛ بررسی جفت‌ارزهای اصلی، دلار، نرخ بهره، بانک‌های مرکزی، جلسات معاملاتی، اسپرد و ریسک اجرای معاملات.'
+    : 'A foreign-exchange research hub covering major currency pairs, the dollar, rates, central banks, trading sessions, spreads and execution risk.',
+  gold: fa
+    ? 'مرجع طلا و کالاها؛ پیوند قیمت طلا با نرخ واقعی بهره، دلار، تقاضای جهانی، نقره، انرژی و ریسک ابزارهای معاملاتی.'
+    : 'A gold and commodities research hub connecting real yields, the dollar, global demand, silver, energy and instrument-specific risks.',
+  macro: fa
+    ? 'مرجع اقتصاد کلان؛ دنبال‌کردن تورم، اشتغال، رشد، سیاست پولی، بازده اوراق و انتقال داده‌های اقتصادی به بازارهای مالی.'
+    : 'A macroeconomic research hub tracking inflation, employment, growth, monetary policy, bond yields and the transmission of data into markets.'
 };
-const blocks=topicDetails[topic];
+const description = descriptions[topic];
+
+const marketConfig = {
+  crypto: {
+    chart: 'BINANCE:BTCUSDT',
+    symbols: [
+      ['BTC/USDT', 'BINANCE:BTCUSDT', fa ? 'بیت‌کوین' : 'Bitcoin'],
+      ['ETH/USDT', 'BINANCE:ETHUSDT', fa ? 'اتریوم' : 'Ethereum'],
+      ['SOL/USDT', 'BINANCE:SOLUSDT', fa ? 'سولانا' : 'Solana'],
+      ['BNB/USDT', 'BINANCE:BNBUSDT', fa ? 'بایننس کوین' : 'BNB'],
+      ['XRP/USDT', 'BINANCE:XRPUSDT', fa ? 'ریپل' : 'XRP']
+    ],
+    metrics: fa
+      ? ['ارزش کل بازار و سهم بیت‌کوین', 'حجم نقدی و کیفیت حجم صرافی‌ها', 'Open Interest و نرخ Funding', 'ورودی و خروجی صندوق‌های نقدی', 'کارمزد شبکه و فعالیت زنجیره‌ای']
+      : ['Total market value and Bitcoin dominance', 'Spot volume and venue quality', 'Open interest and funding rates', 'Spot-fund flows', 'Network fees and on-chain activity'],
+    drivers: fa
+      ? [['نقدینگی و جریان سرمایه', 'ورود و خروج سرمایه، عمق سفارش‌ها و تفاوت بازار نقدی و مشتقه را کنار هم بررسی کنید.'], ['مشتقات و اهرم', 'Funding، Open Interest و لیکوییدیشن‌ها می‌توانند شدت حرکت را نشان دهند؛ هیچ‌کدام به‌تنهایی جهت قیمت را تعیین نمی‌کنند.'], ['شبکه و مقررات', 'ارتقای پروتکل، اختلال شبکه، مقررات و ریسک صرافی یا متولی نگه‌داری می‌توانند ارزش‌گذاری و دسترسی را تغییر دهند.'], ['همبستگی کلان', 'نرخ‌های بهره، دلار و اشتهای ریسک بر جریان سرمایه اثر می‌گذارند؛ همبستگی‌ها در رژیم‌های مختلف ثابت نیستند.']]
+      : [['Liquidity and flows', 'Read capital flows, order-book depth and spot-versus-derivatives activity together.'], ['Derivatives and leverage', 'Funding, open interest and liquidations can describe positioning, but none determines price direction alone.'], ['Networks and regulation', 'Protocol changes, network outages, regulation and exchange or custodian risk can change access and valuation.'], ['Macro correlations', 'Rates, the dollar and risk appetite influence flows; correlations are not stable across regimes.']],
+    guide: fa
+      ? ['ابتدا BTC و ETH را برای جهت کلی و سپس آلت‌کوین منتخب را جداگانه بررسی کنید.', 'قیمت نقدی را با حجم، عمق بازار و داده مشتقات تطبیق دهید.', 'رویدادهای شبکه، عرضه توکن و برنامه آزادسازی را بررسی کنید.', 'سناریوی صعودی و نزولی، سطح ابطال و ریسک نگه‌داری را ثبت کنید.']
+      : ['Start with BTC and ETH for broad context, then assess each selected altcoin independently.', 'Cross-check spot price with volume, market depth and derivatives positioning.', 'Review network events, token supply and unlock schedules.', 'Record bullish and bearish scenarios, invalidation levels and custody risks.'],
+    faq: fa
+      ? [['آیا قیمت یکسانی برای همه صرافی‌ها وجود دارد؟', 'خیر. قیمت، عمق سفارش و حجم میان صرافی‌ها و جفت‌ارزها تفاوت دارد؛ منبع و نماد دقیق را همیشه بررسی کنید.'], ['Funding مثبت چه معنایی دارد؟', 'معمولاً نشان می‌دهد موقعیت‌های لانگ در قرارداد مربوطه به شورت‌ها پرداخت می‌کنند؛ اما به‌تنهایی سیگنال فروش نیست.'], ['آیا این صفحه سیگنال خریدوفروش می‌دهد؟', 'خیر. داده‌ها و چارچوب‌ها برای تحقیق و آموزش هستند و توصیه شخصی یا سیگنال قطعی محسوب نمی‌شوند.']]
+      : [['Is there one universal crypto price?', 'No. Price, depth and volume differ across exchanges and pairs. Always identify the exact venue and instrument.'], ['What does positive funding mean?', 'It generally means longs pay shorts in that contract; it is not a sell signal by itself.'], ['Does this page provide trade signals?', 'No. Data and frameworks are for research and education, not personalized advice or certain signals.']]
+  },
+  forex: {
+    chart: 'FX:EURUSD',
+    symbols: [
+      ['EUR/USD', 'FX:EURUSD', fa ? 'یورو / دلار' : 'Euro / US Dollar'],
+      ['GBP/USD', 'FX:GBPUSD', fa ? 'پوند / دلار' : 'Pound / US Dollar'],
+      ['USD/JPY', 'FX:USDJPY', fa ? 'دلار / ین' : 'US Dollar / Yen'],
+      ['AUD/USD', 'FX:AUDUSD', fa ? 'دلار استرالیا / دلار' : 'Australian Dollar / US Dollar'],
+      ['USD/CHF', 'FX:USDCHF', fa ? 'دلار / فرانک' : 'US Dollar / Swiss Franc']
+    ],
+    metrics: fa
+      ? ['شاخص دلار و بازده اوراق آمریکا', 'اختلاف نرخ بهره بانک‌های مرکزی', 'تورم و اشتغال اقتصادهای اصلی', 'اسپرد و نقدشوندگی در هر جلسه', 'تقویم داده‌ها و سخنرانی بانک‌های مرکزی']
+      : ['Dollar index and US Treasury yields', 'Central-bank rate differentials', 'Inflation and employment in major economies', 'Session spreads and liquidity', 'Economic releases and central-bank communication'],
+    drivers: fa
+      ? [['سیاست پولی', 'مسیر مورد انتظار نرخ بهره و لحن بانک مرکزی اغلب از عدد فعلی نرخ مهم‌تر است.'], ['اختلاف عملکرد اقتصادها', 'رشد، تورم، اشتغال و تراز خارجی را در دو سوی جفت‌ارز مقایسه کنید.'], ['جریان ریسک', 'در دوره‌های تنش، تقاضا برای دارایی‌های نقدشونده یا امن ممکن است تغییر کند؛ واکنش هر ارز متفاوت است.'], ['ساختار اجرا', 'مظنه و اسپرد بروکر، لغزش، سواپ و ساعات نقدشوندگی بخشی از تحلیل واقعی هزینه معامله‌اند.']]
+      : [['Monetary policy', 'The expected rate path and central-bank communication can matter more than the current policy rate.'], ['Relative economic performance', 'Compare growth, inflation, employment and external balances on both sides of a pair.'], ['Risk flows', 'Demand for liquid or defensive assets can shift during stress, with different effects across currencies.'], ['Execution structure', 'Broker quotes, spreads, slippage, swaps and session liquidity are part of the true cost of trading.']],
+    guide: fa
+      ? ['جفت‌ارز و نوع ابزار را مشخص کنید؛ نرخ نقدی، CFD و قرارداد آتی یکسان نیستند.', 'تقویم اقتصادی و اختلاف انتظارات با نتیجه واقعی را بررسی کنید.', 'جهت دلار و بازده اوراق را با ساختار تکنیکال جفت‌ارز تطبیق دهید.', 'اسپرد، سواپ، اهرم و سطح ابطال سناریو را پیش از ورود ثبت کنید.']
+      : ['Identify the pair and instrument; spot FX, CFDs and futures are not interchangeable.', 'Check the economic calendar and the gap between consensus and actual data.', 'Compare dollar and yield direction with the pair’s technical structure.', 'Record spread, swap, leverage and scenario invalidation before execution.'],
+    faq: fa
+      ? [['آیا بازار فارکس یک بورس متمرکز دارد؟', 'خیر. بازار ارز شبکه‌ای و خارج از بورس است و قیمت و شرایط اجرا میان ارائه‌دهندگان می‌تواند متفاوت باشد.'], ['بهترین زمان معامله کدام جلسه است؟', 'به جفت‌ارز و هم‌پوشانی جلسات بستگی دارد. حجم و اسپرد باید برای همان نماد و بروکر بررسی شود.'], ['چرا خبر اقتصادی اسپرد را افزایش می‌دهد؟', 'کاهش موقت عمق نقدینگی و بازقیمت‌گذاری سریع می‌تواند فاصله خریدوفروش و لغزش را بیشتر کند.']]
+      : [['Is FX traded on one centralized exchange?', 'No. FX is an over-the-counter network, so quotes and execution conditions can differ by provider.'], ['Which session is best?', 'It depends on the pair and session overlap. Check volume and spreads for the exact instrument and broker.'], ['Why can spreads widen around news?', 'Temporary reductions in depth and rapid repricing can increase bid-ask spreads and slippage.']]
+  },
+  gold: {
+    chart: 'OANDA:XAUUSD',
+    symbols: [
+      ['XAU/USD', 'OANDA:XAUUSD', fa ? 'طلای جهانی' : 'Gold Spot'],
+      ['XAG/USD', 'OANDA:XAGUSD', fa ? 'نقره' : 'Silver Spot'],
+      ['WTI', 'TVC:USOIL', fa ? 'نفت وست تگزاس' : 'WTI Crude'],
+      ['BRENT', 'TVC:UKOIL', fa ? 'نفت برنت' : 'Brent Crude'],
+      ['COPPER', 'COMEX:HG1!', fa ? 'مس' : 'Copper']
+    ],
+    metrics: fa
+      ? ['بازده واقعی اوراق آمریکا', 'شاخص دلار و نرخ‌های اسمی', 'جریان صندوق‌های ETF طلا', 'خرید بانک‌های مرکزی و تقاضای فیزیکی', 'موجودی انبارها و منحنی قراردادهای آتی']
+      : ['US real Treasury yields', 'Dollar index and nominal yields', 'Gold ETF flows', 'Central-bank buying and physical demand', 'Inventory levels and futures curves'],
+    drivers: fa
+      ? [['نرخ واقعی بهره', 'هزینه فرصت نگه‌داری دارایی بدون بازده را تغییر می‌دهد؛ واکنش طلا به نرخ‌ها وابسته به شرایط و انتظارات است.'], ['دلار و ارزها', 'تغییر ارزش دلار می‌تواند قیمت دلاری کالاها را تحت تأثیر قرار دهد، اما رابطه همیشگی و یک‌به‌یک نیست.'], ['عرضه و تقاضا', 'تقاضای جواهرات، صنعت، سرمایه‌گذاری و بانک‌های مرکزی را در کنار تولید و بازیافت ببینید.'], ['ساختار قرارداد', 'قیمت نقدی، آتی، ETF و طلای فیزیکی از نظر سررسید، هزینه، تسویه و ریسک نگه‌داری تفاوت دارند.']]
+      : [['Real interest rates', 'They change the opportunity cost of holding a non-yielding asset; gold’s rate sensitivity depends on conditions and expectations.'], ['The dollar and currencies', 'Dollar moves can influence dollar-denominated commodities, but the relationship is not constant or one-for-one.'], ['Supply and demand', 'Consider jewelry, industrial, investment and central-bank demand alongside mine supply and recycling.'], ['Instrument structure', 'Spot, futures, ETFs and physical gold differ in expiry, costs, settlement and custody risk.']],
+    guide: fa
+      ? ['نماد و ابزار دقیق را مشخص کنید؛ XAUUSD با قرارداد آتی یا طلای فیزیکی یکسان نیست.', 'بازده واقعی و شاخص دلار را در کنار نمودار طلا بررسی کنید.', 'رویدادهای بانک مرکزی، داده تورم و اشتغال و ریسک ژئوپلیتیک را زمان‌بندی کنید.', 'اسپرد، ارزش هر واحد، ساعات معامله و هزینه نگه‌داری ابزار را محاسبه کنید.']
+      : ['Identify the exact symbol and instrument; XAUUSD is not the same as a futures contract or physical gold.', 'Read real yields and the dollar alongside the gold chart.', 'Track central-bank events, inflation and employment releases, and geopolitical risk.', 'Calculate spread, contract value, trading hours and holding costs.'],
+    faq: fa
+      ? [['آیا افزایش تورم همیشه طلا را بالا می‌برد؟', 'خیر. واکنش طلا به انتظارات نرخ بهره واقعی، دلار و انتظارات بازار وابسته است؛ تورم به‌تنهایی کافی نیست.'], ['طلای نقدی و آتی چه تفاوتی دارند؟', 'قرارداد آتی سررسید و مشخصات تسویه دارد؛ قیمت آن می‌تواند به هزینه نگه‌داری و ساختار منحنی آتی وابسته باشد.'], ['آیا قیمت ویجت همان قیمت قابل معامله بروکر است؟', 'نه لزوماً. منبع، نوع قرارداد، اسپرد و شرایط اجرای بروکر ممکن است متفاوت باشد.']]
+      : [['Does higher inflation always lift gold?', 'No. Gold reacts to real-rate expectations, the dollar and market pricing; inflation alone is not enough.'], ['How do spot and futures differ?', 'Futures have expiry and settlement specifications, and their prices can reflect carry costs and the futures curve.'], ['Is the widget quote my broker’s executable price?', 'Not necessarily. Provider, contract type, spread and broker execution conditions may differ.']]
+  },
+  macro: {
+    chart: 'TVC:DXY',
+    symbols: [
+      ['DXY', 'TVC:DXY', fa ? 'شاخص دلار' : 'US Dollar Index'],
+      ['US10Y', 'TVC:US10Y', fa ? 'بازده اوراق ۱۰ ساله' : 'US 10Y Yield'],
+      ['US02Y', 'TVC:US02Y', fa ? 'بازده اوراق ۲ ساله' : 'US 2Y Yield'],
+      ['S&P 500', 'SP:SPX', fa ? 'شاخص اس‌اندپی ۵۰۰' : 'S&P 500 Index'],
+      ['VIX', 'CBOE:VIX', fa ? 'شاخص نوسان' : 'Volatility Index']
+    ],
+    metrics: fa
+      ? ['CPI و تورم هسته', 'اشتغال، دستمزد و نرخ بیکاری', 'GDP و شاخص‌های PMI', 'نرخ سیاستی و انتظارات بازار', 'بازده اوراق و منحنی بازده']
+      : ['CPI and core inflation', 'Employment, wages and unemployment', 'GDP and PMI activity surveys', 'Policy rates and market expectations', 'Treasury yields and the yield curve'],
+    drivers: fa
+      ? [['تورم و دستمزد', 'ترکیب تورم کل، هسته و رشد دستمزد به ارزیابی پایداری فشار قیمت کمک می‌کند.'], ['اشتغال و رشد', 'اشتغال، ساعات کار، مصرف و شاخص‌های فعالیت باید با هم خوانده شوند؛ بازنگری داده‌ها را فراموش نکنید.'], ['بانک مرکزی', 'بازار به تفاوت مسیر مورد انتظار سیاست پولی با قیمت‌گذاری قبلی واکنش نشان می‌دهد.'], ['بازده اوراق و شرایط مالی', 'منحنی بازده، نرخ واقعی و اسپردهای اعتباری مسیر انتقال سیاست پولی به دارایی‌ها را روشن‌تر می‌کنند.']]
+      : [['Inflation and wages', 'Headline and core inflation plus wage growth help assess the persistence of price pressures.'], ['Employment and growth', 'Read jobs, hours, consumption and activity surveys together, and account for data revisions.'], ['Central banks', 'Markets respond to changes in the expected policy path relative to prior pricing.'], ['Yields and financial conditions', 'The yield curve, real rates and credit spreads help explain monetary-policy transmission.']],
+    guide: fa
+      ? ['شاخص، کشور، دوره آماری و تاریخ انتشار را پیش از مقایسه مشخص کنید.', 'عدد واقعی را با اجماع بازار و مقدار بازنگری‌شده قبلی بسنجید.', 'واکنش بازده اوراق، دلار و شاخص‌های سهام را پس از انتشار بررسی کنید.', 'از یک داده منفرد نتیجه قطعی نگیرید؛ سناریو و شرایط ابطال را ثبت کنید.']
+      : ['Identify the indicator, country, reference period and release date before comparing values.', 'Compare the actual print with consensus and the revised prior reading.', 'Review how yields, the dollar and equity benchmarks react after the release.', 'Avoid conclusions from one data point; document scenarios and invalidation conditions.'],
+    faq: fa
+      ? [['چرا بازار به عدد بهتر واکنش منفی نشان می‌دهد؟', 'چون بازار به تفاوت نتیجه با انتظارات و اثر احتمالی آن بر سیاست پولی واکنش نشان می‌دهد، نه فقط خوب یا بد بودن عدد.'], ['آیا بازده اوراق با نرخ بهره بانک مرکزی یکی است؟', 'خیر. نرخ سیاستی کوتاه‌مدت توسط بانک مرکزی تعیین می‌شود؛ بازده اوراق بازارمحور و وابسته به انتظارات و صرف ریسک است.'], ['از کجا تقویم اقتصادی را بررسی کنم؟', 'تقویم را از منبع معتبر با منطقه زمانی مشخص بررسی کنید و برای داده‌های اصلی به انتشار رسمی نهاد آماری یا بانک مرکزی رجوع کنید.']]
+      : [['Why can markets fall after a strong data release?', 'Markets react to the surprise versus expectations and its possible policy implications, not simply whether a number looks good or bad.'], ['Are Treasury yields the same as policy rates?', 'No. The central bank sets a short-term policy rate; market yields reflect expectations and risk premia.'], ['Where should I check the economic calendar?', 'Use a reputable calendar with a clear time zone, then verify major releases with the relevant statistical agency or central bank.']]
+  }
+};
+const config = marketConfig[topic];
+const instruments = config.symbols;
+const metrics = config.metrics;
+const drivers = config.drivers;
+const guide = config.guide;
+const faqs = config.faq;
+const marketName = title;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'CollectionPage', '@id': url + '#page', name: title, description, url, inLanguage: fa ? 'fa-IR' : 'en' },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: fa ? 'خانه' : 'Home', item: new URL('/' + lang + '/', origin).href },
+      { '@type': 'ListItem', position: 2, name: fa ? 'بازارها' : 'Markets', item: new URL('/' + lang + '/markets/', origin).href },
+      { '@type': 'ListItem', position: 3, name: title, item: url }
+    ]},
+    { '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
+  ]
+};
 ---
-<Base lang={lang} title={title+' | Vahid Zamani'} description={description} structuredData={schema} alternateFa={new URL('/fa/markets/'+topic+'/',origin).href} alternateEn={new URL('/en/markets/'+topic+'/',origin).href}>
-<main class="topic-page"><div class="topic-shell"><nav><a href={'/'+lang+'/'}>{fa?'خانه':'Home'}</a> / <a href={'/'+lang+'/markets/'}>{fa?'بازارها':'Markets'}</a> / {title}</nav><header><span>{fa?'راهنمای موضوعی بازار':'MARKET RESEARCH GUIDE'}</span><h1>{title}</h1><p>{description}</p></header><section class="summary"><strong>{fa?'خلاصه':'Overview'}</strong><p>{fa?'این صفحه یک نقطه شروع برای مطالعه منظم این بازار است؛ نه توصیه خرید یا فروش.':'This page is a starting point for structured research, not a buy or sell recommendation.'}</p></section><div class="blocks">{blocks.map(([h,p])=><section><h2>{h}</h2><p>{p}</p></section>)}</div><section class="topic-questions"><h2>{fa?'پرسش‌های کلیدی':'Key questions'}</h2><h3>{fa?'برای شروع تحلیل این بازار چه چیزی را بررسی کنم؟':'What should I check first?'}</h3><p>{fa?'ابتدا ابزار و محل معامله، منبع و زمان داده، نقدشوندگی و هزینه اجرا را مشخص کنید. سپس عوامل بنیادی و شرایطی را که سناریو را باطل می‌کنند بنویسید.':'Identify the instrument and venue, data source and timestamp, liquidity and execution costs. Then document the relevant drivers and what would invalidate your scenario.'}</p><h3>{fa?'آیا این راهنما سیگنال معاملاتی است؟':'Is this a trading signal?'}</h3><p>{fa?'خیر. این صفحه برای شناخت ساختار بازار و ریسک‌هاست و هیچ پیشنهاد خریدوفروش یا تضمین نتیجه‌ای ارائه نمی‌کند.':'No. This page explains market structure and risks; it does not provide buy or sell recommendations or guarantee outcomes.'}</p></section><p class="disclaimer">{fa?'مطالب آموزشی و اطلاع‌رسانی هستند و توصیه سرمایه‌گذاری محسوب نمی‌شوند.':'This content is educational and informational, not investment advice.'}</p></div></main></Base>
+<Base lang={lang} title={title + ' | Vahid Zamani'} description={description} structuredData={schema} alternateFa={new URL('/fa/markets/' + topic + '/', origin).href} alternateEn={new URL('/en/markets/' + topic + '/', origin).href}>
+  <main class="topic-page" data-lang={lang}>
+    <div class="topic-shell">
+      <nav class="breadcrumbs" aria-label={fa ? 'مسیر صفحه' : 'Breadcrumb'}>
+        <a href={'/' + lang + '/'}>{fa ? 'خانه' : 'Home'}</a><span>/</span>
+        <a href={'/' + lang + '/markets/'}>{fa ? 'بازارها' : 'Markets'}</a><span>/</span>
+        <span aria-current="page">{title}</span>
+      </nav>
+
+      <header class="topic-hero">
+        <span class="eyebrow">{fa ? 'مرکز داده و پژوهش بازار' : 'MARKET DATA & RESEARCH'}</span>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <div class="hero-meta"><span>VZ / MARKET INTELLIGENCE</span><span>{fa ? 'داده · زمینه · سناریو · ریسک' : 'DATA · CONTEXT · SCENARIOS · RISK'}</span></div>
+      </header>
+
+      <section class="live-panel" aria-labelledby="live-title">
+        <div class="section-heading">
+          <div><span class="eyebrow">{fa ? 'پایش بازار' : 'MARKET MONITOR'}</span><h2 id="live-title">{fa ? 'نمودار و نمادهای منتخب' : 'Live chart & watchlist'}</h2></div>
+          <span class="data-source">{fa ? 'نمایش توسط TradingView' : 'Powered by TradingView'}</span>
+        </div>
+        <p class="section-intro">{fa ? 'برای جلوگیری از نمایش عدد ساختگی، نمودار مستقیماً از ویجت رسمی منبع بارگذاری می‌شود. نماد را در خود نمودار تغییر بده و زمان و سطح داده را از ارائه‌دهنده بررسی کن.' : 'To avoid fabricated quotes, the chart is loaded directly from the provider’s official widget. Change symbols in the chart and verify the data level and timestamp with the provider.'}</p>
+        <div class="instrument-grid">
+          {instruments.map(([label, symbol, name]) => <div class="instrument-card"><span>{label}</span><strong>{name}</strong><small>{symbol}</small></div>)}
+        </div>
+        <div class="chart-frame">
+          <div class="chart-toolbar"><span>{fa ? 'نمودار مرجع' : 'REFERENCE CHART'}</span><span>{fa ? 'پیش‌فرض: ۴ ساعته' : 'DEFAULT: 4H'}</span></div>
+          <div class="chart-mount" data-topic-chart data-symbol={config.chart} data-fallback={fa ? 'بارگذاری نمودار ممکن نشد. دسترسی به TradingView را بررسی کنید یا نماد را مستقیماً در وب‌سایت ارائه‌دهنده باز کنید.' : 'The chart could not be loaded. Check access to TradingView or open the instrument directly on the provider website.'}>
+            <div class="chart-placeholder"><span>VZ / CHART</span><strong>{fa ? 'نمودار بازار آماده بارگذاری است' : 'Market chart is ready to load'}</strong><p>{fa ? 'برای دریافت نمودار و داده از ارائه‌دهنده، دکمه زیر را انتخاب کن.' : 'Select the button below to load the provider’s chart and data.'}</p><button type="button" data-market-load>{fa ? 'بارگذاری نمودار زنده' : 'Load live chart'}</button></div>
+          </div>
+          <div class="chart-attribution"><span>{fa ? 'منبع نمودار و نماد: TradingView' : 'Chart and symbol source: TradingView'}</span><a href="https://www.tradingview.com/widget/" target="_blank" rel="noopener noreferrer">{fa ? 'اطلاعات ویجت‌ها ↗' : 'Widget information ↗'}</a></div>
+        </div>
+        <p class="data-caveat">{fa ? 'قیمت‌ها ممکن است با تأخیر باشند و لزوماً با قیمت قابل اجرای بروکر یا صرافی شما برابر نیستند. نوع ابزار، صرافی، قرارداد و منطقه زمانی را بررسی کنید.' : 'Quotes may be delayed and may differ from executable prices at your broker or exchange. Check the instrument type, venue, contract and time zone.'}</p>
+      </section>
+
+      <section class="coverage-section">
+        <div class="section-heading"><div><span class="eyebrow">{fa ? 'چه چیزهایی را دنبال کنیم؟' : 'WHAT TO MONITOR'}</span><h2>{fa ? 'شاخص‌های کلیدی این بازار' : 'Key market indicators'}</h2></div></div>
+        <div class="metrics-grid">{metrics.map((metric, index) => <div class="metric-card"><span>{String(index + 1).padStart(2, '0')}</span><p>{metric}</p></div>)}</div>
+      </section>
+
+      <section class="drivers-section">
+        <div class="section-heading"><div><span class="eyebrow">{fa ? 'محرک‌های بازار' : 'MARKET DRIVERS'}</span><h2>{fa ? 'چه عواملی قیمت را جابه‌جا می‌کنند؟' : 'What moves this market?'}</h2></div></div>
+        <div class="drivers-grid">{drivers.map(([heading, body], index) => <article class="driver-card"><span>{String(index + 1).padStart(2, '0')}</span><h3>{heading}</h3><p>{body}</p></article>)}</div>
+      </section>
+
+      <section class="framework-section">
+        <div class="section-heading"><div><span class="eyebrow">{fa ? 'چارچوب عملی' : 'RESEARCH WORKFLOW'}</span><h2>{fa ? 'چطور این بازار را تحلیل کنیم؟' : 'A practical research workflow'}</h2></div></div>
+        <ol class="research-steps">{guide.map((step) => <li>{step}</li>)}</ol>
+      </section>
+
+      <section class="faq-section">
+        <div class="section-heading"><div><span class="eyebrow">FAQ / RESEARCH NOTES</span><h2>{fa ? 'پرسش‌های پرتکرار' : 'Frequently asked questions'}</h2></div></div>
+        <div class="faq-list">{faqs.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+      </section>
+
+      <section class="next-steps">
+        <div><span class="eyebrow">{fa ? 'ادامه مسیر' : 'CONTINUE RESEARCH'}</span><h2>{fa ? 'از داده به تحلیل؛ بدون پرش به نتیجه' : 'Move from data to analysis, not assumptions'}</h2><p>{fa ? 'برای دیدن گزارش‌های منتشرشده یا بررسی نمودار و تایم‌فریم‌های بیشتر، از مسیرهای زیر استفاده کن.' : 'Explore published market reports or use the homepage terminal for more symbols and timeframes.'}</p></div>
+        <div class="next-links"><a href={'/' + lang + '/markets/'}>{fa ? 'همه بازارها' : 'All markets'} ↗</a><a href={'/' + lang + '/#analysis-tools'}>{fa ? 'ابزار تحلیل بازار' : 'Market analysis terminal'} ↗</a><a href={'/' + lang + '/#live-market-reports'}>{fa ? 'گزارش‌های بازار' : 'Market reports'} ↗</a></div>
+      </section>
+
+      <p class="disclaimer">{fa ? 'محتوای این صفحه صرفاً آموزشی و اطلاع‌رسانی است؛ توصیه سرمایه‌گذاری، پیشنهاد خریدوفروش یا تضمین نتیجه نیست. تصمیم معاملاتی باید بر اساس شرایط شخصی، منبع داده معتبر و مدیریت ریسک مستقل انجام شود.' : 'This page is educational and informational only. It is not investment advice, a buy/sell recommendation or a guarantee of results. Trading decisions require independent data verification and risk management.'}</p>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const mount = document.querySelector('[data-topic-chart]');
+  const loadButton = mount?.querySelector('[data-market-load]');
+  if (mount instanceof HTMLElement && loadButton instanceof HTMLButtonElement) {
+    let started = false;
+    const fa = document.documentElement.lang === 'fa';
+    loadButton.addEventListener('click', () => {
+      if (started) return;
+      started = true;
+      loadButton.disabled = true;
+      loadButton.textContent = fa ? 'در حال بارگذاری…' : 'Loading…';
+      const container = document.createElement('div');
+      container.className = 'tradingview-widget-container';
+      const widget = document.createElement('div');
+      widget.className = 'tradingview-widget-container__widget';
+      container.append(widget);
+      const fallback = document.createElement('p');
+      fallback.className = 'chart-fallback';
+      fallback.textContent = mount.dataset.fallback || 'Chart unavailable.';
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      script.textContent = JSON.stringify({
+        autosize: true,
+        symbol: mount.dataset.symbol || 'BINANCE:BTCUSDT',
+        interval: '240',
+        timezone: 'Etc/UTC',
+        theme: 'dark',
+        style: '1',
+        locale: 'en',
+        allow_symbol_change: true,
+        save_image: false,
+        calendar: false,
+        support_host: 'www.tradingview.com',
+        details: true,
+        withdateranges: true,
+        hide_side_toolbar: false
+      });
+      script.onerror = () => {
+        mount.replaceChildren(fallback);
+        mount.dataset.chartStatus = 'unavailable';
+      };
+      script.onload = () => { mount.dataset.chartStatus = 'loaded'; };
+      container.append(script);
+      mount.replaceChildren(container);
+    });
+  }
+</script>
+
 <style>
-.topic-page{min-height:80vh;padding:145px 24px 80px;background:#07111b}.topic-shell{max-width:980px;margin:auto}.topic-shell nav{font-size:11px;color:var(--muted);margin-bottom:40px}.topic-shell nav a{color:var(--gold-light)}header>span{font-size:10px;letter-spacing:2px;color:var(--gold)}header h1{font-size:clamp(38px,6vw,66px);margin:18px 0;line-height:1.3}header p,.summary p,.blocks p{font-size:14px;line-height:2.1;color:var(--muted)}.summary{margin:38px 0;padding:22px;border-inline-start:2px solid var(--gold);background:rgba(255,255,255,.03)}.summary strong{color:var(--gold-light)}.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.blocks section{padding:22px;border:1px solid var(--line)}.blocks h2{font-size:20px}.topic-questions{margin-top:28px;padding:22px;border:1px solid var(--line);background:rgba(255,255,255,.025)}.topic-questions h2{font-size:22px}.topic-questions h3{font-size:16px;color:var(--gold-light);margin-top:22px}.topic-questions p{font-size:13px;line-height:2;color:var(--muted)}.disclaimer{margin-top:35px;color:var(--muted-2);font-size:11px}
+.topic-page{min-height:80vh;padding:142px 24px 80px;background:radial-gradient(ellipse at 78% 3%,rgba(27,76,88,.2),transparent 42%),#07111b;color:#edf4f3}
+.topic-shell{max-width:1080px;margin:auto}
+.breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:11px;color:#81949e;margin-bottom:38px}
+.breadcrumbs a{color:#d7b778;text-decoration:none}
+.topic-hero{padding:0 0 42px;border-bottom:1px solid rgba(151,180,189,.16)}
+.eyebrow{display:block;color:#d7b778;font-size:9px;font-weight:700;letter-spacing:2px}
+.topic-hero h1{font:500 clamp(38px,6vw,66px)/1.25 var(--serif);margin:15px 0}
+.topic-hero>p{max-width:760px;color:#b4c2c8;font-size:14px;line-height:2.1;margin:0}
+.hero-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:30px;color:#78909a;font:9px/1.5 var(--font-mono,monospace);letter-spacing:1px}
+.live-panel,.coverage-section,.drivers-section,.framework-section,.faq-section{padding:48px 0;border-bottom:1px solid rgba(151,180,189,.13)}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:16px}
+.section-heading h2{font:500 clamp(25px,3.8vw,36px)/1.35 var(--serif);margin:9px 0 0}
+.data-source{color:#82d8ce;font-size:10px}
+.section-intro{max-width:790px;color:#9fb0b8;font-size:12px;line-height:2;margin:0 0 22px}
+.instrument-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.instrument-card{min-width:0;padding:14px;border:1px solid rgba(151,180,189,.17);background:rgba(15,35,48,.65);display:flex;flex-direction:column;gap:6px}
+.instrument-card>span{font:700 10px/1.3 var(--font-mono,monospace);color:#83d9d0}
+.instrument-card strong{font-size:11px;color:#e8f0ee;font-weight:600}
+.instrument-card small{font:9px/1.5 var(--font-mono,monospace);color:#80959e;overflow-wrap:anywhere}
+.chart-frame{border:1px solid rgba(151,180,189,.18);background:#091722;padding:12px}
+.chart-toolbar{display:flex;justify-content:space-between;gap:10px;padding:4px 4px 12px;color:#9cb0b8;font:9px/1.5 var(--font-mono,monospace);letter-spacing:1px}
+.chart-mount{min-height:470px;width:100%;overflow:hidden}
+.chart-placeholder{min-height:470px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px;color:#9fb0b8}
+.chart-placeholder>span{font:700 9px/1.3 var(--font-mono,monospace);letter-spacing:2px;color:#80d8cf}
+.chart-placeholder strong{font-size:18px;color:#edf4f3}
+.chart-placeholder p{font-size:11px;line-height:1.9;max-width:430px}
+.chart-placeholder button{padding:12px 20px;border:1px solid rgba(128,216,207,.5);background:rgba(32,117,117,.16);color:#dff8f3;font:600 11px/1.4 var(--sans,system-ui);cursor:pointer}
+.chart-placeholder button:hover{background:rgba(32,117,117,.3)}
+.chart-placeholder button:disabled{opacity:.6;cursor:wait}
+.tradingview-widget-container{width:100%;height:470px;min-height:470px}
+.tradingview-widget-container__widget{width:100%;height:470px;min-height:470px}
+.chart-fallback{padding:35px;color:#c5d3d6;font-size:12px;line-height:2}
+.chart-attribution{display:flex;justify-content:space-between;gap:12px;padding:10px 3px 0;color:#82959e;font-size:9px}
+.chart-attribution a{color:#83d9d0;text-decoration:none}
+.data-caveat{margin:13px 0 0;color:#82959e;font-size:10px;line-height:1.9}
+.metrics-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.metric-card{padding:16px;border:1px solid rgba(151,180,189,.15);background:rgba(255,255,255,.025)}
+.metric-card span,.driver-card>span{font:10px/1.3 var(--font-mono,monospace);color:#83d9d0}
+.metric-card p{margin:9px 0 0;color:#d4dfdf;font-size:11px;line-height:1.9}
+.drivers-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.driver-card{padding:21px;border:1px solid rgba(151,180,189,.15);background:linear-gradient(145deg,rgba(17,37,51,.7),rgba(8,20,30,.6))}
+.driver-card h3{margin:10px 0;color:#e6c88f;font:500 19px/1.5 var(--serif)}
+.driver-card p{margin:0;color:#aab9bf;font-size:12px;line-height:2}
+.research-steps{list-style:none;counter-reset:research;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;margin:0}
+.research-steps li{counter-increment:research;position:relative;padding:17px 17px 17px 52px;border:1px solid rgba(151,180,189,.15);color:#c4d0d2;font-size:12px;line-height:1.9}
+.research-steps li:before{content:counter(research,decimal-leading-zero);position:absolute;left:16px;top:17px;color:#d7b778;font:10px/1.5 var(--font-mono,monospace)}
+.faq-list{border-top:1px solid rgba(151,180,189,.15)}
+.faq-list details{border-bottom:1px solid rgba(151,180,189,.15);padding:17px 3px}
+.faq-list summary{cursor:pointer;color:#e4c78f;font-size:13px;line-height:1.8}
+.faq-list details p{max-width:850px;margin:12px 0 0;color:#aebdc2;font-size:12px;line-height:2}
+.next-steps{display:flex;align-items:end;justify-content:space-between;gap:30px;padding:45px 0 25px}
+.next-steps h2{font:500 clamp(23px,3.4vw,32px)/1.4 var(--serif);margin:9px 0}
+.next-steps p{max-width:600px;color:#9fb0b8;font-size:11px;line-height:1.9}
+.next-links{display:flex;flex-wrap:wrap;gap:10px}
+.next-links a{padding:11px 13px;border:1px solid rgba(215,183,120,.35);color:#e6c88f;text-decoration:none;font-size:10px;white-space:nowrap}
+.next-links a:hover{background:rgba(215,183,120,.09)}
+.disclaimer{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(151,180,189,.13);color:#778c96;font-size:10px;line-height:2}
+@media(max-width:850px){.instrument-grid,.metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.next-steps{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.topic-page{padding:120px 16px 55px}.breadcrumbs{margin-bottom:28px}.live-panel,.coverage-section,.drivers-section,.framework-section,.faq-section{padding:36px 0}.instrument-grid,.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.drivers-grid,.research-steps{grid-template-columns:1fr}.chart-frame{padding:8px}.chart-mount,.chart-placeholder,.tradingview-widget-container,.tradingview-widget-container__widget{min-height:390px;height:390px}.chart-attribution{flex-direction:column}.section-heading{align-items:flex-start;flex-direction:column;gap:8px}.next-links{width:100%}.next-links a{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.chart-placeholder button{transition:none}}
 </style>
