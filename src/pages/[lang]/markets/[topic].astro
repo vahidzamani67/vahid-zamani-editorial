@@ -36,6 +36,42 @@ const descriptions = {
 };
 const description = descriptions[topic];
 
+const heroVisuals = {
+  crypto: {
+    image: 'https://images.unsplash.com/photo-1646495859894-2717409cd306?auto=format&fit=crop&w=1800&q=82',
+    alt: fa ? 'چیدمان سکه‌های بیت‌کوین طلایی روی پس‌زمینه تیره' : 'Gold Bitcoin coins arranged on a dark surface',
+    credit: 'Vasilis Chatzopoulos',
+    source: 'https://unsplash.com/photos/a-pile-of-gold-bitcoins-sitting-on-top-of-a-table-hJobgJajpeE',
+    kicker: fa ? 'دارایی‌های دیجیتال' : 'DIGITAL ASSETS',
+    note: fa ? 'بازاری متصل؛ از نقدینگی تا شبکه' : 'A connected market, from liquidity to networks'
+  },
+  forex: {
+    image: 'https://images.unsplash.com/photo-1612178991541-b48cc8e92a4d?auto=format&fit=crop&w=1800&q=82',
+    alt: fa ? 'بررسی نرخ ارز روی تلفن همراه و لپ‌تاپ' : 'Currency quotes reviewed on a phone beside a laptop',
+    credit: 'Marga Santoso',
+    source: 'https://unsplash.com/photos/hand-pointing-at-smartphone-displaying-currency-quotes-OmPqCwX422Y',
+    kicker: fa ? 'بازار ارز جهانی' : 'GLOBAL FX',
+    note: fa ? 'جریان سرمایه در پیوند اقتصادها' : 'Capital flows across connected economies'
+  },
+  gold: {
+    image: 'https://images.unsplash.com/photo-1762463176350-baed663b310c?auto=format&fit=crop&w=1800&q=82',
+    alt: fa ? 'شمش‌های طلای خالص روی پس‌زمینه تیره' : 'Fine gold bullion bars on a dark background',
+    credit: 'Scottsdale Mint',
+    source: 'https://unsplash.com/photos/stack-of-100-troy-ounce-fine-gold-bars-Uy1lKj72gK4',
+    kicker: fa ? 'فلزات گران‌بها' : 'PRECIOUS METALS',
+    note: fa ? 'دارایی فیزیکی در برابر تغییرات اقتصاد' : 'Physical value through changing market cycles'
+  },
+  macro: {
+    image: 'https://images.unsplash.com/photo-1707271716471-163798847cc2?auto=format&fit=crop&w=1800&q=82',
+    alt: fa ? 'نمای افق منطقه مالی منهتن از روی آب' : 'Manhattan financial district skyline viewed across the water',
+    credit: 'Ash Coronado',
+    source: 'https://unsplash.com/photos/a-view-of-a-city-skyline-from-the-water-YY1DTmMF3KQ',
+    kicker: fa ? 'اقتصاد جهانی' : 'GLOBAL ECONOMY',
+    note: fa ? 'تصویر بزرگ‌تر پشت حرکت بازارها' : 'The bigger forces behind market moves'
+  }
+};
+const heroVisual = heroVisuals[topic];
+
 const marketConfig = {
   crypto: {
     chart: 'BINANCE:BTCUSDT',
@@ -160,6 +196,15 @@ const schema = {
         <h1>{title}</h1>
         <p>{description}</p>
         <div class="hero-meta"><span>VZ / MARKET INTELLIGENCE</span><span>{fa ? 'داده · زمینه · سناریو · ریسک' : 'DATA · CONTEXT · SCENARIOS · RISK'}</span></div>
+        <figure class="hero-visual">
+          <img src={heroVisual.image} alt={heroVisual.alt} loading="eager" fetchpriority="high" decoding="async" />
+          <div class="hero-visual-shade"></div>
+          <figcaption>
+            <div><span>{heroVisual.kicker}</span><strong>{heroVisual.note}</strong></div>
+            <a href={heroVisual.source} target="_blank" rel="noopener noreferrer">{fa ? 'عکس: ' : 'Photo: '}{heroVisual.credit} / Unsplash ↗</a>
+          </figcaption>
+          <span class="hero-visual-index">VZ / 0{['crypto','forex','gold','macro'].indexOf(topic)+1}</span>
+        </figure>
       </header>
 
       <section class="live-panel" aria-labelledby="live-title">
@@ -267,6 +312,17 @@ const schema = {
 .breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:11px;color:#81949e;margin-bottom:38px}
 .breadcrumbs a{color:#d7b778;text-decoration:none}
 .topic-hero{padding:0 0 42px;border-bottom:1px solid rgba(151,180,189,.16)}
+.hero-visual{position:relative;isolation:isolate;overflow:hidden;height:clamp(220px,34vw,390px);margin:34px 0 0;border:1px solid rgba(215,183,120,.28);background:#0a1721;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.hero-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;filter:saturate(.82) contrast(1.04);transform:scale(1.015);transition:transform 900ms cubic-bezier(.2,.7,.2,1),filter 700ms ease}
+.hero-visual:hover img{transform:scale(1.045);filter:saturate(1) contrast(1.06)}
+.hero-visual-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,13,21,.08) 15%,rgba(4,13,21,.12) 45%,rgba(4,13,21,.78) 100%),linear-gradient(0deg,rgba(4,13,21,.88),transparent 58%);pointer-events:none}
+.hero-visual figcaption{position:absolute;inset:auto 28px 25px;display:flex;align-items:end;justify-content:space-between;gap:18px;direction:inherit}
+.hero-visual figcaption div{display:grid;gap:8px}
+.hero-visual figcaption span{color:#e5c88f;font:700 9px/1.4 var(--font-mono,monospace);letter-spacing:2px}
+.hero-visual figcaption strong{color:#fff;font:500 clamp(16px,2.3vw,25px)/1.5 var(--serif);text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.hero-visual figcaption a{color:rgba(242,245,241,.72);font-size:9px;text-decoration:none;white-space:nowrap}
+.hero-visual figcaption a:hover{color:#e5c88f}
+.hero-visual-index{position:absolute;top:20px;inset-inline-end:22px;color:rgba(255,255,255,.76);font:10px/1.4 var(--font-mono,monospace);letter-spacing:2px;text-shadow:0 1px 12px #000}
 .eyebrow{display:block;color:#d7b778;font-size:9px;font-weight:700;letter-spacing:2px}
 .topic-hero h1{font:500 clamp(38px,6vw,66px)/1.25 var(--serif);margin:15px 0}
 .topic-hero>p{max-width:760px;color:#b4c2c8;font-size:14px;line-height:2.1;margin:0}
@@ -320,6 +376,6 @@ const schema = {
 .next-links a:hover{background:rgba(215,183,120,.09)}
 .disclaimer{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(151,180,189,.13);color:#778c96;font-size:10px;line-height:2}
 @media(max-width:850px){.instrument-grid,.metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.next-steps{align-items:flex-start;flex-direction:column}}
-@media(max-width:600px){.topic-page{padding:120px 16px 55px}.breadcrumbs{margin-bottom:28px}.live-panel,.coverage-section,.drivers-section,.framework-section,.faq-section{padding:36px 0}.instrument-grid,.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.drivers-grid,.research-steps{grid-template-columns:1fr}.chart-frame{padding:8px}.chart-mount,.chart-placeholder,.tradingview-widget-container,.tradingview-widget-container__widget{min-height:390px;height:390px}.chart-attribution{flex-direction:column}.section-heading{align-items:flex-start;flex-direction:column;gap:8px}.next-links{width:100%}.next-links a{white-space:normal}}
+@media(max-width:600px){.hero-visual{height:260px;margin-top:26px}.hero-visual-shade{background:linear-gradient(0deg,rgba(4,13,21,.9),rgba(4,13,21,.04) 85%)}.hero-visual figcaption{inset:auto 15px 16px;align-items:flex-start;flex-direction:column;gap:8px}.hero-visual figcaption a{font-size:8px}.hero-visual-index{top:13px;inset-inline-end:14px}.topic-page{padding:120px 16px 55px}.breadcrumbs{margin-bottom:28px}.live-panel,.coverage-section,.drivers-section,.framework-section,.faq-section{padding:36px 0}.instrument-grid,.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.drivers-grid,.research-steps{grid-template-columns:1fr}.chart-frame{padding:8px}.chart-mount,.chart-placeholder,.tradingview-widget-container,.tradingview-widget-container__widget{min-height:390px;height:390px}.chart-attribution{flex-direction:column}.section-heading{align-items:flex-start;flex-direction:column;gap:8px}.next-links{width:100%}.next-links a{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.chart-placeholder button{transition:none}}
 </style>
