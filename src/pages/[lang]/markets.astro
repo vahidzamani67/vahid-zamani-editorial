@@ -69,7 +69,7 @@ const copy = fa ? {
         <span class="count" id="market-report-count">{String(reports.length).padStart(2, '0')} {fa ? 'گزارش' : 'REPORTS'}</span>
       </div>
       {reports.length > 0 ? <div class="report-grid" id="market-report-grid">
-        {reports.map((item) => <a class="report-card" href={`/${lang}/market-report/?id=${item.id}`}>
+        {reports.slice(0, 3).map((item) => <a class="report-card" href={`/${lang}/market-report/?id=${item.id}`}>
           <div class="report-meta"><span>{item.asset}</span><span>{item.timeframe}</span><span>{item.bias}</span></div>
           <div class="report-date">{dateLabel(item)} · {copy.published}</div>
           <h3>{fa ? item.title_fa : item.title_en}</h3>
@@ -82,6 +82,9 @@ const copy = fa ? {
         <p>{copy.emptyText}</p>
         <a href={`/${lang}/#journal`}>{copy.journal} <span>↗</span></a>
       </div>}
+      <nav class="report-pagination" id="market-report-pagination" aria-label={fa ? 'صفحه‌بندی گزارش‌ها' : 'Report pagination'} hidden={reports.length <= 3}>
+        {Array.from({ length: Math.ceil(reports.length / 3) }, (_, index) => <button type="button" data-page={index} aria-current={index === 0 ? 'page' : undefined}>{index + 1}</button>)}
+      </nav>
       <div class="markets-links"><a href={`/${lang}/#journal`}>{copy.journal} ↗</a><a href={`/${lang}/`}>{copy.home} ↗</a></div>
       <p class="disclaimer">{copy.disclaimer}</p>
     </section>
@@ -90,6 +93,7 @@ const copy = fa ? {
 <script>
 const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
 const fa = location.pathname.split('/')[1] === 'fa';
+const PAGE_SIZE = 3;
 const fmtDate = value => {
   const date = new Date(value || '');
   return Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', {year:'numeric',month:'long',day:'numeric'}).format(date);
@@ -97,22 +101,37 @@ const fmtDate = value => {
 const make = (tag, cls, value) => { const el=document.createElement(tag); if(cls)el.className=cls; if(value!==undefined)el.textContent=value; return el; };
 fetch(CONTENT_API,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('API '+r.status);return r.json();}).then(payload=>{
  const reports=Array.isArray(payload.markets)?payload.markets:[];
- const grid=document.getElementById('market-report-grid'), empty=document.getElementById('market-empty-state'), count=document.getElementById('market-report-count');
+ const grid=document.getElementById('market-report-grid'), empty=document.getElementById('market-empty-state'), count=document.getElementById('market-report-count'), pagination=document.getElementById('market-report-pagination');
  if(!grid)return;
- grid.replaceChildren();
  count.textContent=String(reports.length).padStart(2,'0')+' '+(fa?'گزارش':'REPORTS');
- if(!reports.length){grid.hidden=true;if(empty)empty.hidden=false;return;}
+ if(!reports.length){grid.hidden=true;if(empty)empty.hidden=false;if(pagination)pagination.hidden=true;return;}
  if(empty)empty.hidden=true;grid.hidden=false;
- reports.forEach(item=>{
-  const card=make('a','report-card');
-  card.href='/'+location.pathname.split('/')[1]+'/market-report/?id='+encodeURIComponent(item.id);
-  const meta=make('div','report-meta');
-  [item.asset,item.timeframe,item.bias].filter(Boolean).forEach(value=>meta.append(make('span','',value)));
-  card.append(meta,make('div','report-date',fmtDate(item.published_at||item.created_at)+' · '+(fa?'گزارش منتشرشده':'PUBLISHED REPORT')));
-  card.append(make('h3','',fa?item.title_fa:item.title_en),make('p','',fa?item.summary_fa:item.summary_en));
-  const bottom=make('div','report-bottom');bottom.append(make('span','','VZ / MARKET NOTE'),make('span','',fa?'مشاهده تحلیل کامل':'READ FULL REPORT  ↗'));card.append(bottom);
-  grid.append(card);
- });
+ const renderPage = page => {
+  const pageCount=Math.ceil(reports.length/PAGE_SIZE);
+  const active=Math.max(0,Math.min(page,pageCount-1));
+  grid.replaceChildren();
+  reports.slice(active*PAGE_SIZE,(active+1)*PAGE_SIZE).forEach(item=>{
+   const card=make('a','report-card');
+   card.href='/'+location.pathname.split('/')[1]+'/market-report/?id='+encodeURIComponent(item.id);
+   const meta=make('div','report-meta');
+   [item.asset,item.timeframe,item.bias].filter(Boolean).forEach(value=>meta.append(make('span','',value)));
+   card.append(meta,make('div','report-date',fmtDate(item.published_at||item.created_at)+' · '+(fa?'گزارش منتشرشده':'PUBLISHED REPORT')));
+   card.append(make('h3','',fa?item.title_fa:item.title_en),make('p','',fa?item.summary_fa:item.summary_en));
+   const bottom=make('div','report-bottom');bottom.append(make('span','','VZ / MARKET NOTE'),make('span','',fa?'مشاهده تحلیل کامل':'READ FULL REPORT  ↗'));card.append(bottom);
+   grid.append(card);
+  });
+  if(pagination){
+   pagination.replaceChildren();
+   for(let i=0;i<pageCount;i++){
+    const button=make('button','',String(i+1));button.type='button';button.setAttribute('aria-label',(fa?'صفحه ':'Page ')+(i+1));
+    button.style.cssText='min-width:38px;height:38px;padding:0 12px;border:1px solid rgba(215,183,120,.35);background:'+(i===active?'#d7b778':'transparent')+';color:'+(i===active?'#07111b':'#e5c78f')+';font:inherit;cursor:pointer';
+    if(i===active){button.setAttribute('aria-current','page');button.disabled=true;}
+    button.addEventListener('click',()=>renderPage(i));pagination.append(button);
+   }
+   pagination.hidden=pageCount<=1;
+  }
+ };
+ renderPage(0);
 }).catch(error=>console.warn('Live market reports could not be refreshed:',error));
 </script>
 
@@ -144,6 +163,7 @@ fetch(CONTENT_API,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('API '+r
 .empty-state p{max-width:520px;margin:0 auto;color:var(--muted);font-size:12px;line-height:2}
 .empty-state a,.markets-links a{display:inline-flex;gap:10px;color:var(--gold-light);font-size:11px;margin-top:22px}
 .markets-links{display:flex;gap:25px;flex-wrap:wrap;margin-top:25px}
+.report-pagination{display:flex;justify-content:center;gap:8px;margin-top:28px;flex-wrap:wrap}
 .disclaimer{color:var(--muted-2);font-size:10px;line-height:1.9;margin-top:35px}
 @media(max-width:650px){.markets-hero{padding:145px 0 55px}.reports{padding-top:55px}.report-grid{grid-template-columns:1fr}.report-card{padding:23px}.section-head{align-items:start;flex-direction:column}}
 
