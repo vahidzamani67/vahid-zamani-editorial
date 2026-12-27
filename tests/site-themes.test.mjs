@@ -35,7 +35,7 @@ test('standalone VIP exposes the same four themes and shares saved preference', 
 function themeTokens(source, theme) {
   const block = source.match(new RegExp(`:root\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`))?.[1];
   assert.ok(block, `missing theme block: ${theme}`);
-  return Object.fromEntries([...block.matchAll(/--([a-z0-9-]+)\\s*:\\s*(#[0-9a-f]{6})/gi)].map((match) => [match[1], match[2]]));
+  return Object.fromEntries([...block.matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-f]{6})/gi)].map((match) => [match[1], match[2]]));
 }
 function contrastRatio(foreground, background) {
   const luminance = (hex) => {
