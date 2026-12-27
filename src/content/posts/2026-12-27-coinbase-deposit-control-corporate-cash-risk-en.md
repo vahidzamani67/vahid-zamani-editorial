@@ -5,7 +5,7 @@ date: 2026-12-27
 lang: en
 category: crypto
 featured: false
-draft: false
+draft: true
 author: Vahid Zamani
 slug: coinbase-deposit-control-corporate-cash-risk
 ---
