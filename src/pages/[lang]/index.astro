@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import MarketGlobe from '../../components/three/MarketGlobe.astro';
 import MarketTicker from '../../components/market/MarketTicker.astro';
+import AstronautOutro from '../../components/home/AstronautOutro.astro';
 import '../../styles/market-observatory.css';
 import { getCollection } from 'astro:content';
 
@@ -160,6 +161,7 @@ const optimizeCoverImage = (value) => {
     </section>
     <section class="shell contact-section" id="markets"><div><div class="section-kicker">{fa ? 'در تماس باشیم' : 'CONTINUE THE CONVERSATION'}</div><h2>{fa ? 'برای گفت‌وگو و همکاری' : 'Let’s connect.'}</h2><p>{fa ? 'برای پیشنهاد موضوع، گفت‌وگو یا همکاری پیام بفرستید.' : 'For editorial ideas, conversations or collaboration, get in touch.'}</p></div><a class="contact-large" href="mailto:vahidzamani198867@gmail.com">{fa ? 'ارسال ایمیل' : 'Send an email'} <span>↗</span></a></section>
 
+  <AstronautOutro lang={lang} />
   </main>
 
 <script>
