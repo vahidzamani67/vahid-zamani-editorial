@@ -7,20 +7,20 @@
 }
 :root[data-theme="editorial-bold"] {
  color-scheme:dark; --bg:#121011; --bg-2:#1A1517; --panel:rgba(28,24,26,.045); --panel-2:rgba(28,24,26,.075);
- --line:rgba(200,75,92,.24); --line-soft:rgba(244,240,237,.10); --gold:#C84B5C; --gold-soft:#F08A96; --gold-deep:#7C2937;
+ --line:rgba(200,75,92,.24); --line-soft:rgba(244,240,237,.10); --gold:#D45A6B; --gold-soft:#F08A96; --gold-deep:#7C2937;
  --neon:#E27A86; --blue:#9CAEFF; --danger:#D9534F; --up:#4EA885; --text:#F4F0ED; --muted:#B5AEB0; --muted-2:#887F82;
  --accent-rgb:200,75,92; --blue-rgb:156,174,255; --glow-gold:0 0 0 1px rgba(200,75,92,.28),0 18px 50px -18px rgba(200,75,92,.30);
 }
 :root[data-theme="swiss-minimal"] {
  color-scheme:light; --bg:#EAE8E4; --bg-2:#DFDDD7; --panel:rgba(246,245,242,.72); --panel-2:rgba(246,245,242,.92);
- --line:rgba(23,25,28,.16); --line-soft:rgba(23,25,28,.09); --gold:#1D4ED8; --gold-soft:#315FE8; --gold-deep:#173DAA;
- --neon:#315FE8; --blue:#4F8CFF; --danger:#DC2626; --up:#059669; --text:#17191C; --muted:#585F6B; --muted-2:#727986;
+ --line:rgba(23,25,28,.16); --line-soft:rgba(23,25,28,.09); --gold:#1D4ED8; --gold-soft:#2D55D7; --gold-deep:#173DAA;
+ --neon:#2D55D7; --blue:#46618E; --danger:#B91C1C; --up:#036B4F; --text:#17191C; --muted:#585F6B; --muted-2:#5F6672;
  --accent-rgb:29,78,216; --blue-rgb:79,140,255; --glow-gold:0 0 0 1px rgba(29,78,216,.16),0 18px 50px -18px rgba(29,78,216,.18);
 }
 :root[data-theme="warm-luxury"] {
  color-scheme:dark; --bg:#140E0B; --bg-2:#201611; --panel:rgba(33,24,19,.045); --panel-2:rgba(33,24,19,.075);
  --line:rgba(201,122,74,.24); --line-soft:rgba(247,241,235,.10); --gold:#C97A4A; --gold-soft:#E1A174; --gold-deep:#78442B;
- --neon:#E1A174; --blue:#A4B5D9; --danger:#E06C75; --up:#52B788; --text:#F7F1EB; --muted:#B7A89D; --muted-2:#88776D;
+ --neon:#E1A174; --blue:#A4B5D9; --danger:#E06C75; --up:#52B788; --text:#F7F1EB; --muted:#B7A89D; --muted-2:#8C7B71;
  --accent-rgb:201,122,74; --blue-rgb:164,181,217; --glow-gold:0 0 0 1px rgba(201,122,74,.28),0 18px 50px -18px rgba(201,122,74,.30);
 }
 .vip-theme-picker{display:flex;align-items:center;flex:0 0 auto}
