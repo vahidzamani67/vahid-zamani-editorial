@@ -11,8 +11,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -38,9 +38,11 @@ jobs:
                       bad.append(f'{path}: possible UTF-8 mojibake')
           if bad:
               print('Persian encoding validation failed:')
-              print('\n'.join(bad))
+              print('\\n'.join(bad))
               raise SystemExit(1)
           print('Persian source encoding validation passed.')
           PY
       - run: npm ci
       - run: npm run build
+      - name: Report static build asset sizes
+        run: node scripts/report-build-metrics.mjs
