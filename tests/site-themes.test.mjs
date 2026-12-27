@@ -67,3 +67,24 @@ test('shared editorial surfaces consume theme tokens across the main site', () =
     ':root[data-theme] .market-report-card',
   ]) assert.ok(css.includes(selector), `missing theme surface rule: ${selector}`);
 });
+
+
+test('theme action foreground colors meet WCAG AA against each palette accent', () => {
+  for (const theme of themes) {
+    const main = themeTokens(css, theme);
+    assert.ok(contrastRatio(main['accent-ink'], main.gold) >= 4.5, `${theme} primary action text fails WCAG AA`);
+    const vip = themeTokens(vipCss, theme);
+    assert.ok(contrastRatio(vip['accent-ink'], vip.gold) >= 4.5, `VIP ${theme} primary action text fails WCAG AA`);
+  }
+});
+test('VIP theme selection changes the major interface surfaces', () => {
+  for (const selector of [
+    ':root[data-theme] header.nav.solid',
+    ':root[data-theme] .vip-theme-picker select',
+    ':root[data-theme] .btn.primary',
+    ':root[data-theme] .card',
+    ':root[data-theme] .vip-live-section',
+    ':root[data-theme] .vip-live-panel',
+    ':root[data-theme] .vip-live-asset',
+  ]) assert.ok(vipCss.includes(selector), `missing VIP theme surface: ${selector}`);
+});
