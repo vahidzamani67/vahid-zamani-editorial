@@ -55,3 +55,15 @@ test('all theme text and semantic accent tokens meet WCAG AA contrast on their b
     for (const token of vipTokens) assert.ok(contrastRatio(vip[token], vip.bg) >= 4.5, `VIP ${theme} --${token} fails WCAG AA`);
   }
 });
+
+test('shared editorial surfaces consume theme tokens across the main site', () => {
+  for (const selector of [
+    ':root[data-theme] .hero:after',
+    ':root[data-theme] .ticker',
+    ':root[data-theme] .featured',
+    ':root[data-theme] .article-card',
+    ':root[data-theme] .about-band',
+    ':root[data-theme] .market-report-page',
+    ':root[data-theme] .market-report-card',
+  ]) assert.ok(css.includes(selector), `missing theme surface rule: ${selector}`);
+});
