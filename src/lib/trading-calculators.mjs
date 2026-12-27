@@ -173,6 +173,50 @@ export function calculateRequiredMargin({ entryPrice, quantity, leverage, contra
 }
 
 /**
+ * Simplified isolated-margin liquidation estimate for a linear contract.
+ * Requires the applicable maintenance-margin rate. Excludes fees, funding,
+ * tier changes, cross collateral and exchange-specific liquidation rules.
+ */
+export function calculateLinearLiquidationPrice({
+  side,
+  entryPrice,
+  leverage,
+  maintenanceMarginRate,
+  extraMarginPerUnit = 0,
+}) {
+  const direction = sideValue(side);
+  positive("entryPrice", entryPrice);
+  positive("leverage", leverage);
+  if (leverage < 1) throw new RangeError("leverage must be at least 1.");
+  nonNegative("maintenanceMarginRate", maintenanceMarginRate);
+  if (maintenanceMarginRate >= 1) {
+    throw new RangeError("maintenanceMarginRate must be less than 1.");
+  }
+  nonNegative("extraMarginPerUnit", extraMarginPerUnit);
+
+  const numerator = direction === 1
+    ? entryPrice * (1 - 1 / leverage) - extraMarginPerUnit
+    : entryPrice * (1 + 1 / leverage) + extraMarginPerUnit;
+  const denominator = direction === 1
+    ? 1 - maintenanceMarginRate
+    : 1 + maintenanceMarginRate;
+  const liquidationPrice = numerator / denominator;
+  positive("liquidationPrice", liquidationPrice);
+
+  if (direction === 1 && liquidationPrice >= entryPrice) {
+    throw new RangeError("The assumptions do not produce a valid long liquidation price.");
+  }
+  if (direction === -1 && liquidationPrice <= entryPrice) {
+    throw new RangeError("The assumptions do not produce a valid short liquidation price.");
+  }
+
+  return {
+    liquidationPrice,
+    assumptions: "Simplified isolated linear estimate; verify exchange maintenance tiers, fees and funding.",
+  };
+}
+
+/**
  * Calculate pip value in the account currency.
  * quoteToAccountRate converts one unit of the pair's quote currency into account currency.
  * Supply 1 only when the account currency is the pair's quote currency.
@@ -223,4 +267,47 @@ export function calculateDcaAverage({ positions }) {
   }
 
   return { totalQuantity, totalCost, averagePrice: totalCost / totalQuantity };
+}
+
+/**
+ * Calculate compounded growth with optional end- or beginning-of-period contributions.
+ * ratePerPeriod is a decimal (0.01 = 1% per period); periods must be a non-negative integer.
+ */
+export function calculateCompoundGrowth({
+  principal,
+  contributionPerPeriod = 0,
+  ratePerPeriod,
+  periods,
+  contributionTiming = "end",
+}) {
+  positive("principal", principal);
+  nonNegative("contributionPerPeriod", contributionPerPeriod);
+  if (!Number.isFinite(ratePerPeriod) || ratePerPeriod <= -1) {
+    throw new RangeError("ratePerPeriod must be finite and greater than -1.");
+  }
+  if (!Number.isInteger(periods) || periods < 0) {
+    throw new RangeError("periods must be a non-negative integer.");
+  }
+  if (contributionTiming !== "end" && contributionTiming !== "beginning") {
+    throw new TypeError('contributionTiming must be "end" or "beginning".');
+  }
+
+  const factor = (1 + ratePerPeriod) ** periods;
+  const contributionFactor = ratePerPeriod === 0
+    ? periods
+    : ((factor - 1) / ratePerPeriod) * (contributionTiming === "beginning" ? 1 + ratePerPeriod : 1);
+  const futureValue = principal * factor + contributionPerPeriod * contributionFactor;
+  const totalContributions = principal + contributionPerPeriod * periods;
+
+  if (![factor, futureValue, totalContributions].every(Number.isFinite)) {
+    throw new RangeError("Compound-growth result exceeds the supported numeric range.");
+  }
+
+  return {
+    futureValue,
+    totalContributions,
+    growth: futureValue - totalContributions,
+    periods,
+    contributionTiming,
+  };
 }

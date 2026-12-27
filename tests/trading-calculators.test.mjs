@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateAtrPercent,
+  calculateCompoundGrowth,
   calculateDcaAverage,
   calculateForexPipValue,
+  calculateLinearLiquidationPrice,
   calculateLinearPnl,
   calculateLinearPositionSize,
   calculateRequiredMargin,
@@ -14,12 +16,8 @@ const approx = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-
 
 test("linear position size respects risk budget and quantity step", () => {
   const result = calculateLinearPositionSize({
-    side: "long",
-    riskAmount: 100,
-    entryPrice: 100,
-    stopPrice: 90,
-    quantityStep: 0.3,
-    leverage: 5,
+    side: "long", riskAmount: 100, entryPrice: 100, stopPrice: 90,
+    quantityStep: 0.3, leverage: 5,
   });
   approx(result.quantity, 9.9);
   approx(result.estimatedRisk, 99);
@@ -57,13 +55,8 @@ test("risk/reward handles long and short scenarios", () => {
 
 test("linear PnL includes entry/exit fees and funding", () => {
   const result = calculateLinearPnl({
-    side: "long",
-    entryPrice: 100,
-    exitPrice: 110,
-    quantity: 2,
-    entryFeeRate: 0.001,
-    exitFeeRate: 0.001,
-    fundingCost: 0.1,
+    side: "long", entryPrice: 100, exitPrice: 110, quantity: 2,
+    entryFeeRate: 0.001, exitFeeRate: 0.001, fundingCost: 0.1,
   });
   approx(result.grossPnl, 20);
   approx(result.fees, 0.42);
@@ -84,6 +77,20 @@ test("required margin is a simplified notional/leverage calculation", () => {
   }), { notional: 200, requiredMargin: 40 });
 });
 
+test("isolated liquidation estimate requires maintenance margin assumptions", () => {
+  const long = calculateLinearLiquidationPrice({
+    side: "long", entryPrice: 100, leverage: 5, maintenanceMarginRate: 0.005,
+  });
+  const short = calculateLinearLiquidationPrice({
+    side: "short", entryPrice: 100, leverage: 5, maintenanceMarginRate: 0.005,
+  });
+  approx(long.liquidationPrice, 80 / 0.995);
+  approx(short.liquidationPrice, 120 / 1.005);
+  assert.throws(() => calculateLinearLiquidationPrice({
+    side: "long", entryPrice: 100, leverage: 5,
+  }), /maintenanceMarginRate/);
+});
+
 test("forex pip value requires explicit quote-to-account conversion", () => {
   assert.deepEqual(calculateForexPipValue({
     lots: 1, lotSize: 100_000, pipSize: 0.0001, quoteToAccountRate: 1.2,
@@ -102,6 +109,23 @@ test("ATR percentage and DCA weighted average are deterministic", () => {
   approx(result.averagePrice, 86.6666666667);
 });
 
+test("compound growth handles periodic contributions and zero return", () => {
+  const end = calculateCompoundGrowth({
+    principal: 1000, contributionPerPeriod: 100, ratePerPeriod: 0.01, periods: 12,
+  });
+  const beginning = calculateCompoundGrowth({
+    principal: 1000, contributionPerPeriod: 100, ratePerPeriod: 0.01,
+    periods: 12, contributionTiming: "beginning",
+  });
+  approx(end.futureValue, 1000 * (1.01 ** 12) + 100 * (((1.01 ** 12) - 1) / 0.01));
+  approx(beginning.futureValue, end.futureValue + 100 * (((1.01 ** 12) - 1) / 0.01) * 0.01);
+  const zero = calculateCompoundGrowth({
+    principal: 1000, contributionPerPeriod: 100, ratePerPeriod: 0, periods: 12,
+  });
+  assert.equal(zero.futureValue, 2200);
+  assert.equal(zero.growth, 0);
+});
+
 test("invalid inputs fail rather than returning misleading calculations", () => {
   assert.throws(() => calculateLinearPnl({
     side: "long", entryPrice: 10, exitPrice: 11, quantity: 1, entryFeeRate: -0.1,
@@ -113,4 +137,7 @@ test("invalid inputs fail rather than returning misleading calculations", () => 
   assert.throws(() => calculateRequiredMargin({
     entryPrice: 100, quantity: 1, leverage: 0,
   }), /leverage/);
+  assert.throws(() => calculateCompoundGrowth({
+    principal: 100, ratePerPeriod: -1, periods: 12,
+  }), /greater than -1/);
 });
