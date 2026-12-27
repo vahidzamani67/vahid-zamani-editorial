@@ -31,3 +31,27 @@ test('standalone VIP exposes the same four themes and shares saved preference', 
   assert.ok(vipJs.includes("localStorage.getItem(key)"));
   assert.ok(vipJs.includes("localStorage.setItem(key, next)"));
 });
+
+function themeTokens(source, theme) {
+  const block = source.match(new RegExp(`:root\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`))?.[1];
+  assert.ok(block, `missing theme block: ${theme}`);
+  return Object.fromEntries([...block.matchAll(/--([a-z0-9-]+)\\s*:\\s*(#[0-9a-f]{6})/gi)].map((match) => [match[1], match[2]]));
+}
+function contrastRatio(foreground, background) {
+  const luminance = (hex) => {
+    const channels = hex.match(/[a-f0-9]{2}/gi).map((part) => parseInt(part, 16) / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const a = luminance(foreground), b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+test('all theme text and semantic accent tokens meet WCAG AA contrast on their base surface', () => {
+  const mainTokens = ['ink', 'muted', 'muted-2', 'gold', 'gold-light', 'cyan', 'market-up', 'market-down'];
+  const vipTokens = ['text', 'muted', 'muted-2', 'gold', 'gold-soft', 'neon', 'blue', 'danger', 'up'];
+  for (const theme of themes) {
+    const main = themeTokens(css, theme);
+    for (const token of mainTokens) assert.ok(contrastRatio(main[token], main.bg) >= 4.5, `${theme} --${token} fails WCAG AA`);
+    const vip = themeTokens(vipCss, theme);
+    for (const token of vipTokens) assert.ok(contrastRatio(vip[token], vip.bg) >= 4.5, `VIP ${theme} --${token} fails WCAG AA`);
+  }
+});
