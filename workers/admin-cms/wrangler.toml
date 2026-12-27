@@ -1,0 +1,8 @@
+name = "vahid-editorial-admin"
+main = "worker.js"
+compatibility_date = "2026-12-17"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vahid-editorial-admin"
+database_id = "ed083157-5fe1-4d54-a1aa-11389cb36051"
