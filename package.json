@@ -4,8 +4,9 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/sync-admin-content.mjs && node scripts/sync-academy-artifact.mjs",
+    "prebuild": "node --test tests/externalize-vip-three.test.mjs && node scripts/sync-admin-content.mjs && node scripts/sync-academy-artifact.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/externalize-vip-three.mjs",
     "preview": "astro preview"
   },
   "dependencies": {

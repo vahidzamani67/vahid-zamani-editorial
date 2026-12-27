@@ -10,3 +10,6 @@
 
 /images/*
   Cache-Control: public, max-age=604800
+
+/vip/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
