@@ -45,14 +45,28 @@ function contrastRatio(foreground, background) {
   const a = luminance(foreground), b = luminance(background);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
-test('all theme text and semantic accent tokens meet WCAG AA contrast on their base surface', () => {
+function compositeRgba(background, rgba) {
+  const values = rgba.match(/[\\d.]+/g).map(Number);
+  const base = background.match(/[a-f0-9]{2}/gi).map((part) => parseInt(part, 16));
+  const [r, g, b, alpha] = values;
+  return '#' + [r, g, b].map((value, index) => Math.round(base[index] * (1 - alpha) + value * alpha).toString(16).padStart(2, '0')).join('');
+}
+test('all theme text and semantic accent tokens meet WCAG AA on base and card surfaces', () => {
   const mainTokens = ['ink', 'muted', 'muted-2', 'gold', 'gold-light', 'cyan', 'market-up', 'market-down'];
   const vipTokens = ['text', 'muted', 'muted-2', 'gold', 'gold-soft', 'neon', 'blue', 'danger', 'up'];
   for (const theme of themes) {
     const main = themeTokens(css, theme);
-    for (const token of mainTokens) assert.ok(contrastRatio(main[token], main.bg) >= 4.5, `${theme} --${token} fails WCAG AA`);
+    for (const surface of [main.bg, main['panel-solid']]) {
+      for (const token of mainTokens) assert.ok(contrastRatio(main[token], surface) >= 4.5, `${theme} --${token} fails WCAG AA on ${surface}`);
+    }
     const vip = themeTokens(vipCss, theme);
-    for (const token of vipTokens) assert.ok(contrastRatio(vip[token], vip.bg) >= 4.5, `VIP ${theme} --${token} fails WCAG AA`);
+    const vipBlock = vipCss.match(new RegExp(`:root\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`))?.[1];
+    const panelDeclaration = vipBlock?.match(/--panel-2\\s*:\\s*([^;]+)/)?.[1];
+    assert.ok(panelDeclaration, `VIP ${theme} is missing --panel-2`);
+    const vipPanel = compositeRgba(vip.bg, panelDeclaration);
+    for (const surface of [vip.bg, vipPanel]) {
+      for (const token of vipTokens) assert.ok(contrastRatio(vip[token], surface) >= 4.5, `VIP ${theme} --${token} fails WCAG AA on ${surface}`);
+    }
   }
 });
 
