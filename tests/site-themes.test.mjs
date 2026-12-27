@@ -52,8 +52,8 @@ function compositeRgba(background, rgba) {
   return '#' + [r, g, b].map((value, index) => Math.round(base[index] * (1 - alpha) + value * alpha).toString(16).padStart(2, '0')).join('');
 }
 test('all theme text and semantic accent tokens meet WCAG AA on base and card surfaces', () => {
-  const mainTokens = ['ink', 'muted', 'muted-2', 'gold', 'gold-light', 'cyan', 'market-up', 'market-down'];
-  const vipTokens = ['text', 'muted', 'muted-2', 'gold', 'gold-soft', 'neon', 'blue', 'danger', 'up'];
+  const mainTokens = ['ink', 'muted', 'muted-2', 'gold-light', 'cyan', 'market-up', 'market-down'];
+  const vipTokens = ['text', 'muted', 'muted-2', 'gold-soft', 'neon', 'blue', 'danger', 'up'];
   for (const theme of themes) {
     const main = themeTokens(css, theme);
     for (const surface of [main.bg, main['panel-solid']]) {
@@ -101,4 +101,16 @@ test('VIP theme selection changes the major interface surfaces', () => {
     ':root[data-theme] .vip-live-panel',
     ':root[data-theme] .vip-live-asset',
   ]) assert.ok(vipCss.includes(selector), `missing VIP theme surface: ${selector}`);
+});
+
+
+test('source accent colors remain readable as buttons while small accent labels use lighter tints', () => {
+  for (const theme of themes) {
+    const main = themeTokens(css, theme);
+    assert.ok(contrastRatio(main['accent-ink'], main.gold) >= 4.5, `${theme} button text fails WCAG AA on accent`);
+    assert.ok(contrastRatio(main['gold-light'], main.bg) >= 4.5, `${theme} accent text fails WCAG AA`);
+    const vip = themeTokens(vipCss, theme);
+    assert.ok(contrastRatio(vip['accent-ink'], vip.gold) >= 4.5, `VIP ${theme} button text fails WCAG AA on accent`);
+    assert.ok(contrastRatio(vip['gold-soft'], vip.bg) >= 4.5, `VIP ${theme} accent text fails WCAG AA`);
+  }
 });

@@ -45,7 +45,7 @@
 :root[data-theme="swiss-minimal"] .market-signal-top strong { color:var(--ink); }
 :root[data-theme="swiss-minimal"] .market-signal-card { background:rgba(23,25,28,.035); border-color:var(--line); }
 :root[data-theme="swiss-minimal"] .market-signal-price { color:var(--muted); }
-:root[data-theme="swiss-minimal"] .market-signal-levels dd { color:var(--gold); }
+:root[data-theme="swiss-minimal"] .market-signal-levels dd { color:var(--gold-light); }
 @media(max-width:600px) { .theme-picker-select { max-width:116px; padding:8px 9px; font-size:9px; } }
 
 /* Theme-aware shared surfaces. The hero remains cinematic; its overlay and editorial surfaces follow the selected palette. */
@@ -78,7 +78,7 @@
 :root[data-theme] .ticker-items { color:var(--muted); }
 :root[data-theme] .featured { background:linear-gradient(120deg,var(--panel-solid),var(--bg-soft)); border-color:var(--line); }
 :root[data-theme] .article-card { background:linear-gradient(145deg,var(--panel),var(--panel-solid)); border-color:var(--line); }
-:root[data-theme] .article-card:hover { background:var(--panel-solid); border-color:var(--gold); }
+:root[data-theme] .article-card:hover { background:var(--panel-solid); border-color:var(--gold-light); }
 :root[data-theme] .about-band {
   background-image:linear-gradient(110deg,var(--about-overlay-start),var(--about-overlay-end)),
     url('https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=70');
@@ -107,7 +107,7 @@
 :root[data-theme] .market-report-card p,
 :root[data-theme] .market-signal-price { color:var(--muted); }
 :root[data-theme] .market-signal-card { background:var(--panel); border-color:var(--line); }
-:root[data-theme] .market-signal-levels dd { color:var(--gold); }
+:root[data-theme] .market-signal-levels dd { color:var(--gold-light); }
 :root[data-theme="swiss-minimal"] .about-copy { color:var(--muted); }
 :root[data-theme="swiss-minimal"] .principles span { color:var(--ink); border-color:var(--line); }
 
@@ -115,4 +115,14 @@
 /* VZ_THEME_PARITY_PATCH_20261227: accessible theme controls and primary actions. */
 :root[data-theme] .theme-picker-select { background:var(--panel-solid); color:var(--ink); border-color:var(--line); }
 :root[data-theme] .hero-primary,
-:root[data-theme] .contact-pill { background:var(--gold); color:var(--accent-ink); border-color:var(--gold); }
+:root[data-theme] .contact-pill { background:var(--gold); color:var(--accent-ink); border-color:var(--gold-light); }
+
+
+/* VZ_THEME_TEXT_CONTRAST_20261227: accessible text tints; keep the exact palette accent for fills and decoration. */
+:root[data-theme] .panel-link span:last-child,
+:root[data-theme] .ticker-label,
+:root[data-theme] .section-kicker,
+:root[data-theme] .meta,
+:root[data-theme] .academy-nav-link,
+:root[data-theme] .contact-large,
+:root[data-theme] .market-signal-levels dd { color:var(--gold-light); }

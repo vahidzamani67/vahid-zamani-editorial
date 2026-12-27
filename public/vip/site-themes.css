@@ -50,9 +50,9 @@
 :root[data-theme] .vip-theme-picker select { background:var(--bg-2); color:var(--text); border-color:var(--line); }
 :root[data-theme] .vip-theme-picker option { background:var(--bg-2); color:var(--text); }
 :root[data-theme] .btn { background:var(--panel); color:var(--text); border-color:var(--line); }
-:root[data-theme] .btn.primary { background:var(--gold); color:var(--accent-ink); border-color:var(--gold); }
+:root[data-theme] .btn.primary { background:var(--gold); color:var(--accent-ink); border-color:var(--gold-soft); }
 :root[data-theme] .btn.ghost,
-:root[data-theme] .chip { background:var(--panel); color:var(--gold); border-color:var(--line); }
+:root[data-theme] .chip { background:var(--panel); color:var(--gold-soft); border-color:var(--line); }
 :root[data-theme] .card,
 :root[data-theme] .eq-wrap,
 :root[data-theme] .table-wrap,
@@ -71,7 +71,7 @@
 :root[data-theme] .vip-live-signal { background:var(--panel); border-color:var(--line); color:var(--text); }
 :root[data-theme] .vip-live-kicker,
 :root[data-theme] .vip-live-panel-head span,
-:root[data-theme] .vip-live-alert-title { color:var(--gold); }
+:root[data-theme] .vip-live-alert-title { color:var(--gold-soft); }
 :root[data-theme] .vip-live-heading h2,
 :root[data-theme] .vip-live-panel-head h3,
 :root[data-theme] .vip-live-price,
@@ -105,3 +105,14 @@
 :root[data-theme="swiss-minimal"] header.nav.solid .brand,
 :root[data-theme="swiss-minimal"] header.nav.solid .nav-links,
 :root[data-theme="swiss-minimal"] header.nav.solid .nav-links a { color:var(--text); }
+
+
+/* VZ_THEME_TEXT_CONTRAST_20261227: use accessible accent tints for normal-size labels and links. */
+:root[data-theme] .kicker,
+:root[data-theme] .note .date,
+:root[data-theme] .rule .n,
+:root[data-theme] footer h5,
+:root[data-theme] .vip-live-kicker,
+:root[data-theme] .vip-live-panel-head span,
+:root[data-theme] .vip-live-alert-title,
+:root[data-theme] .chip { color:var(--gold-soft); }
