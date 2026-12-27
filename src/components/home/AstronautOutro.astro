@@ -118,10 +118,10 @@ const fa = lang === 'fa';
   }
   .vz-astronaut-copy a:hover { transform: translateY(-2px); filter: brightness(1.08); }
   .vz-astronaut-copy a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  :root[data-theme="old-money"] .vz-astronaut-outro { --astro-space-glow: rgba(126, 166, 142, .36); }
-  :root[data-theme="editorial-bold"] .vz-astronaut-outro { --astro-space-glow: rgba(188, 67, 91, .38); }
-  :root[data-theme="swiss-minimal"] .vz-astronaut-outro { --astro-space-glow: rgba(91, 124, 201, .4); }
-  :root[data-theme="warm-luxury"] .vz-astronaut-outro { --astro-space-glow: rgba(197, 119, 72, .4); }
+  :global(:root[data-theme="old-money"]) .vz-astronaut-outro { --astro-space-glow: rgba(126, 166, 142, .36); }
+  :global(:root[data-theme="editorial-bold"]) .vz-astronaut-outro { --astro-space-glow: rgba(188, 67, 91, .38); }
+  :global(:root[data-theme="swiss-minimal"]) .vz-astronaut-outro { --astro-space-glow: rgba(91, 124, 201, .4); }
+  :global(:root[data-theme="warm-luxury"]) .vz-astronaut-outro { --astro-space-glow: rgba(197, 119, 72, .4); }
   @media (max-width: 700px) {
     .vz-astronaut-outro { padding-top: 18px; }
     .vz-astronaut-track { height: 190svh; }
