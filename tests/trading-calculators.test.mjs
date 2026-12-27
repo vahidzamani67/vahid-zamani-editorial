@@ -10,30 +10,36 @@ import {
   calculateRiskReward,
 } from "../src/lib/trading-calculators.mjs";
 
+const approx = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, actual + " is not close to " + expected);
+
 test("linear position size respects risk budget and quantity step", () => {
   const result = calculateLinearPositionSize({
+    side: "long",
     riskAmount: 100,
     entryPrice: 100,
     stopPrice: 90,
     quantityStep: 0.3,
     leverage: 5,
   });
-  assert.equal(result.quantity, 9.9);
-  assert.equal(result.estimatedRisk, 99);
-  assert.equal(result.riskBudgetRemaining, 1);
-  assert.equal(result.notional, 990);
-  assert.equal(result.requiredMargin, 198);
+  approx(result.quantity, 9.9);
+  approx(result.estimatedRisk, 99);
+  approx(result.riskBudgetRemaining, 1);
+  approx(result.notional, 990);
+  approx(result.requiredMargin, 198);
 });
 
-test("linear position size rejects zero distance and min/max violations", () => {
+test("linear position size rejects wrong-side stops and min/max violations", () => {
   assert.throws(() => calculateLinearPositionSize({
-    riskAmount: 100, entryPrice: 100, stopPrice: 100,
-  }), /stop distance/);
+    side: "long", riskAmount: 100, entryPrice: 100, stopPrice: 100,
+  }), /below entryPrice/);
   assert.throws(() => calculateLinearPositionSize({
-    riskAmount: 1, entryPrice: 100, stopPrice: 99, minQuantity: 2,
+    side: "short", riskAmount: 100, entryPrice: 100, stopPrice: 99,
+  }), /above entryPrice/);
+  assert.throws(() => calculateLinearPositionSize({
+    side: "long", riskAmount: 1, entryPrice: 100, stopPrice: 99, minQuantity: 2,
   }), /below the instrument minimum/);
   assert.throws(() => calculateLinearPositionSize({
-    riskAmount: 100, entryPrice: 100, stopPrice: 90, maxQuantity: 5,
+    side: "long", riskAmount: 100, entryPrice: 100, stopPrice: 90, maxQuantity: 5,
   }), /exceeds the instrument maximum/);
 });
 
@@ -59,17 +65,17 @@ test("linear PnL includes entry/exit fees and funding", () => {
     exitFeeRate: 0.001,
     fundingCost: 0.1,
   });
-  assert.equal(result.grossPnl, 20);
-  assert.equal(result.fees, 0.42);
-  assert.equal(result.netPnl, 19.48);
+  approx(result.grossPnl, 20);
+  approx(result.fees, 0.42);
+  approx(result.netPnl, 19.48);
 });
 
 test("short PnL is positive when price falls", () => {
   const result = calculateLinearPnl({
     side: "short", entryPrice: 100, exitPrice: 90, quantity: 2,
   });
-  assert.equal(result.grossPnl, 20);
-  assert.equal(result.netPnl, 20);
+  approx(result.grossPnl, 20);
+  approx(result.netPnl, 20);
 });
 
 test("required margin is a simplified notional/leverage calculation", () => {
@@ -78,27 +84,31 @@ test("required margin is a simplified notional/leverage calculation", () => {
   }), { notional: 200, requiredMargin: 40 });
 });
 
-test("forex pip value converts quote currency into account currency", () => {
+test("forex pip value requires explicit quote-to-account conversion", () => {
   assert.deepEqual(calculateForexPipValue({
     lots: 1, lotSize: 100_000, pipSize: 0.0001, quoteToAccountRate: 1.2,
   }), { pipValueQuote: 10, pipValueAccount: 12 });
+  assert.throws(() => calculateForexPipValue({ lots: 1 }), /quoteToAccountRate/);
 });
 
 test("ATR percentage and DCA weighted average are deterministic", () => {
   assert.equal(calculateAtrPercent({ atr: 2, referencePrice: 100 }), 2);
+  assert.equal(calculateAtrPercent({ atr: 0, referencePrice: 100 }), 0);
   const result = calculateDcaAverage({
     positions: [{ price: 100, quantity: 1 }, { price: 80, quantity: 2 }],
   });
   assert.equal(result.totalQuantity, 3);
   assert.equal(result.totalCost, 260);
-  assert.ok(Math.abs(result.averagePrice - 86.6666666667) < 1e-9);
+  approx(result.averagePrice, 86.6666666667);
 });
 
 test("invalid inputs fail rather than returning misleading calculations", () => {
   assert.throws(() => calculateLinearPnl({
     side: "long", entryPrice: 10, exitPrice: 11, quantity: 1, entryFeeRate: -0.1,
   }), /entryFeeRate/);
-  assert.throws(() => calculateForexPipValue({ lots: 1, quoteToAccountRate: 0 }), /quoteToAccountRate/);
+  assert.throws(() => calculateForexPipValue({
+    lots: 1, quoteToAccountRate: 0,
+  }), /quoteToAccountRate/);
   assert.throws(() => calculateDcaAverage({ positions: [] }), /non-empty array/);
   assert.throws(() => calculateRequiredMargin({
     entryPrice: 100, quantity: 1, leverage: 0,

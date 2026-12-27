@@ -30,7 +30,7 @@ function floorToStep(value, step) {
   };
   const scale = 10 ** Math.max(decimalPlaces(value), decimalPlaces(step));
   const units = Math.floor((value * scale + EPSILON * scale) / (step * scale));
-  return Number(((units * step * scale) / scale).toPrecision(12));
+  return Number(((units * step * scale) / scale).toPrecision(15));
 }
 
 /**
@@ -39,6 +39,7 @@ function floorToStep(value, step) {
  * Fees, slippage, funding, maintenance margin and inverse contracts are excluded.
  */
 export function calculateLinearPositionSize({
+  side,
   riskAmount,
   entryPrice,
   stopPrice,
@@ -48,6 +49,7 @@ export function calculateLinearPositionSize({
   maxQuantity = Number.POSITIVE_INFINITY,
   leverage,
 }) {
+  const direction = sideValue(side);
   positive("riskAmount", riskAmount);
   positive("entryPrice", entryPrice);
   positive("stopPrice", stopPrice);
@@ -59,10 +61,17 @@ export function calculateLinearPositionSize({
   }
   if (leverage !== undefined) positive("leverage", leverage);
 
+  if (direction === 1 && stopPrice >= entryPrice) {
+    throw new RangeError("For a long position, stopPrice must be below entryPrice.");
+  }
+  if (direction === -1 && stopPrice <= entryPrice) {
+    throw new RangeError("For a short position, stopPrice must be above entryPrice.");
+  }
+
   const distance = Math.abs(entryPrice - stopPrice);
   positive("stop distance", distance);
 
-  const riskPerUnit = distance * contractMultiplier;
+  const riskPerUnit = positive("risk per unit", distance * contractMultiplier);
   const rawQuantity = riskAmount / riskPerUnit;
   const quantity = floorToStep(rawQuantity, quantityStep);
 
@@ -74,7 +83,7 @@ export function calculateLinearPositionSize({
   }
 
   const estimatedRisk = quantity * riskPerUnit;
-  const notional = quantity * entryPrice * contractMultiplier;
+  const notional = positive("notional", quantity * entryPrice * contractMultiplier);
   const requiredMargin = leverage === undefined ? null : notional / leverage;
 
   return {
@@ -144,6 +153,9 @@ export function calculateLinearPnl({
   const fees = entryNotional * entryFeeRate + exitNotional * exitFeeRate;
   const netPnl = grossPnl - fees - fundingCost;
 
+  if (![entryNotional, exitNotional, grossPnl, fees, netPnl].every(Number.isFinite)) {
+    throw new RangeError("Calculated PnL exceeds the supported numeric range.");
+  }
   return { grossPnl, fees, fundingCost, netPnl, entryNotional, exitNotional };
 }
 
@@ -156,19 +168,20 @@ export function calculateRequiredMargin({ entryPrice, quantity, leverage, contra
   positive("quantity", quantity);
   positive("leverage", leverage);
   positive("contractMultiplier", contractMultiplier);
-  const notional = entryPrice * quantity * contractMultiplier;
+  const notional = positive("notional", entryPrice * quantity * contractMultiplier);
   return { notional, requiredMargin: notional / leverage };
 }
 
 /**
  * Calculate pip value in the account currency.
  * quoteToAccountRate converts one unit of the pair's quote currency into account currency.
+ * Supply 1 only when the account currency is the pair's quote currency.
  */
 export function calculateForexPipValue({
   lots,
   lotSize = 100_000,
   pipSize = 0.0001,
-  quoteToAccountRate = 1,
+  quoteToAccountRate,
 }) {
   positive("lots", lots);
   positive("lotSize", lotSize);
@@ -183,7 +196,7 @@ export function calculateForexPipValue({
 
 /** Calculate ATR as a percentage of a positive reference price. */
 export function calculateAtrPercent({ atr, referencePrice }) {
-  positive("atr", atr);
+  nonNegative("atr", atr);
   positive("referencePrice", referencePrice);
   return (atr / referencePrice) * 100;
 }
@@ -204,6 +217,9 @@ export function calculateDcaAverage({ positions }) {
     const quantity = positive("positions[" + index + "].quantity", position.quantity);
     totalQuantity += quantity;
     totalCost += price * quantity;
+  }
+  if (!Number.isFinite(totalQuantity) || !Number.isFinite(totalCost)) {
+    throw new RangeError("DCA totals exceed the supported numeric range.");
   }
 
   return { totalQuantity, totalCost, averagePrice: totalCost / totalQuantity };
