@@ -43,7 +43,7 @@ const loaderMarkup = [
   '</script>',
 ].join('\n');
 
-export function externalizeVipHtml(input, { minInlineBytes = 500_000 } = {}) {
+export function externalizeVipHtml(input, { minInlineBytes = 500_000, minSavingsBytes = 400_000 } = {}) {
   const html = String(input).replace(/\r\n/g, '\n');
   if (html.includes('window.VZ_THREE_LOAD') && html.includes(ASSET_URL)) {
     throw new Error('VIP Three.js externalization already applied to this HTML.');
@@ -71,7 +71,7 @@ export function externalizeVipHtml(input, { minInlineBytes = 500_000 } = {}) {
   let output = html.replace(fullTag, loaderMarkup);
   output = output.replace(bootPattern, bootReplacement);
 
-  if (output === html || output.length > html.length - 400_000) {
+  if (output === html || output.length > html.length - minSavingsBytes) {
     throw new Error('VIP HTML did not shrink as expected after Three.js extraction.');
   }
   if (output.includes('origWarn') || output.includes('deprecated with r150+')) {

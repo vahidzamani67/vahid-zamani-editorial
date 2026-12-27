@@ -6,6 +6,7 @@ const library = [
   '(function(c){',
   '  var origWarn = c.warn;',
   '  function WebGLRenderer(){}',
+  '  /* ' + 'x'.repeat(2400) + ' */',
   '})(window.console);',
 ].join('\n');
 
@@ -19,7 +20,7 @@ const boot = [
 
 test('externalizes Three.js and waits for the conditional asset before scene boot', () => {
   const html = '<html><head></head><body><script>' + library + '</script><script>' + boot + '</script></body></html>';
-  const result = externalizeVipHtml(html, { minInlineBytes: 10 });
+  const result = externalizeVipHtml(html, { minInlineBytes: 10, minSavingsBytes: 0 });
 
   assert.equal(result.asset, library);
   assert.ok(result.html.includes('/vip/vendor/three-r160.min.js'));
