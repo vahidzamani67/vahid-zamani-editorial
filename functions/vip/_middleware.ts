@@ -1,5 +1,11 @@
-export async function onRequest({ next }) {
+export async function onRequest({ request, next }) {
   const response = await next();
+  const url = new URL(request.url);
+  if (url.pathname === '/vip/vendor/three-r160.min.js') {
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) return response;
 
@@ -18,7 +24,7 @@ export async function onRequest({ next }) {
     ['محاسبه از کندل‌های واقعی Binance', 'محاسبه از کندل‌های واقعی Coinbase'],
     ['تنها داورِ بااهمیت، منحنی سرمایه است. اعداد زیر دادهٔ نمونه و دموی همین قالب‌اند.', 'منحنی سرمایه مهم‌ترین معیار ارزیابی است. تمام اعداد، معاملات و ژورنال این بخش دادهٔ نمونه‌اند و عملکرد واقعی وحید زمانی را نشان نمی‌دهند.'],
     ['© ۲۰۲۶ وحید زمانی — دموی قالب با دادهٔ نمونه. توصیهٔ سرمایه‌گذاری نیست.', '© ۲۰۲۶ وحید زمانی — آمار عملکرد و ژورنال این صفحه نمونه‌اند؛ داده‌های زندهٔ بازار از منابع درج‌شده دریافت می‌شوند. توصیهٔ سرمایه‌گذاری نیست.'],
-    ['تک‌فایل HTML خودبسنده · Three.js (WebGL) و لایه‌های متحرک CSS/کانواس به‌صورت inline · بدون هیچ درخواست بیرونی', 'صفحه مستقل HTML · Three.js (WebGL) و لایه‌های متحرک CSS/Canvas به‌صورت inline؛ داده‌های بازار از APIها و ویجت‌های ذکرشده دریافت می‌شوند.']
+    ['صفحه مستقل HTML · صحنه WebGL با بارگذاری مشروط Three.js و fallback دوبعدی؛ داده‌های بازار از منابع درج‌شده دریافت می‌شوند.', 'صفحه مستقل HTML · Three.js (WebGL) و لایه‌های متحرک CSS/Canvas به‌صورت inline؛ داده‌های بازار از APIها و ویجت‌های ذکرشده دریافت می‌شوند.']
   ];
   for (const [before, after] of replacements) html = html.replaceAll(before, after);
 
