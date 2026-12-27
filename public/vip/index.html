@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="old-money">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1A16">
 <meta name="robots" content="index, follow">
 <meta name="description" content="امکانات VIP وحید زمانی؛ دسترسی به ابزارهای پیشرفته بازار، داده‌های زنده و محتوای ویژه برای تصمیم‌گیری دقیق‌تر.">
 <title>VIP | Vahid Zamani</title>
@@ -23,7 +24,7 @@
   --bg-2:#091722;
   --panel:rgba(255,255,255,.045);   /* شیشهی کارتها */
   --panel-2:rgba(255,255,255,.075);
-  --line:rgba(121,216,206,.22);      /* خط طلایی */
+  --line:rgba(var(--accent-rgb),.22);      /* خط طلایی */
   --line-soft:rgba(255,255,255,.09);
 
   --gold:#79d8ce;          /* طلایی اصلی */
@@ -47,7 +48,7 @@
   --font-body:"Vazirmatn",ui-sans-serif,system-ui,"Segoe UI",Tahoma,sans-serif;
   --font-mono:"JetBrains Mono","Vazirmatn",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 
-  --glow-gold:0 0 0 1px rgba(121,216,206,.28), 0 18px 50px -18px rgba(121,216,206,.35);
+  --glow-gold:0 0 0 1px rgba(var(--accent-rgb),.28), 0 18px 50px -18px rgba(var(--accent-rgb),.35);
   --glow-soft:0 24px 60px -30px rgba(0,0,0,.9);
 }
 
@@ -67,8 +68,8 @@ button{font:inherit;color:inherit}
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(1200px 720px at 12% -12%, rgba(121,216,206,.15), transparent 62%),
-    radial-gradient(900px 620px at 92% 6%, rgba(121,216,206,.10), transparent 60%),
+    radial-gradient(1200px 720px at 12% -12%, rgba(var(--accent-rgb),.15), transparent 62%),
+    radial-gradient(900px 620px at 92% 6%, rgba(var(--accent-rgb),.10), transparent 60%),
     radial-gradient(1100px 860px at 50% 118%, rgba(79,140,255,.11), transparent 62%),
     linear-gradient(180deg,var(--bg) 0%, var(--bg-2) 55%, var(--bg) 100%);
 }
@@ -77,7 +78,7 @@ body::after{
   background:repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
   mix-blend-mode:overlay;
 }
-::selection{background:rgba(121,216,206,.3);color:#fff}
+::selection{background:rgba(var(--accent-rgb),.3);color:#fff}
 ::-webkit-scrollbar{width:10px}
 ::-webkit-scrollbar-track{background:#07111b}
 ::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold-deep),var(--gold));border-radius:8px}
@@ -95,9 +96,9 @@ body::after{
 /* نورهای متحرک (Aurora) — جانشین ویدیو، سبک و روان */
 .aurora{position:absolute;border-radius:50%;filter:blur(60px);opacity:.66;will-change:transform}
 .aurora.gold{width:56vmax;height:56vmax;left:-18vmax;top:-22vmax;
-  background:radial-gradient(circle,rgba(121,216,206,.50),transparent 62%);animation:drift1 26s ease-in-out infinite}
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.50),transparent 62%);animation:drift1 26s ease-in-out infinite}
 .aurora.cyan{width:48vmax;height:48vmax;right:-16vmax;top:-8vmax;
-  background:radial-gradient(circle,rgba(121,216,206,.42),transparent 62%);animation:drift2 32s ease-in-out infinite}
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.42),transparent 62%);animation:drift2 32s ease-in-out infinite}
 .aurora.blue{width:64vmax;height:44vmax;left:22%;bottom:-26vmax;
   background:radial-gradient(circle,rgba(79,140,255,.36),transparent 64%);animation:drift3 38s ease-in-out infinite}
 @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
@@ -121,7 +122,7 @@ body::after{
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
 
 #progress{position:fixed;top:33px;left:0;height:2px;width:0;z-index:61;
-  background:linear-gradient(90deg,var(--gold-deep),var(--gold-soft),var(--neon));box-shadow:0 0 14px rgba(121,216,206,.6)}
+  background:linear-gradient(90deg,var(--gold-deep),var(--gold-soft),var(--neon));box-shadow:0 0 14px rgba(var(--accent-rgb),.6)}
 
 header.nav{
   position:fixed;top:34px;left:0;right:0;z-index:55;
@@ -136,7 +137,7 @@ header.nav.solid{
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:700;letter-spacing:.14em;font-size:13px}
 .brand .mark{
   width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-  background:linear-gradient(140deg,rgba(121,216,206,.25),rgba(121,216,206,.14));
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.25),rgba(var(--accent-rgb),.14));
   border:1px solid var(--line);box-shadow:var(--glow-gold);
   font-size:14px;color:var(--gold-soft)
 }
@@ -148,13 +149,13 @@ header.nav.solid{
 .btn{
   position:relative;display:inline-flex;align-items:center;gap:10px;
   padding:12px 22px;border-radius:999px;border:1px solid var(--line);
-  background:linear-gradient(120deg,rgba(121,216,206,.18),rgba(121,216,206,.06));
+  background:linear-gradient(120deg,rgba(var(--accent-rgb),.18),rgba(var(--accent-rgb),.06));
   font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.04em;cursor:pointer;
   transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s,background .3s;
-  box-shadow:0 12px 34px -20px rgba(121,216,206,.7);
+  box-shadow:0 12px 34px -20px rgba(var(--accent-rgb),.7);
   will-change:transform;
 }
-.btn:hover{transform:translateY(-2px);border-color:rgba(121,216,206,.5);box-shadow:0 18px 44px -18px rgba(121,216,206,.65)}
+.btn:hover{transform:translateY(-2px);border-color:rgba(var(--accent-rgb),.5);box-shadow:0 18px 44px -18px rgba(var(--accent-rgb),.65)}
 .btn.primary{background:linear-gradient(120deg,#f1eee7,#ffffff 55%,#dce4df);color:#0a1721;border-color:transparent}
 .btn.ghost{background:rgba(255,255,255,.03);border-color:var(--line-soft);color:var(--text)}
 
@@ -199,7 +200,7 @@ header.nav.solid{
   box-shadow:var(--glow-soft);transform-style:preserve-3d;
 }
 .hud::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(400px 200px at 100% 0,rgba(121,216,206,.16),transparent 60%)}
+  background:radial-gradient(400px 200px at 100% 0,rgba(var(--accent-rgb),.16),transparent 60%)}
 .hud-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
 .hud-eq{font-family:var(--font-display);font-size:40px;font-weight:700;letter-spacing:-.02em;margin:10px 0 2px}
 .hud-eq small{font-size:16px;color:var(--up);font-weight:500;margin-left:8px}
@@ -225,8 +226,8 @@ header.nav.solid{
   transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;
 }
 .card::after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-90px;border-radius:50%;
-  background:radial-gradient(circle,rgba(121,216,206,.18),transparent 65%);opacity:0;transition:opacity .4s}
-.card:hover{border-color:var(--line);box-shadow:0 30px 70px -40px rgba(121,216,206,.65)}
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.18),transparent 65%);opacity:0;transition:opacity .4s}
+.card:hover{border-color:var(--line);box-shadow:0 30px 70px -40px rgba(var(--accent-rgb),.65)}
 .card:hover::after{opacity:1}
 .stat .k{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
 .stat .v{font-family:var(--font-display);font-weight:700;font-size:38px;letter-spacing:-.02em;margin:12px 0 6px;line-height:1}
@@ -249,10 +250,10 @@ header.nav.solid{
   background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:var(--glow-soft)}
 table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12.5px}
 thead th{text-align:left;padding:16px 18px;font-weight:600;color:var(--gold-soft);letter-spacing:.08em;font-size:11px;text-transform:uppercase;
-  background:rgba(121,216,206,.06);border-bottom:1px solid var(--line)}
+  background:rgba(var(--accent-rgb),.06);border-bottom:1px solid var(--line)}
 tbody td{padding:15px 18px;border-bottom:1px solid var(--line-soft);color:var(--muted);white-space:nowrap}
 tbody tr{transition:background .3s,transform .3s}
-tbody tr:hover{background:rgba(121,216,206,.06)}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
 tbody td.sym{color:var(--text);font-weight:600}
 .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10.5px;letter-spacing:.06em}
 .tag.long{background:rgba(61,220,151,.12);color:var(--up);border:1px solid rgba(61,220,151,.3)}
@@ -275,7 +276,7 @@ tbody td.sym{color:var(--text);font-weight:600}
 .rule:hover{border-color:var(--line);transform:translateY(-3px)}
 .rule .n{font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--gold);
   min-width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
-  background:rgba(121,216,206,.09);border:1px solid var(--line)}
+  background:rgba(var(--accent-rgb),.09);border:1px solid var(--line)}
 .rule h4{margin:2px 0 6px;font-family:var(--font-display);font-size:15.5px}
 .rule p{margin:0;color:var(--muted);font-size:14px}
 
@@ -294,17 +295,17 @@ footer a:hover{color:var(--text)}
 
 #glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
   pointer-events:none;z-index:9997;opacity:0;transition:opacity .5s ease;
-  background:radial-gradient(circle,rgba(121,216,206,.17),rgba(121,216,206,.08) 42%,transparent 72%);filter:blur(8px)}
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.17),rgba(var(--accent-rgb),.08) 42%,transparent 72%);filter:blur(8px)}
 #glow.on{opacity:1}
 #dot{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;z-index:9999;
-  background:var(--gold-soft);box-shadow:0 0 16px rgba(121,216,206,.9);opacity:0;transition:opacity .4s}
+  background:var(--gold-soft);box-shadow:0 0 16px rgba(var(--accent-rgb),.9);opacity:0;transition:opacity .4s}
 
 #loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;gap:18px;
   background:radial-gradient(700px 500px at 50% 40%,#0a0e17,#07111b 70%);transition:opacity .7s ease,visibility .7s}
 #loader.hide{opacity:0;visibility:hidden}
-.load-ring{width:66px;height:66px;border-radius:50%;border:1px solid rgba(121,216,206,.35);position:relative;
+.load-ring{width:66px;height:66px;border-radius:50%;border:1px solid rgba(var(--accent-rgb),.35);position:relative;
   animation:spin 3s linear infinite}
-.load-ring::after{content:"";position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(121,216,206,.4);animation:spin 2s linear infinite reverse}
+.load-ring::after{content:"";position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(var(--accent-rgb),.4);animation:spin 2s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 .load-txt{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
 
@@ -427,6 +428,8 @@ footer h5, footer p, .legal, thead th{letter-spacing:normal}
 @media(max-width:640px){.vip-live-section{padding:52px 0 58px}.vip-live-shell{width:calc(100% - 28px)}.vip-live-heading{display:block}.vip-live-controls{margin-top:15px;align-items:flex-start;display:grid;grid-template-columns:1fr auto}.vip-live-controls small{grid-column:1}.vip-live-controls button{grid-column:2;grid-row:1/3;align-self:center}.vip-live-panel{padding:14px}.vip-live-two{grid-template-columns:1fr;gap:10px;margin-top:10px}.vip-live-assets{grid-template-columns:repeat(2,minmax(0,1fr))}.vip-live-assets-two{grid-template-columns:repeat(2,minmax(0,1fr))}.vip-live-signals{grid-template-columns:1fr}.vip-live-panel-head h3{font-size:15px}.vip-live-panel-head>small{font-size:8px}.vip-live-price{font-size:17px}}
 </style>
 
+<link rel="stylesheet" href="/vip/site-themes.css">
+<script src="/vip/site-themes.js"></script>
 </head>
 
 <body>
@@ -457,6 +460,14 @@ footer h5, footer p, .legal, thead th{letter-spacing:normal}
       <a href="#journal">ژورنال</a>
       <a href="#discipline">دیسیپلین</a>
     </nav>
+    <div class="vip-theme-picker">
+      <select id="site-theme-select" aria-label="انتخاب تم سایت">
+        <option value="old-money">Old Money · پیش‌فرض</option>
+        <option value="editorial-bold">Editorial Bold</option>
+        <option value="swiss-minimal">Swiss Minimal</option>
+        <option value="warm-luxury">Warm Luxury</option>
+      </select>
+    </div>
     <a class="btn primary magnetic" href="#contact">رزرو تماس</a>
   </div>
 </header>
