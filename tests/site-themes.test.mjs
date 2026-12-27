@@ -52,8 +52,8 @@ function compositeRgba(background, rgba) {
   return '#' + [r, g, b].map((value, index) => Math.round(base[index] * (1 - alpha) + value * alpha).toString(16).padStart(2, '0')).join('');
 }
 test('all theme text and semantic accent tokens meet WCAG AA on base and card surfaces', () => {
-  const mainTokens = ['ink', 'muted', 'muted-2', 'gold-light', 'cyan', 'market-up', 'market-down'];
-  const vipTokens = ['text', 'muted', 'muted-2', 'gold-soft', 'neon', 'blue', 'danger', 'up'];
+  const mainTokens = ['ink', 'muted', 'muted-2', 'gold', 'gold-light', 'cyan', 'market-up', 'market-down'];
+  const vipTokens = ['text', 'muted', 'muted-2', 'gold', 'gold-soft', 'neon', 'blue', 'danger', 'up'];
   for (const theme of themes) {
     const main = themeTokens(css, theme);
     for (const surface of [main.bg, main['panel-solid']]) {
