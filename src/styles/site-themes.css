@@ -1,0 +1,49 @@
+/* Site-wide theme tokens. The selected theme is persisted by ThemeSelector. */
+:root[data-theme="old-money"] {
+  color-scheme: dark;
+  --bg: #0B1A16; --bg-soft: #10231D; --panel: rgba(18,38,32,.82); --panel-solid: #122620;
+  --ink: #F2EFE9; --muted: #A3B5AF; --muted-2: #7E9189; --line: rgba(230,213,184,.14);
+  --gold: #E6D5B8; --gold-light: #F1E5CF; --cyan: #A8C6BA; --market-up: #34D399; --market-down: #E07A5F;
+}
+:root[data-theme="editorial-bold"] {
+  color-scheme: dark;
+  --bg: #121011; --bg-soft: #1A1517; --panel: rgba(28,24,26,.86); --panel-solid: #1C181A;
+  --ink: #F4F0ED; --muted: #B5AEB0; --muted-2: #887F82; --line: rgba(244,240,237,.14);
+  --gold: #C84B5C; --gold-light: #E27A86; --cyan: #D49AA2; --market-up: #4EA885; --market-down: #D9534F;
+}
+:root[data-theme="swiss-minimal"] {
+  color-scheme: light;
+  --bg: #EAE8E4; --bg-soft: #DFDDD7; --panel: rgba(246,245,242,.9); --panel-solid: #F6F5F2;
+  --ink: #17191C; --muted: #585F6B; --muted-2: #727986; --line: rgba(23,25,28,.14);
+  --gold: #1D4ED8; --gold-light: #315FE8; --cyan: #5E7BAA; --market-up: #059669; --market-down: #DC2626;
+}
+:root[data-theme="warm-luxury"] {
+  color-scheme: dark;
+  --bg: #140E0B; --bg-soft: #201611; --panel: rgba(33,24,19,.86); --panel-solid: #211813;
+  --ink: #F7F1EB; --muted: #B7A89D; --muted-2: #88776D; --line: rgba(247,241,235,.14);
+  --gold: #C97A4A; --gold-light: #E1A174; --cyan: #D1A07B; --market-up: #52B788; --market-down: #E06C75;
+}
+.theme-picker { display:inline-flex; align-items:center; flex:0 0 auto; }
+.theme-picker-select { max-width:154px; appearance:none; border:1px solid rgba(255,255,255,.24); border-radius:999px; padding:9px 12px; background:rgba(7,17,27,.78); color:#F4F0ED; font:700 10px/1.2 var(--sans); cursor:pointer; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+.theme-picker-select option { background:var(--panel-solid); color:var(--ink); }
+.theme-picker-select:focus-visible { outline:2px solid var(--gold-light); outline-offset:3px; }
+:root[data-theme="swiss-minimal"] .site-footer { background:var(--bg); color:var(--muted); border-color:var(--line); }
+:root[data-theme="swiss-minimal"] .footer-brand { color:var(--ink); }
+:root[data-theme="swiss-minimal"] .article-card,
+:root[data-theme="swiss-minimal"] .featured,
+:root[data-theme="swiss-minimal"] .report-card,
+:root[data-theme="swiss-minimal"] .faq-item,
+:root[data-theme="swiss-minimal"] .market-quote-card,
+:root[data-theme="swiss-minimal"] .contact-section { background:var(--panel-solid); border-color:var(--line); color:var(--ink); }
+:root[data-theme="swiss-minimal"] .article-card p,
+:root[data-theme="swiss-minimal"] .featured p,
+:root[data-theme="swiss-minimal"] .report-card p,
+:root[data-theme="swiss-minimal"] .faq-item p,
+:root[data-theme="swiss-minimal"] .contact-section p { color:var(--muted); }
+:root[data-theme="swiss-minimal"] .market-report-card { background:linear-gradient(145deg,#F6F5F2,#E2E0DA); border-color:var(--line); }
+:root[data-theme="swiss-minimal"] .market-report-card h3,
+:root[data-theme="swiss-minimal"] .market-signal-top strong { color:var(--ink); }
+:root[data-theme="swiss-minimal"] .market-signal-card { background:rgba(23,25,28,.035); border-color:var(--line); }
+:root[data-theme="swiss-minimal"] .market-signal-price { color:var(--muted); }
+:root[data-theme="swiss-minimal"] .market-signal-levels dd { color:var(--gold); }
+@media(max-width:600px) { .theme-picker-select { max-width:116px; padding:8px 9px; font-size:9px; } }
