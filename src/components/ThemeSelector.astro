@@ -1,0 +1,29 @@
+---
+const { lang = 'en' } = Astro.props;
+const isFa = lang === 'fa';
+---
+<div class="theme-picker">
+  <select id="site-theme-select" class="theme-picker-select" aria-label={isFa ? 'انتخاب تم سایت' : 'Choose site theme'}>
+    <option value="old-money">{isFa ? 'Old Money · پیش‌فرض' : 'Old Money · Default'}</option>
+    <option value="editorial-bold">Editorial Bold</option>
+    <option value="swiss-minimal">Swiss Minimal</option>
+    <option value="warm-luxury">Warm Luxury</option>
+  </select>
+</div>
+<script>
+  const themeSelect = document.querySelector<HTMLSelectElement>('#site-theme-select');
+  const allowedThemes = ['old-money', 'editorial-bold', 'swiss-minimal', 'warm-luxury'];
+  const themeColors: Record<string, string> = {
+    'old-money': '#0B1A16', 'editorial-bold': '#121011', 'swiss-minimal': '#EAE8E4', 'warm-luxury': '#140E0B',
+  };
+  if (themeSelect) {
+    themeSelect.value = document.documentElement.dataset.theme || 'old-money';
+    themeSelect.addEventListener('change', () => {
+      const nextTheme = themeSelect.value;
+      if (!allowedThemes.includes(nextTheme)) return;
+      document.documentElement.dataset.theme = nextTheme;
+      try { window.localStorage.setItem('vz-site-theme', nextTheme); } catch (_) {}
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[nextTheme]);
+    });
+  }
+</script>

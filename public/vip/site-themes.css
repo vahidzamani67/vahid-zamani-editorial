@@ -1,0 +1,43 @@
+/* Shared VZ site themes for the standalone VIP surface. */
+:root[data-theme="old-money"] {
+ color-scheme:dark; --bg:#0B1A16; --bg-2:#10231D; --panel:rgba(18,38,32,.045); --panel-2:rgba(18,38,32,.075);
+ --line:rgba(230,213,184,.22); --line-soft:rgba(230,213,184,.10); --gold:#E6D5B8; --gold-soft:#F1E5CF; --gold-deep:#887451;
+ --neon:#D9C6A5; --blue:#8FAEFF; --danger:#E07A5F; --up:#34D399; --text:#F2EFE9; --muted:#A3B5AF; --muted-2:#7E9189;
+ --accent-rgb:230,213,184; --blue-rgb:143,174,255; --glow-gold:0 0 0 1px rgba(230,213,184,.28),0 18px 50px -18px rgba(230,213,184,.28);
+}
+:root[data-theme="editorial-bold"] {
+ color-scheme:dark; --bg:#121011; --bg-2:#1A1517; --panel:rgba(28,24,26,.045); --panel-2:rgba(28,24,26,.075);
+ --line:rgba(200,75,92,.24); --line-soft:rgba(244,240,237,.10); --gold:#C84B5C; --gold-soft:#F08A96; --gold-deep:#7C2937;
+ --neon:#E27A86; --blue:#9CAEFF; --danger:#D9534F; --up:#4EA885; --text:#F4F0ED; --muted:#B5AEB0; --muted-2:#887F82;
+ --accent-rgb:200,75,92; --blue-rgb:156,174,255; --glow-gold:0 0 0 1px rgba(200,75,92,.28),0 18px 50px -18px rgba(200,75,92,.30);
+}
+:root[data-theme="swiss-minimal"] {
+ color-scheme:light; --bg:#EAE8E4; --bg-2:#DFDDD7; --panel:rgba(246,245,242,.72); --panel-2:rgba(246,245,242,.92);
+ --line:rgba(23,25,28,.16); --line-soft:rgba(23,25,28,.09); --gold:#1D4ED8; --gold-soft:#315FE8; --gold-deep:#173DAA;
+ --neon:#315FE8; --blue:#4F8CFF; --danger:#DC2626; --up:#059669; --text:#17191C; --muted:#585F6B; --muted-2:#727986;
+ --accent-rgb:29,78,216; --blue-rgb:79,140,255; --glow-gold:0 0 0 1px rgba(29,78,216,.16),0 18px 50px -18px rgba(29,78,216,.18);
+}
+:root[data-theme="warm-luxury"] {
+ color-scheme:dark; --bg:#140E0B; --bg-2:#201611; --panel:rgba(33,24,19,.045); --panel-2:rgba(33,24,19,.075);
+ --line:rgba(201,122,74,.24); --line-soft:rgba(247,241,235,.10); --gold:#C97A4A; --gold-soft:#E1A174; --gold-deep:#78442B;
+ --neon:#E1A174; --blue:#A4B5D9; --danger:#E06C75; --up:#52B788; --text:#F7F1EB; --muted:#B7A89D; --muted-2:#88776D;
+ --accent-rgb:201,122,74; --blue-rgb:164,181,217; --glow-gold:0 0 0 1px rgba(201,122,74,.28),0 18px 50px -18px rgba(201,122,74,.30);
+}
+.vip-theme-picker{display:flex;align-items:center;flex:0 0 auto}
+.vip-theme-picker select{max-width:154px;appearance:none;border:1px solid var(--line);border-radius:999px;padding:10px 12px;background:rgba(7,17,27,.82);color:#F4F0ED;font:700 11px/1.2 var(--font-body);cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.vip-theme-picker option{background:var(--bg-2);color:var(--text)}
+.vip-theme-picker select:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+:root[data-theme="swiss-minimal"] .nav .brand,:root[data-theme="swiss-minimal"] .nav-links{color:#F4F0ED}
+:root[data-theme="swiss-minimal"] .nav-links a:hover{color:#fff}
+:root[data-theme="swiss-minimal"] .hero .lede,:root[data-theme="swiss-minimal"] .hero-mini .lbl{color:rgba(244,240,237,.72)}
+:root[data-theme="swiss-minimal"] .chip{color:#315FE8;background:rgba(246,245,242,.88);border-color:rgba(29,78,216,.24)}
+:root[data-theme="swiss-minimal"] .section{color:var(--text)}
+:root[data-theme="swiss-minimal"] .stat,:root[data-theme="swiss-minimal"] .journal-card,:root[data-theme="swiss-minimal"] .rule-card,:root[data-theme="swiss-minimal"] .faq-item{background:var(--panel-2);border-color:var(--line);color:var(--text)}
+:root[data-theme="swiss-minimal"] .vip-live-section{background:linear-gradient(180deg,#E2E0DA 0%,#EAE8E4 100%);color:#17191C;border-color:var(--line)}
+:root[data-theme="swiss-minimal"] .vip-live-panel{background:#F6F5F2;border-color:var(--line);color:#17191C}
+:root[data-theme="swiss-minimal"] .vip-live-panel-head h3,:root[data-theme="swiss-minimal"] .vip-live-price{color:#17191C}
+:root[data-theme="swiss-minimal"] #scene,:root[data-theme="swiss-minimal"] #scene2d{filter:hue-rotate(205deg) saturate(.72) brightness(1.12)}
+:root[data-theme="editorial-bold"] #scene,:root[data-theme="editorial-bold"] #scene2d{filter:hue-rotate(300deg) saturate(.9)}
+:root[data-theme="warm-luxury"] #scene,:root[data-theme="warm-luxury"] #scene2d{filter:hue-rotate(24deg) saturate(.9)}
+@media(max-width:1020px){.vip-theme-picker select{max-width:126px}}
+@media(max-width:620px){.nav-in{gap:9px;padding-inline:14px}.vip-theme-picker select{max-width:108px;padding:9px 8px;font-size:10px}.nav .btn.primary{padding:10px 12px;font-size:11px}}
