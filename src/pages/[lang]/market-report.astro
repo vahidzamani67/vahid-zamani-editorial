@@ -118,4 +118,9 @@ const copy = fa ? {
 .report-body{color:#c0cdd0;font-size:13px;line-height:2.15}.report-body p{margin:0 0 18px}.report-body h2,.report-body h3{color:#e5c78f;font-size:19px;line-height:1.7;margin:28px 0 12px}.report-body ul{padding-inline-start:24px;margin:0 0 18px}.report-body li{margin:8px 0}.report-disclaimer{margin-top:28px;color:#81939c;font-size:10px;line-height:2}
 [hidden]{display:none!important}
 @media(max-width:650px){.market-report-page{padding:120px 15px 65px}.chart-section,.report-body-section{padding:16px}.chart-heading{align-items:start;flex-direction:column}.chart-panel{padding:10px}.chart-legend{gap:12px}#report-title{font-size:30px;line-height:1.7}.report-summary{font-size:12px}}
+
+
+/* Runtime-created SVG paths need global selectors; keep EMA overlays visible on the white chart. */
+:global(.chart-ema20) { fill: none !important; stroke: #d97706 !important; stroke-width: 2.6 !important; }
+:global(.chart-ema50) { fill: none !important; stroke: #2563eb !important; stroke-width: 2.6 !important; }
 </style>
