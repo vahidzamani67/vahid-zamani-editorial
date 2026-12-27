@@ -3,7 +3,7 @@ const { lang = 'fa' } = Astro.props;
 const fa = lang === 'fa';
 ---
 
-<section class="vz-astronaut-outro" data-vz-astronaut aria-label={fa ? 'بخش پایانی فضانورد' : 'Astronaut finale'}>
+<div class="vz-astronaut-outro" data-vz-astronaut role="region" aria-label={fa ? 'بخش فضانورد آکادمی' : 'Academy astronaut feature'}>
   <div class="vz-astronaut-track">
     <div class="vz-astronaut-window">
       <div class="vz-astronaut-scene" role="img" aria-label={fa ? 'فضانوردی شناور در میان ستاره‌ها' : 'An astronaut floating among the stars'}>
@@ -17,7 +17,7 @@ const fa = lang === 'fa';
       </div>
     </div>
   </div>
-</section>
+</div>
 
 <style>
   .vz-astronaut-outro {
