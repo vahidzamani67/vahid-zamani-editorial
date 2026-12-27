@@ -46,7 +46,7 @@ function contrastRatio(foreground, background) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 function compositeRgba(background, rgba) {
-  const values = rgba.match(/[\\d.]+/g).map(Number);
+  const values = rgba.match(/[\d.]+/g).map(Number);
   const base = background.match(/[a-f0-9]{2}/gi).map((part) => parseInt(part, 16));
   const [r, g, b, alpha] = values;
   return '#' + [r, g, b].map((value, index) => Math.round(base[index] * (1 - alpha) + value * alpha).toString(16).padStart(2, '0')).join('');
@@ -61,7 +61,7 @@ test('all theme text and semantic accent tokens meet WCAG AA on base and card su
     }
     const vip = themeTokens(vipCss, theme);
     const vipBlock = vipCss.match(new RegExp(`:root\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`))?.[1];
-    const panelDeclaration = vipBlock?.match(/--panel-2\\s*:\\s*([^;]+)/)?.[1];
+    const panelDeclaration = vipBlock?.match(/--panel-2\s*:\s*([^;]+)/)?.[1];
     assert.ok(panelDeclaration, `VIP ${theme} is missing --panel-2`);
     const vipPanel = compositeRgba(vip.bg, panelDeclaration);
     for (const surface of [vip.bg, vipPanel]) {
