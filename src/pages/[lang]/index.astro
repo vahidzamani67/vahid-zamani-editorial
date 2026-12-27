@@ -350,7 +350,7 @@ fetch(CONTENT_API, {cache:'no-store'}).then(response => {
   let currentPage=0;
   const renderPage=()=>{
     const start=currentPage*pageSize,end=Math.min(start+pageSize,cards.length);
-    cards.forEach((card,index)=>{card.hidden=index<start||index>=end;});
+    cards.forEach((card,index)=>{const hidden=index<start||index>=end;card.hidden=hidden;card.style.display=hidden?'none':'';card.setAttribute('aria-hidden',String(hidden));card.inert=hidden;});
     previous.disabled=currentPage===0;next.disabled=currentPage>=pageCount-1;
     status.textContent=fa
       ? new Intl.NumberFormat('fa-IR').format(start+1)+' تا '+new Intl.NumberFormat('fa-IR').format(end)+' از '+new Intl.NumberFormat('fa-IR').format(cards.length)+' گزارش'
