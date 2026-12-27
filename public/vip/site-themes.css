@@ -7,7 +7,7 @@
 }
 :root[data-theme="editorial-bold"] {
  color-scheme:dark; --bg:#121011; --bg-2:#1A1517; --panel:rgba(28,24,26,.42); --panel-2:rgba(28,24,26,.78);
- --line:rgba(200,75,92,.24); --line-soft:rgba(244,240,237,.10); --gold:#D45A6B; --accent-ink:#121011; --gold-soft:#F08A96; --gold-deep:#7C2937;
+ --line:rgba(200,75,92,.24); --line-soft:rgba(244,240,237,.10); --gold:#C84B5C; --accent-ink:#FFFFFF; --gold-soft:#F08A96; --gold-deep:#7C2937;
  --neon:#E27A86; --blue:#9CAEFF; --danger:#E05B55; --up:#4EA885; --text:#F4F0ED; --muted:#B5AEB0; --muted-2:#887F82;
  --accent-rgb:200,75,92; --blue-rgb:156,174,255; --glow-gold:0 0 0 1px rgba(200,75,92,.28),0 18px 50px -18px rgba(200,75,92,.30);
 }

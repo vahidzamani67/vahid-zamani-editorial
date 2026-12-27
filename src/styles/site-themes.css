@@ -9,7 +9,7 @@
   color-scheme: dark;
   --bg: #121011; --bg-soft: #1A1517; --panel: rgba(28,24,26,.86); --panel-solid: #1C181A;
   --ink: #F4F0ED; --muted: #B5AEB0; --muted-2: #887F82; --line: rgba(244,240,237,.14);
-  --gold: #D45A6B; --accent-ink:#121011; --gold-light: #E27A86; --cyan: #D49AA2; --market-up: #4EA885; --market-down: #E05B55;
+  --gold: #C84B5C; --accent-ink:#FFFFFF; --gold-light: #E27A86; --cyan: #D49AA2; --market-up: #4EA885; --market-down: #E05B55;
 }
 :root[data-theme="swiss-minimal"] {
   color-scheme: light;
