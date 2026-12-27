@@ -463,4 +463,13 @@ fetch(CONTENT_API, {cache:'no-store'}).then(response => {
 .market-report-full-link{display:inline-flex;margin:18px 0 0 14px;color:var(--gold-light);font-size:11px}
 .market-report-pagination{margin-top:28px}@media(max-width:900px){.market-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.market-report-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.market-report-signals{grid-template-columns:1fr}.market-report-snapshot{padding:10px}.market-report-chart-heading{align-items:flex-start;flex-direction:column}.market-report-card{padding:18px}.market-report-full-link{margin-inline-start:0}}
+
+
+/* Runtime-created report cards and SVG nodes do not receive Astro scope attributes. */
+:global(.market-report-card[hidden]) { display: none !important; }
+:global(.market-ema20) { fill: none; stroke: #b7791f; stroke-width: 2; }
+:global(.market-ema50) { fill: none; stroke: #2563a6; stroke-width: 2; }
+:global(.market-chart-grid) { stroke: #e5eaf0; stroke-width: 1; }
+:global(.market-chart-legend .market-ema20) { background: #b7791f; }
+:global(.market-chart-legend .market-ema50) { background: #2563a6; }
 </style>
