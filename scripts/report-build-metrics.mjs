@@ -57,14 +57,30 @@ async function routePayload(lang) {
     const record = records.find((item) => item.file === candidate);
     if (record) selected.set(candidate, record);
   }
+
   const assets = [...selected.values()];
+  const inlineScripts = [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+    .filter((match) => !/\\bsrc\\s*=/i.test(match[1]))
+    .filter((match) => !/application\\/(?:ld\\+)?json/i.test(match[1]))
+    .map((match) => match[2].trim())
+    .filter(Boolean);
+  const inlineStyles = [...source.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)]
+    .map((match) => match[1].trim())
+    .filter(Boolean);
+  const inlineJs = Buffer.from(inlineScripts.join('\\n'), 'utf8');
+  const inlineCss = Buffer.from(inlineStyles.join('\\n'), 'utf8');
+
   return {
     lang,
     htmlBytes: (await stat(htmlPath)).size,
     jsFiles: assets.filter((item) => item.ext === '.js').length,
-    jsGzip: sum(assets.filter((item) => item.ext === '.js'), 'gzip'),
+    externalJsGzip: sum(assets.filter((item) => item.ext === '.js'), 'gzip'),
+    inlineJsRaw: inlineJs.byteLength,
+    inlineJsGzip: inlineJs.byteLength ? gzipSync(inlineJs, { level: 9 }).byteLength : 0,
     cssFiles: assets.filter((item) => item.ext === '.css').length,
-    cssGzip: sum(assets.filter((item) => item.ext === '.css'), 'gzip'),
+    externalCssGzip: sum(assets.filter((item) => item.ext === '.css'), 'gzip'),
+    inlineCssRaw: inlineCss.byteLength,
+    inlineCssGzip: inlineCss.byteLength ? gzipSync(inlineCss, { level: 9 }).byteLength : 0,
   };
 }
 
@@ -75,17 +91,17 @@ const lines = [
   '## Static build asset report',
   '',
   `- Output: **${format(sum(records, 'bytes'))}** across ${records.length} files.`,
-  `- JavaScript: ${js.length} files · ${format(sum(js, 'bytes'))} raw · ${format(sum(js, 'gzip'))} gzip.`,
-  `- CSS: ${css.length} files · ${format(sum(css, 'bytes'))} raw · ${format(sum(css, 'gzip'))} gzip.`,
+  `- JavaScript files: ${js.length} · ${format(sum(js, 'bytes'))} raw · ${format(sum(js, 'gzip'))} gzip across the full site.`,
+  `- CSS files: ${css.length} · ${format(sum(css, 'bytes'))} raw · ${format(sum(css, 'gzip'))} gzip across the full site.`,
   `- HTML: ${html.length} files · ${format(sum(html, 'bytes'))} raw.`,
   `- Images: ${images.length} files · ${format(sum(images, 'bytes'))} raw.`,
   `- Fonts: ${fonts.length} files · ${format(sum(fonts, 'bytes'))} raw.`,
   '',
-  '### Landing-route assets',
+  '### Landing-route assets (external + inline)',
   '',
-  '| Route | HTML | JS files | JS gzip | CSS files | CSS gzip |',
+  '| Route | HTML | External JS gzip | Inline JS gzip | External CSS gzip | Inline CSS gzip |',
   '| --- | ---: | ---: | ---: | ---: | ---: |',
-  ...(routes.length ? routes.map((route) => `| /${route.lang}/ | ${format(route.htmlBytes)} | ${route.jsFiles} | ${format(route.jsGzip)} | ${route.cssFiles} | ${format(route.cssGzip)} |`) : ['| Not found | — | — | — | — | — |']),
+  ...(routes.length ? routes.map((route) => `| /${route.lang}/ | ${format(route.htmlBytes)} | ${format(route.externalJsGzip)} (${route.jsFiles} files) | ${format(route.inlineJsGzip)} (${format(route.inlineJsRaw)} raw) | ${format(route.externalCssGzip)} (${route.cssFiles} files) | ${format(route.inlineCssGzip)} (${format(route.inlineCssRaw)} raw) |`) : ['| Not found | — | — | — | — | — |']),
   '',
   '### Largest output files',
   '',
@@ -93,11 +109,11 @@ const lines = [
   '| --- | ---: |',
   ...largest.map((item) => `| \`${item.relative}\` | ${format(item.bytes)} |`),
   '',
-  '> These are static build measurements, not field Core Web Vitals. LCP, INP and CLS still require browser/lab or real-user measurement. The route figures include only local JS/CSS assets directly referenced by each language homepage.',
+  '> Static build measurements only. Inline script/style blocks are counted separately from external assets. Inline style attributes and field Core Web Vitals are not included; LCP, INP and CLS still require browser/lab or real-user measurement.',
   '',
-].join('\n');
+].join('\\n');
 
 console.log(lines);
 if (process.env.GITHUB_STEP_SUMMARY) {
-  await appendFile(process.env.GITHUB_STEP_SUMMARY, lines + '\n', 'utf8');
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, lines + '\\n', 'utf8');
 }
