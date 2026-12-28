@@ -9,10 +9,10 @@ const date=v=>v?new Date(v).toLocaleDateString('fa-IR',{year:'numeric',month:'sh
 const dateTime=v=>v?new Date(v).toLocaleString('fa-IR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}):'—';
 const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
 function emptyTrades(message){const root=$('tradeRows');if(!root)return;const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='mt5-table-empty';td.textContent=message;tr.appendChild(td);root.replaceChildren(tr);}
-function showPrivate(message='برای مشاهدهٔ آمار و معاملات واقعی، وارد پنل امن MT5 شو.'){
+function showUnavailable(message='در انتظار دریافت دادهٔ واقعی از MetaTrader 5…'){
  state.data=null;
  ['mt5-hero-equity','mt5-hero-balance','mt5-hero-today','mt5-hero-open-count','mt5-hero-floating','mt5-total-return','mt5-net-profit','mt5-win-rate','mt5-win-count','mt5-trade-count','mt5-max-dd','mt5-profit-factor','mt5-avg-trade','mt5-period-profit'].forEach(id=>set(id,'—'));
- set('mt5-hero-change','ورود امن برای مشاهده');set('mt5-performance-note',message);set('mt5-period-caption',message);emptyTrades(message);
+ set('mt5-hero-change','در انتظار همگام‌سازی');set('mt5-performance-note',message);set('mt5-period-caption',message);emptyTrades(message);emptyOpenPositions(message);
  const e=$('mt5-equity-empty');if(e){e.textContent=message;e.hidden=false;}
  const cv=$('equityCanvas');if(cv){const ctx=cv.getContext('2d');if(ctx)ctx.clearRect(0,0,cv.width,cv.height);}
  const spark=$('spark');if(spark)spark.replaceChildren();
@@ -46,21 +46,27 @@ function renderTrades(trades,currency){
  trades.slice(0,10).forEach(t=>{const tr=document.createElement('tr'),d=String(t.direction||''),side=d.includes('BUY')?'خرید':d.includes('SELL')?'فروش':'—';
  [dateTime(t.closed_at),t.symbol,side,fmt(t.entry_price,Number(t.entry_price)>=100?2:5),fmt(t.exit_price,Number(t.exit_price)>=100?2:5),money(t.net_profit,currency)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===5)td.className=Number(t.net_profit)>=0?'pos':'neg';tr.appendChild(td);});root.appendChild(tr);});
 }
+function renderOpenPositions(positions,currency){
+ const root=$('mt5-open-position-rows');if(!root)return;root.replaceChildren();if(!Array.isArray(positions)||!positions.length){emptyOpenPositions('در حال حاضر پوزیشن بازی در حساب MT5 ثبت نشده است.');return;}
+ positions.slice(0,50).forEach(p=>{const tr=document.createElement('tr'),side=String(p.position_type||'').toUpperCase().includes('BUY')?'خرید':'فروش',sl=Number(p.stop_loss)>0?fmt(p.stop_loss,Number(p.stop_loss)>=100?2:5):'—',tp=Number(p.take_profit)>0?fmt(p.take_profit,Number(p.take_profit)>=100?2:5):'—',net=Number(p.profit||0)+Number(p.swap||0)+Number(p.commission||0);
+ [dateTime(p.opened_at),p.symbol,side,fmt(p.volume,2),fmt(p.price_open,Number(p.price_open)>=100?2:5),fmt(p.price_current,Number(p.price_current)>=100?2:5),sl+' / '+tp,money(net,currency)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===7)td.className=net>=0?'pos':'neg';tr.appendChild(td);});root.appendChild(tr);});
+}
+function emptyOpenPositions(message){const root=$('mt5-open-position-rows');if(!root)return;const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.className='mt5-table-empty';td.textContent=message;tr.appendChild(td);root.replaceChildren(tr);}
 function renderPeriod(){
  const p=state.data?.performance;if(!p)return;const item=p.periods?.[state.period]||{net_profit:0,trades:0},currency=state.data.account?.currency||'';
  set('mt5-period-profit',money(item.net_profit,currency));set('mt5-period-caption',labels[state.period]+' · '+fmt(item.trades,0)+' معاملهٔ بسته‌شده');
  const el=$('mt5-period-profit');if(el)el.className=Number(item.net_profit)>=0?'positive':'negative';
 }
 function render(data){
- if(!data.connected||!data.account){showPrivate('هنوز داده‌ای از حساب MT5 دریافت نشده است. اکسپرت Read-Only Bridge باید فعال باشد.');return;}
+ if(!data.connected||!data.account){showUnavailable('هنوز داده‌ای از حساب MT5 دریافت نشده است. پس از همگام‌سازی اکسپرت، اطلاعات اینجا عمومی نمایش داده می‌شود.');return;}
  state.data=data;const a=data.account,p=data.performance||{},c=a.currency||'',today=p.periods?.today||{net_profit:0,trades:0},positions=Array.isArray(data.positions)?data.positions:[];
  set('mt5-hero-equity',money(a.equity,c));set('mt5-hero-balance',money(a.balance,c));set('mt5-hero-today',money(today.net_profit,c));set('mt5-hero-open-count',fmt(positions.length,0));set('mt5-hero-floating',money(a.floating_profit,c));set('mt5-hero-change',fmt(today.trades,0)+' معاملهٔ بسته‌شده امروز');
  set('mt5-total-return',p.compound_return_pct==null?'—':pct(p.compound_return_pct));set('mt5-net-profit',money(p.net_profit||0,c));set('mt5-win-rate',p.win_rate==null?'—':pct(p.win_rate,1));set('mt5-win-count',fmt(p.wins||0,0)+' برد · '+fmt(p.losses||0,0)+' باخت');set('mt5-trade-count',fmt(p.closed_count||0,0));set('mt5-max-dd',p.max_drawdown_pct==null?'—':pct(-Math.abs(p.max_drawdown_pct)));set('mt5-profit-factor',p.profit_factor==null?'—':fmt(p.profit_factor,2));set('mt5-avg-trade',money(p.average_net||0,c));
- set('mt5-performance-note','حساب ••••'+String(a.account_login||'').slice(-4)+' · '+String(a.server||'')+' · آخرین همگام‌سازی: '+dateTime(data.lastSync?.completed_at||a.updated_at)+'. آمار از معاملات واقعی MT5 محاسبه شده است.');
- renderPeriod();drawCurve(p.curve||[]);drawSpark(p.curve||[]);renderTrades(data.closedTrades||[],c);
+ set('mt5-performance-note','آخرین همگام‌سازی: '+dateTime(data.lastSync?.completed_at||a.updated_at)+' · آمار از معاملات واقعی MT5 محاسبه شده است.');
+ renderPeriod();drawCurve(p.curve||[]);drawSpark(p.curve||[]);renderTrades(data.closedTrades||[],c);renderOpenPositions(positions,c);
 }
 document.querySelectorAll('[data-mt5-period]').forEach(button=>button.addEventListener('click',()=>{state.period=button.dataset.mt5Period;document.querySelectorAll('[data-mt5-period]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));renderPeriod();}));
-async function refresh(){if(state.busy)return;state.busy=true;try{const r=await fetch('/api/mt5/summary',{credentials:'same-origin',cache:'no-store'});if(r.status===401){showPrivate();return;}if(!r.ok)throw new Error('summary '+r.status);const data=await r.json();if(!data.ok)throw new Error(data.error||'summary unavailable');render(data);}catch(_){if(!state.data)showPrivate('دریافت اطلاعات واقعی MT5 موقتاً ناموفق بود؛ دوباره تلاش می‌شود.');set('mt5-performance-note','اتصال به منبع دادهٔ MT5 موقتاً برقرار نشد؛ آمار نمونه نمایش داده نمی‌شود.');}finally{state.busy=false;}}
+async function refresh(){if(state.busy)return;state.busy=true;try{const r=await fetch('/api/mt5/public-summary',{cache:'no-store'});if(!r.ok)throw new Error('summary '+r.status);const data=await r.json();if(!data.ok)throw new Error(data.error||'summary unavailable');render(data);}catch(_){if(!state.data)showUnavailable('دریافت اطلاعات واقعی MT5 موقتاً ناموفق بود؛ دوباره تلاش می‌شود.');set('mt5-performance-note','اتصال به منبع دادهٔ MT5 موقتاً برقرار نشد؛ آمار نمونه نمایش داده نمی‌شود.');}finally{state.busy=false;}}
 window.addEventListener('resize',()=>{if(state.data)drawCurve(state.data.performance?.curve||[]);});
 refresh();setInterval(()=>{if(!document.hidden)refresh();},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 })();
