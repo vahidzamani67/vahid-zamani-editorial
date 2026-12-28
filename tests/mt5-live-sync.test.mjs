@@ -36,6 +36,7 @@ test('public MT5 summary exposes only allowlisted read-only account and trade fi
  assert.ok(source.includes('positions:results[0].results||[]'));
  assert.ok(source.includes('closedTrades:trades.map'));
  assert.ok(source.includes("'cache-control':'no-store'"));
+ assert.ok(source.includes("'cache-control':'public, max-age=10, s-maxage=15, stale-while-revalidate=45'"));
  assert.ok(!source.includes('account_login:'));assert.ok(!source.includes('server:'));assert.ok(!source.includes('ticket:'));
 });
 
@@ -55,4 +56,10 @@ test('VIP HTML and MT5 widget assets are served without stale caching', async ()
  const middleware=await read('../functions/vip/_middleware.ts');
  assert.ok(middleware.includes("url.pathname === '/vip/mt5-live.js' || url.pathname === '/vip/mt5-live.css'"));
  assert.ok(middleware.includes("headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate')"));
+});
+
+test('localized VIP dashboard URL redirects to the canonical public VIP page', async () => {
+ const redirects=await read('../public/_redirects');
+ assert.ok(redirects.split(/\r?\n/).some(line=>line.trim()==='/fa/vip/ /vip/ 301'));
+ assert.ok(redirects.split(/\r?\n/).some(line=>line.trim()==='/fa/vip /vip/ 301'));
 });
