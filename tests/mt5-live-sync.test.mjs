@@ -13,6 +13,7 @@ test('VIP page gates MT5 account data behind the authenticated summary endpoint'
   assert.ok(page.includes("fetch('/api/mt5/summary'"));
   assert.ok(page.includes("credentials:'same-origin'"));
   assert.ok(page.includes('r.status===401'));
+  assert.ok(page.includes('<div class=\"mt5-live-auth\" id=\"mt5-live-auth\">'));
   assert.ok(page.includes('setInterval'));
 });
 test('private dashboard refreshes in background and on tab focus', async () => {
