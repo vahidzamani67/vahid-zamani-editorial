@@ -23,10 +23,27 @@ Target: three unique articles per Tehran calendar day. RSS candidates are sorted
 
 ## Bindings and secrets
 
-- `AI`: Cloudflare Workers AI binding; model `@cf/google/gemma-4-26b-a4b-it`.
+- `AI`: Cloudflare Workers AI binding; text model `@cf/google/gemma-4-26b-a4b-it` and image model `@cf/black-forest-labs/flux-1-schnell`.
 - `DB`: D1 database binding to `vahid-editorial-admin`.
+- `IMAGE_BUCKET`: R2 bucket binding (`vz-editorial-images`) for generated editorial covers.
+- `IMAGE_PUBLIC_BASE_URL`: HTTPS origin of this Worker (for example `https://vz-ai-editorial-engine.<workers-subdomain>.workers.dev`); configure it as a Worker variable before the next scheduled article run.
 - `EDITORIAL_RUN_KEY`: secret used to authorize `POST /run`.
 - `PAGES_DEPLOY_HOOK_URL`: optional secret; after an article is inserted and marked published, the Worker sends an HTTP POST to trigger the Cloudflare Pages preview build. Set this to a deploy hook configured for branch `feature/market-observatory-mvp1`. Never commit the URL or its token.
+
+## Dedicated AI editorial covers
+
+Every newly generated article must select one exact lead URL from the supplied RSS candidates and cite that URL in its body. The image prompt is derived from that selected lead story. The Worker generates a cover with FLUX.1 schnell, validates JPEG/PNG bytes, stores the object in R2, and writes the Worker `/image/...` URL into `articles.cover_image`. It no longer borrows an image from another RSS item or uses a generic fallback. If AI generation, R2 storage, or public-origin configuration is missing, publication is withheld and the run is marked failed.
+
+One-time infrastructure setup (requires an authorized Cloudflare account):
+
+```bash
+npx wrangler r2 bucket create vz-editorial-images
+npx wrangler deploy --config wrangler.toml
+```
+
+Then set the Worker variable `IMAGE_PUBLIC_BASE_URL` to the HTTPS `workers.dev` origin shown for `vz-ai-editorial-engine` in Cloudflare. Do not include a path, query, or trailing route. Confirm `GET /health`, then run one authorized manual article test before relying on the cron schedule. The bucket binding is declared in `wrangler.toml`; the bucket itself must exist first.
+
+Existing published article covers are not rewritten. New articles are fail-closed until all image infrastructure is configured.
 
 ## Endpoints
 
