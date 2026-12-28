@@ -32,5 +32,5 @@ export async function onRequestGet({env}){
  const trades=results[1].results||[],performance=summarizeTrades(trades,results[3].results||[],results[4].results||[]);
  return json({ok:true,connected:true,account:{currency:a.currency,leverage:a.leverage,balance:a.balance,equity:a.equity,margin:a.margin,free_margin:a.free_margin,floating_profit:a.floating_profit,updated_at:a.updated_at},
  positions:results[0].results||[],closedTrades:trades.map(t=>({symbol:t.symbol,direction:t.direction,volume:t.volume,opened_at:t.opened_at,closed_at:t.closed_at,entry_price:t.entry_price,exit_price:t.exit_price,net_profit:t.net_profit})),
- lastSync:results[2]?{completed_at:results[2].completed_at}:null,performance},200,{'cache-control':'no-store'});
+ lastSync:results[2]?{completed_at:results[2].completed_at}:null,performance},200,{'cache-control':'public, max-age=10, s-maxage=15, stale-while-revalidate=45'});
 }
