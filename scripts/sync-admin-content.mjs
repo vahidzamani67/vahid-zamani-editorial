@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { normalizeContentSlug } from './normalize-content-slug.mjs';
 
 const endpoint = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
 const manifestPath = path.resolve('src/data/admin-route-manifest.json');
@@ -22,9 +23,13 @@ for (const relativePath of previousRoutes) {
 
 const generatedRoutes = [];
 for (const article of articles) {
-  const slug = String(article.slug || '').trim().toLowerCase();
+  const originalSlug = String(article.slug || '').trim().toLowerCase();
+  const slug = normalizeContentSlug(originalSlug);
+  if (slug !== originalSlug) {
+    console.warn(`Normalized repeated separators in article slug: ${originalSlug} -> ${slug}`);
+  }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-    throw new Error(`Published article has an invalid slug: ${article.slug || '(empty)'}`);
+    throw new Error(`Published article has an invalid slug after normalization: ${article.slug || '(empty)'}`);
   }
 
   for (const lang of ['fa', 'en']) {

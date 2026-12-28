@@ -19,6 +19,9 @@ export async function onRequestGet({ request, env }) {
     ).bind(account.account_login).all(),
     env.MT5_DB.prepare(
       'SELECT completed_at, positions_count, deals_received, deals_from, deals_to FROM mt5_sync_runs WHERE account_login = ? ORDER BY completed_at DESC LIMIT 1'
+    ).bind(account.account_login).first(),
+    env.MT5_DB.prepare(
+      'SELECT COALESCE(SUM(profit + commission + swap + fee), 0) AS net_profit, COUNT(*) AS deals_count FROM mt5_deals WHERE account_login = ?'
     ).bind(account.account_login).first()
   ]);
 
@@ -28,6 +31,7 @@ export async function onRequestGet({ request, env }) {
     account,
     positions: results[0].results || [],
     deals: results[1].results || [],
-    lastSync: results[2] || null
+    lastSync: results[2] || null,
+    realized: results[3] || { net_profit: 0, deals_count: 0 }
   });
 }
