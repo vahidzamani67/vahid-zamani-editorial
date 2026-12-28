@@ -65,11 +65,11 @@ function summarizeTrades(trades, snapshots, operations) {
 }
 
 export async function onRequestGet({ env }) {
-  if (!env.MT5_DB) return json({ ok: false, error: 'service_not_configured' }, 503, { 'cache-control': 'no-store' });
+  if (!env.MT5_DB) return json({ ok: false, error: 'service_not_configured' }, 503, {'cache-control':'no-store'});
   const account = await env.MT5_DB.prepare(
     'SELECT account_login, currency, leverage, balance, equity, margin, free_margin, floating_profit, updated_at FROM mt5_accounts ORDER BY updated_at DESC LIMIT 1'
   ).first();
-  if (!account) return json({ ok: true, connected: false, account: null, positions: [], closedTrades: [], lastSync: null, performance: null }, 200, { 'cache-control': 'no-store' });
+  if (!account) return json({ ok: true, connected: false, account: null, positions: [], closedTrades: [], lastSync: null, performance: null }, 200, {'cache-control':'no-store'});
   const login = account.account_login;
   const results = await Promise.all([
     env.MT5_DB.prepare('SELECT symbol, position_type, volume, price_open, price_current, stop_loss, take_profit, profit, swap, commission, opened_at FROM mt5_positions WHERE account_login = ? ORDER BY opened_at DESC LIMIT 100').bind(login).all(),
@@ -81,13 +81,15 @@ export async function onRequestGet({ env }) {
     env.MT5_DB.prepare('SELECT snapshot_date, snapshot_at, opening_at, opening_equity, equity FROM mt5_account_snapshots WHERE account_login = ? ORDER BY snapshot_date ASC LIMIT 4000').bind(login).all(),
     env.MT5_DB.prepare('SELECT operation_type, amount, occurred_at FROM mt5_account_operations WHERE account_login = ? ORDER BY occurred_at ASC LIMIT 10000').bind(login).all()
   ]);
-  const closedTrades = results[3].results || [];
-  const performance = summarizeTrades(closedTrades, results[4].results || [], results[5].results || []);
+  const a = account;
+  const trades = results[3].results || [];
+  const performance = summarizeTrades(trades, results[4].results || [], results[5].results || []);
   return json({
-    ok: true, connected: true, account: { currency: account.currency, leverage: account.leverage, balance: account.balance, equity: account.equity, margin: account.margin, free_margin: account.free_margin, floating_profit: account.floating_profit, updated_at: account.updated_at },
-    positions: (results[0].results || []).map(p => ({ symbol:p.symbol, position_type:p.position_type, volume:p.volume, price_open:p.price_open, price_current:p.price_current, stop_loss:p.stop_loss, take_profit:p.take_profit, profit:p.profit, swap:p.swap, commission:p.commission, opened_at:p.opened_at })),
-    closedTrades: closedTrades.map(t => ({ symbol:t.symbol, direction:t.direction, volume:t.volume, opened_at:t.opened_at, closed_at:t.closed_at, entry_price:t.entry_price, exit_price:t.exit_price, net_profit:t.net_profit })), lastSync: results[2] ? { completed_at: results[2].completed_at } : null,
+    ok: true, connected: true,
+    account:{currency:a.currency,leverage:a.leverage,balance:a.balance,equity:a.equity,margin:a.margin,free_margin:a.free_margin,floating_profit:a.floating_profit,updated_at:a.updated_at},
+    positions:results[0].results||[],
+    closedTrades:trades.map(t=>({symbol:t.symbol,direction:t.direction,volume:t.volume,opened_at:t.opened_at,closed_at:t.closed_at,entry_price:t.entry_price,exit_price:t.exit_price,net_profit:t.net_profit})),lastSync:results[2]?{completed_at:results[2].completed_at}:null,
     realized: { net_profit: performance.net_profit, deals_count: performance.closed_count },
     performance
-  }, 200, { 'cache-control': 'no-store' });
+  }, 200, {'cache-control':'no-store'});
 }
