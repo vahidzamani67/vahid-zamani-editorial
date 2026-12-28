@@ -507,17 +507,7 @@ footer h5, footer p, .legal, thead th{letter-spacing:normal}
       </div>
     </div>
 
-    <aside class="hud reveal tilt" data-delay="1">
-      <div class="hud-top"><span>دموی میز معاملات</span><span id="hudClock">—</span></div>
-      <div class="hud-eq"><span class="num">$<span data-count="512480" data-dec="0">0</span></span><small id="hudPct">+0.0%</small></div>
-      <div class="hud-spark"><svg id="spark" viewBox="0 0 320 64" preserveAspectRatio="none" style="width:100%;height:100%"></svg></div>
-      <div class="hud-rows">
-        <div>ریسک باز<b>0.8R</b></div>
-        <div>سود امروز<b class="pos n2">+1.7R</b></div>
-        <div>ستاپ امروز<b>3</b></div>
-        <div>جهت‌گیری<b>LONG XAU</b></div>
-      </div>
-    </aside>
+    <aside class="hud reveal tilt" data-delay="1"><div class="hud-top"><span>حساب واقعی MT5 · فقط‌خواندنی</span><span id="hudClock">—</span></div><div class="hud-eq"><span class="num"><span id="mt5-hero-equity">—</span></span><small id="mt5-hero-change">برای مشاهده وارد شوید</small></div><div class="hud-spark"><svg id="spark" viewBox="0 0 320 64" preserveAspectRatio="none" style="width:100%;height:100%"></svg></div><div class="hud-rows"><div>موجودی حساب<b id="mt5-hero-balance">—</b></div><div>سود امروز<b id="mt5-hero-today">—</b></div><div>پوزیشن باز<b id="mt5-hero-open-count">—</b></div><div>سود شناور<b id="mt5-hero-floating">—</b></div></div><a class="btn ghost magnetic" id="mt5-login-link" href="/vip/mt5/?return=vip">ورود امن و مشاهده گزارش</a></aside>
   </div>
 </section>
 
@@ -576,77 +566,13 @@ footer h5, footer p, .legal, thead th{letter-spacing:normal}
   </div>
 </section>
 
-<section class="section" id="performance">
-  <div class="vid-layer">
-    <video class="loop-video" muted loop playsinline autoplay preload="none" aria-hidden="true">
-      <!-- <source src="assets/loops/stats.mp4" type="video/mp4"> -->
-    </video>
-    <div class="aurora cyan" style="left:60%;animation-duration:30s"></div>
-    <div class="veil"></div>
-  </div>
-  <div class="wrap">
-    <div class="head reveal">
-      <div class="kicker">سابقهٔ عملکرد</div>
-      <h2>اعدادی که صادق می‌مانند</h2>
-      <p>تنها داورِ بااهمیت، منحنی سرمایه است. اعداد زیر دادهٔ نمونه و دموی همین قالب‌اند.</p>
-    </div>
-    <div class="stats">
-      <div class="card stat tilt reveal" data-delay="0"><div class="k">بازده کل</div><div class="v gold" data-count="412.6" data-prefix="+" data-suffix="%" data-dec="1">+0%</div><div class="s">ژانویه ۲۰۲۱ تا دسامبر ۲۰۲۶</div><div class="bar"><i data-fill="92"></i></div></div>
-      <div class="card stat tilt reveal" data-delay="1"><div class="k">نرخ برد</div><div class="v" data-count="63.8" data-suffix="%" data-dec="1">0%</div><div class="s">۱٬۲۸۴ معاملهٔ بسته‌شده</div><div class="bar"><i data-fill="64"></i></div></div>
-      <div class="card stat tilt reveal" data-delay="2"><div class="k">میانگین R:R</div><div class="v neon" data-count="2.41" data-suffix="R" data-dec="2">0R</div><div class="s">میانگین برد <span class="num">2.9R</span> / میانگین ضرر <span class="num">0.85R</span></div><div class="bar"><i data-fill="72"></i></div></div>
-      <div class="card stat tilt reveal" data-delay="3"><div class="k">حداکثر افت سرمایه</div><div class="v dn" data-count="-11.6" data-suffix="%" data-dec="1">0%</div><div class="s">از اوج تا کف، روی سرمایهٔ بسته‌شده</div><div class="bar"><i data-fill="30"></i></div></div>
-    </div>
-    <div class="stats" style="margin-top:18px;grid-template-columns:repeat(3,1fr)">
-      <div class="card stat tilt reveal" data-delay="0"><div class="k">فاکتور سود</div><div class="v" data-count="2.87" data-dec="2">0</div><div class="s">سود ناخالص / زیان ناخالص</div></div>
-      <div class="card stat tilt reveal" data-delay="1"><div class="k">انتظار ریاضی</div><div class="v gold" data-count="0.61" data-suffix="R" data-dec="2">0R</div><div class="s">به‌ازای هر معامله، بعد از هزینه‌ها</div></div>
-      <div class="card stat tilt reveal" data-delay="2"><div class="k">فاکتور بازیابی</div><div class="v neon" data-count="12.4" data-dec="1">0</div><div class="s">سود خالص / بیشترین افت</div></div>
-    </div>
-  </div>
-</section>
+<section class="section" id="performance"><div class="vid-layer"><video class="loop-video" muted loop playsinline autoplay preload="none" aria-hidden="true"></video><div class="aurora cyan" style="left:60%;animation-duration:30s"></div><div class="veil"></div></div><div class="wrap"><div class="head reveal"><div class="kicker">عملکرد واقعی حساب MT5</div><h2>اعداد، فقط از سابقهٔ واقعی معاملات</h2><p id="mt5-performance-note">پس از ورود امن، عملکرد حساب از داده‌های ثبت‌شده در متاتریدر محاسبه می‌شود؛ هیچ آمار نمونه‌ای نمایش داده نمی‌شود.</p></div><div class="stats mt5-performance-grid"><div class="card stat tilt reveal"><div class="k">بازده مرکب</div><div class="v gold" id="mt5-total-return">—</div><div class="s">از نخستین همگام‌سازی حساب</div></div><div class="card stat tilt reveal"><div class="k">سود خالص کل</div><div class="v gold" id="mt5-net-profit">—</div><div class="s">معاملات بسته‌شده، پس از هزینه‌ها</div></div><div class="card stat tilt reveal"><div class="k">نرخ برد</div><div class="v" id="mt5-win-rate">—</div><div class="s" id="mt5-win-count">بر اساس معاملات بسته‌شده</div></div><div class="card stat tilt reveal"><div class="k">معاملات بسته‌شده</div><div class="v" id="mt5-trade-count">—</div><div class="s">تجمیع‌شده بر اساس شناسهٔ پوزیشن</div></div><div class="card stat tilt reveal"><div class="k">حداکثر افت سرمایه</div><div class="v dn" id="mt5-max-dd">—</div><div class="s">از اوج تا کف منحنی مرکب</div></div><div class="card stat tilt reveal"><div class="k">فاکتور سود</div><div class="v" id="mt5-profit-factor">—</div><div class="s">سود خالص معاملات بر زیان خالص</div></div><div class="card stat tilt reveal"><div class="k">میانگین سود هر معامله</div><div class="v neon" id="mt5-avg-trade">—</div><div class="s">پس از کمیسیون، Swap و کارمزد</div></div></div><div class="mt5-period-panel"><div class="mt5-period-title"><span>سود خالص دوره</span><strong id="mt5-period-profit">—</strong></div><div class="mt5-period-controls" role="group" aria-label="انتخاب دورهٔ محاسبهٔ سود"><button type="button" data-mt5-period="today" aria-pressed="true">امروز</button><button type="button" data-mt5-period="week" aria-pressed="false">این هفته</button><button type="button" data-mt5-period="month" aria-pressed="false">این ماه</button><button type="button" data-mt5-period="quarter" aria-pressed="false">۹۰ روز</button><button type="button" data-mt5-period="all" aria-pressed="false">کل سابقه</button></div><small id="mt5-period-caption">برای مشاهدهٔ سود واقعی، وارد پنل شو.</small></div></div></section>
 
 <!-- ======================= منحنی اکوییتی ======================= -->
-<section class="section" id="equity">
-  <div class="vid-layer"><div class="aurora gold" style="left:-10%;top:20%;opacity:.35"></div><div class="veil"></div></div>
-  <div class="wrap">
-    <div class="head reveal">
-      <div class="kicker">منحنی سرمایه</div>
-      <h2>مرکب‌شدن، با همان بخش‌های زشتش هم</h2>
-      <p>هر افت عمداً روی نمودار مشخص شده است. ماوس را روی نمودار ببر تا مقدار همان نقطه را ببینی.</p>
-    </div>
-    <div class="eq-wrap reveal">
-      <canvas id="equityCanvas"></canvas>
-      <div class="eq-legend">
-        <span><i style="background:linear-gradient(90deg,#286f70,#c0f1e9)"></i>سرمایهٔ بسته‌شده (شاخص <span class="num">100 تا 512</span>)</span>
-        <span><i style="background:rgba(255,95,115,.7)"></i>خوشه‌های افت</span>
-        <span><i style="background:rgba(121,216,206,.8)"></i>نقطهٔ فعلی</span>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="section" id="equity"><div class="vid-layer"><div class="aurora gold" style="left:-10%;top:20%;opacity:.35"></div><div class="veil"></div></div><div class="wrap"><div class="head reveal"><div class="kicker">منحنی سرمایه</div><h2>منحنی رشد مرکب حساب</h2><p>بر پایهٔ تغییر روزانهٔ Equity و با تعدیل واریز و برداشت؛ منحنی از نخستین همگام‌سازی معتبر MT5 آغاز می‌شود.</p></div><div class="eq-wrap reveal"><canvas id="equityCanvas" aria-label="منحنی رشد مرکب حساب MT5"></canvas><div id="mt5-equity-empty" class="mt5-equity-empty">برای مشاهدهٔ منحنی واقعی، وارد پنل شو.</div><div class="eq-legend"><span><i style="background:linear-gradient(90deg,#286f70,#c0f1e9)"></i>شاخص رشد مرکب · مبنا ۱۰۰</span><span><i style="background:rgba(255,95,115,.7)"></i>افت سرمایه</span><span><i style="background:rgba(121,216,206,.8)"></i>آخرین مقدار ثبت‌شده</span></div></div></div></section>
 
 <!-- ======================= معاملات اخیر ======================= -->
-<section class="section" id="trades">
-  <div class="vid-layer">
-    <video class="loop-video" muted loop playsinline autoplay preload="none" aria-hidden="true">
-      <!-- <source src="assets/loops/trades.mp4" type="video/mp4"> -->
-    </video>
-    <div class="aurora blue" style="left:10%;bottom:-20%;opacity:.35"></div>
-    <div class="veil"></div>
-  </div>
-  <div class="wrap">
-    <div class="head reveal">
-      <div class="kicker">معاملات اخیر</div>
-      <h2>ده معاملهٔ آخر، بدون پنهان‌کاری</h2>
-      <p>ردیف‌های نمونه. بدنهٔ جدول را با دادهٔ خودت عوض کن؛ ستون‌ها HTML خالص‌اند.</p>
-    </div>
-    <div class="table-wrap reveal">
-      <table>
-        <thead><tr><th>تاریخ</th><th>نماد</th><th>جهت</th><th>ورود</th><th>خروج</th><th>R</th><th>سود/زیان</th></tr></thead>
-        <tbody id="tradeRows"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
+<section class="section" id="trades"><div class="vid-layer"><video class="loop-video" muted loop playsinline autoplay preload="none" aria-hidden="true"></video><div class="aurora blue" style="left:10%;bottom:-20%;opacity:.35"></div><div class="veil"></div></div><div class="wrap"><div class="head reveal"><div class="kicker">معاملات واقعی</div><h2>آخرین معاملات بسته‌شده</h2><p>هر ردیف از تاریخچهٔ MT5 ساخته می‌شود؛ سود خالص شامل کمیسیون، Swap و کارمزد است.</p></div><div class="table-wrap reveal"><table><thead><tr><th>تاریخ بسته‌شدن</th><th>نماد</th><th>جهت</th><th>میانگین ورود</th><th>میانگین خروج</th><th>سود / زیان خالص</th></tr></thead><tbody id="tradeRows"><tr><td colspan="6" class="mt5-table-empty">برای مشاهدهٔ معاملات واقعی، وارد پنل شو.</td></tr></tbody></table></div></div></section>
 
 <!-- ======================= ژورنال ======================= -->
 <section class="section" id="journal">
@@ -758,46 +684,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     track.innerHTML = one + one;  /* دو بار تکرار میشود تا اسکرول بیوقفه باشد */
   })();
 
-  var TRADES = [
-    ["2026-12-18","XAUUSD","long","2384.5","2412.8","+2.4R","+$1,240"],
-    ["2026-12-16","NAS100","long","20,690","20,880","+1.9R","+$985"],
-    ["2026-12-15","BTCUSDT","short","69,850","67,900","+2.1R","+$1,106"],
-    ["2026-12-11","GBPJPY","short","199.20","197.35","+1.6R","+$842"],
-    ["2026-12-10","EURUSD","long","1.0792","1.0835","+1.1R","+$578"],
-    ["2026-12-08","XAUUSD","short","2,441.0","2,455.2","-0.9R","-$470"],
-    ["2026-12-05","WTI","long","68.40","70.15","+1.8R","+$934"],
-    ["2026-12-04","ETHUSDT","long","3,180","3,265","+1.3R","+$690"],
-    ["2026-12-02","USDJPY","short","149.80","148.15","+1.5R","+$780"],
-    ["2026-11-28","DXY","long","100.90","101.60","+0.8R","+$412"]
-  ];
-  /* نام فارسی سمت معامله؛ کلاسهای long/short فقط برای رنگآمیزی دستنخورده میمانند */
-  var SIDE = { long:"خرید", short:"فروش" };
-  (function buildTrades(){
-    var tb = $("#tradeRows"); if(!tb) return;
-    tb.innerHTML = TRADES.map(function(r){
-      var win = r[5].indexOf("-") === -1;
-      /* همهٔ مقادیر لاتین در «num» ایزوله شدهاند تا در جدول راستبهچپ وارونه نشوند */
-      return "<tr><td><span class='num'>"+r[0]+"</span></td><td class='sym'><span class='num'>"+r[1]+"</span></td>"+
-             "<td><span class='tag "+r[2]+"'>"+SIDE[r[2]]+"</span></td><td><span class='num'>"+r[3]+"</span></td>"+
-             "<td><span class='num'>"+r[4]+"</span></td><td class='"+(win?"pos":"neg")+"'><span class='num'>"+r[5]+"</span></td>"+
-             "<td class='"+(win?"pos":"neg")+"'><span class='num'>"+r[6]+"</span></td></tr>";
-    }).join("");
-  })();
-
   var NOTES = [
     ["2026-12-18","صبر جواب داد","گذاشتم کندل H4 بسته شود و بعد به سطح دست بزنم. سومین بار در همین ماه که صبر از واکنش سریع نتیجهٔ به‌تری داد.","4"],
     ["2026-12-11","قانون را شکستم","بدون تأییدیه روی GBPJPY وارد شدم؛ سود داد، ولی معاملهٔ بدی بود. ثبتش کردم به‌عنوان یک اشتباه، نه یک برد.","2"],
     ["2026-12-05","بازبینی حجم","دو ضرر پشت‌سر‌هم حجم را خودکار به <span class='num'>0.5R</span> رساند. کل مجموعه را در سه معامله جبران کردم.","5"]
   ];
-  (function buildNotes(){
-    var box = $("#journalNotes"); if(!box) return;
-    box.innerHTML = NOTES.map(function(n,i){
-      var dots = ""; for(var d=1; d<=5; d++){ dots += "<span class='"+(d<=parseInt(n[3],10)?"on":"")+"'></span>"; }
-      return "<article class='card note reveal tilt' data-delay='"+i+"'><div class='date'><span class='num'>"+n[0]+"</span></div><h4>"+n[1]+
-             "</h4><p>"+n[2]+"</p><div class='mood'>"+dots+"</div></article>";
-    }).join("");
-  })();
-
+  (function buildNotes(){var box=$("#journalNotes");if(!box)return;box.innerHTML="<div class='card note'>یادداشت معاملاتی واقعی هنوز از منبع ژورنال دریافت نشده است.</div>";})();
   var RULES = [
     ["1%","حداکثر ریسک هر معامله","یک درصد از سرمایه، با حد ضرر همان‌جا که سفارش ثبت شده. هیچ‌وقت جابه‌جا نمی‌شود و هیچ‌وقت میانگین‌گیری نمی‌کنیم."],
     ["-2R","حد ضرر روزانه","دو ضرر در یک روز و پلتفرم بسته می‌شود. نه معاملهٔ انتقامی، نه دوبرابر کردن حجم."],
@@ -853,35 +745,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   if(io){ $$(".reveal").forEach(function(el){ io.observe(el); }); }
   else { $$(".reveal").forEach(function(el){ el.classList.add("in"); }); }
 
-  /* ---------- ۳) اسپارکلاین کوچک HUD ---------- */
-  (function sparkline(){
-    var svg = $("#spark"); if(!svg) return;
-    var pts = [], y = 40, seed = 7;
-    function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
-    for(var i=0; i<64; i++){ y = clamp(y - 1.1 + rnd()*2.6, 6, 58); pts.push([i*5, y]); }
-    var d = "M" + pts.map(function(p){ return p[0] + " " + p[1].toFixed(1); }).join(" L");
-    svg.innerHTML =
-      "<defs><linearGradient id='sg' x1='0' y1='0' x2='0' y2='1'>" +
-      "<stop offset='0' stop-color='rgba(121,216,206,.55)'/><stop offset='1' stop-color='rgba(121,216,206,0)'/></linearGradient></defs>" +
-      "<path d='" + d + " L320 64 L0 64 Z' fill='url(#sg)'/>" +
-      "<path d='" + d + "' fill='none' stroke='#c0f1e9' stroke-width='1.6'/>";
-  })();
-
+  /* MT5 sparkline is rendered from authenticated account snapshots. */
   /* ---------- ۴) ساعت HUD ---------- */
-  (function clock(){
-    var el = $("#hudClock"), pct = $("#hudPct"); if(!el) return;
-    function tick(){
-      var d = new Date();
-      var z = d.getHours()*100 + d.getMinutes();
-      /* ساعت بهشکل ایزولهاتین + برچسب فارسی، تا در متن راستبهچپ نشکند */
-      el.innerHTML = "<span class='num'>" + String(Math.floor(z/100)).padStart(2,"0") + ":" + String(z%100).padStart(2,"0") + "</span> تهران";
-      var p = (Math.sin(Date.now()/26000) * 0.6) + 0.7;
-      if(pct) pct.textContent = "+" + p.toFixed(1) + "%";
-      if(typeof p === "number") raf(function(){ setTimeout(tick, 1000); });
-    }
-    tick();
-  })();
-
+  (function clock(){var el=$("#hudClock");if(!el)return;function tick(){el.textContent=new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"})+" تهران";}tick();setInterval(tick,30000);})();
   /* ---------- ۵) انیمیشنهای اسکرول/کرسر ---------- */
   var glow = $("#glow"), dot = $("#dot");
   if(fine && glow && dot && !reduce){
@@ -942,128 +808,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     var pr = v.play(); if(pr && pr.catch) pr.catch(function(){ v.classList.add("is-empty"); });
   });
 
-  /* ---------- ۷) منحنی اکوییتی روی canvas ---------- */
-  (function equity(){
-    var cv = $("#equityCanvas"); if(!cv || !cv.getContext) return;
-    var ctx = cv.getContext("2d"); if(!ctx) return;
-    var data = [], i, seed = 2021;
-    function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var lvl = 100;
-    for(i = 0; i < 96; i++){
-      var drift = 1.012 + rnd()*0.028;                       /* روند صعودی */
-      var shock = (i % 17 === 0) ? (0.88 + rnd()*0.05) : 1;  /* خوشههای دراودان */
-      lvl = lvl * drift * shock;
-      data.push({ v:lvl, dd:shock !== 1 });
-    }
-    var max = Math.max.apply(null, data.map(function(d){ return d.v; }));
-    var min = Math.min.apply(null, data.map(function(d){ return d.v; }));
-    var W = 0, H = 0, dpr = 1, prog2 = 0, shown = 0, t0 = null;
-    var visible = false, hover = -1;
-
-    function resize(){
-      var r = cv.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(320, r.width); H = Math.max(180, r.height);
-      cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-    }
-    function xy(idx, val){
-      var pad = 26, top = 22, bot = 34;
-      var x = pad + (idx/(data.length - 1)) * (W - pad*2);
-      var y = top + (1 - (val - min)/(max - min)) * (H - top - bot);
-      return [x, y];
-    }
-    function pathUpTo(n){
-      var p = [], i2;
-      for(i2 = 0; i2 <= n; i2++) p.push(xy(i2, data[i2].v));
-      return p;
-    }
-    function draw(ts){
-      var dur = reduce ? 1 : 1600;                     /* در حالت کمحرکت: بدون کشیدن تدریجی */
-      if(t0 === null) t0 = ts;
-      var p = clamp((ts - t0)/dur, 0, 1);
-      shown = (1 - Math.pow(1 - p, 3)) * (data.length - 1);
-      ctx.clearRect(0,0,W,H);
-
-      /* شبکهی پسزمینه */
-      ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1;
-      for(var g = 0; g <= 4; g++){
-        var gy = 22 + g*((H - 56)/4);
-        ctx.beginPath(); ctx.moveTo(24, gy); ctx.lineTo(W - 24, gy); ctx.stroke();
-      }
-      var pts = pathUpTo(Math.floor(shown));
-      if(pts.length > 1){
-        /* ناحیهی زیر منحنی */
-        var grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, "rgba(121,216,206,.30)");
-        grad.addColorStop(1, "rgba(121,216,206,0)");
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        pts.forEach(function(q){ ctx.lineTo(q[0], q[1]); });
-        ctx.lineTo(pts[pts.length-1][0], H - 34); ctx.lineTo(pts[0][0], H - 34);
-        ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
-
-        /* خط اکوییتی با گلوی طلایی */
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        pts.forEach(function(q){ ctx.lineTo(q[0], q[1]); });
-        ctx.lineWidth = 2.4;
-        ctx.strokeStyle = "#c0f1e9";
-        ctx.shadowColor = "rgba(121,216,206,.9)"; ctx.shadowBlur = 18;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        /* نقاط دراودان */
-        pts.forEach(function(q, idx){
-          if(!data[idx].dd) return;
-          ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, Math.PI*2);
-          ctx.fillStyle = "rgba(255,95,115,.85)"; ctx.fill();
-        });
-
-        /* مارکر نقطهی فعلی (نبض) */
-        var last = pts[pts.length-1];
-        var pulse = 6 + Math.sin(ts/420)*2.4;
-        ctx.beginPath(); ctx.arc(last[0], last[1], pulse, 0, Math.PI*2);
-        ctx.fillStyle = "rgba(121,216,206,.22)"; ctx.fill();
-        ctx.beginPath(); ctx.arc(last[0], last[1], 3.4, 0, Math.PI*2);
-        ctx.fillStyle = "#83e3d9"; ctx.fill();
-      }
-
-      /* راهنمای ماوس */
-      if(hover >= 0 && hover < data.length){
-        var q2 = xy(hover, data[hover].v);
-        ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(q2[0], 20); ctx.lineTo(q2[0], H - 30); ctx.stroke();
-        ctx.beginPath(); ctx.arc(q2[0], q2[1], 4, 0, Math.PI*2);
-        ctx.fillStyle = "#fff"; ctx.fill();
-        var label = "شاخص " + data[hover].v.toFixed(0);
-        ctx.font = "600 12px 'Vazirmatn','JetBrains Mono', monospace";
-        ctx.direction = "rtl";            /* جهت متن فارسی روی نمودار */
-        var tw = ctx.measureText(label).width;
-        var bx = clamp(q2[0] - tw/2 - 10, 8, W - tw - 20);
-        ctx.fillStyle = "rgba(8,11,19,.92)"; ctx.strokeStyle = "rgba(121,216,206,.5)";
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, 12, tw + 20, 26, 8) : ctx.rect(bx, 12, tw + 20, 26);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#c0f1e9"; ctx.fillText(label, bx + 10, 29);
-      }
-      if(p < 1 || visible) raf(draw);   /* تا وقتی بخش دیده میشود، انیمیشن ادامه دارد */
-    }
-    cv.addEventListener("mousemove", function(e){
-      var r = cv.getBoundingClientRect();
-      var rel = clamp((e.clientX - r.left - 26)/(r.width - 52), 0, 1);
-      hover = Math.round(rel * (data.length - 1));
-    });
-    cv.addEventListener("mouseleave", function(){ hover = -1; });
-    window.addEventListener("resize", resize);
-    resize();
-
-    var eio = "IntersectionObserver" in window ? new IntersectionObserver(function(en){
-      visible = en[0].isIntersecting;
-      if(visible && !data.__started){ data.__started = true; raf(draw); }
-    }, { threshold:.25 }) : null;
-    if(eio) eio.observe(cv); else { visible = true; raf(draw); }
-  })();
-
+  /* ---------- ۷) منحنی اکوییتی از snapshotهای واقعی MT5 ---------- */
   /* ---------- ۸) صحنهی سهبعدی Three.js ---------- */
   var sceneVisible = true, threeRaf = null;
 
