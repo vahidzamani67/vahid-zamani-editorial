@@ -25,3 +25,10 @@ test('admin content slug normalization collapses repeated hyphens only', () => {
   assert.equal(normalizeContentSlug('2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline--a'), '2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline-a');
   assert.equal(normalizeContentSlug('--BTC---Network--'), 'btc-network');
 });
+
+test('VIP HTML and MT5 widget assets are served without stale caching', async () => {
+  const middleware = await read('../functions/vip/_middleware.ts');
+  assert.ok(middleware.includes("url.pathname === '/vip/mt5-live.js' || url.pathname === '/vip/mt5-live.css'"));
+  assert.ok(middleware.includes("headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate')"));
+  assert.ok(middleware.includes("headers.set('x-vip-content-revision', '20261228-mt5-live')"));
+});
