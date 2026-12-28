@@ -7,7 +7,7 @@
   section.innerHTML=`<div class="mt5-live-shell">
     <header class="mt5-live-head"><div><span class="mt5-live-kicker">V / MT5 ACCOUNT · READ ONLY</span><h2 id="mt5-live-title">گزارش زنده حساب معاملاتی</h2><p>اطلاعات واقعی حساب متصل‌شده به متاتریدر؛ فقط پس از ورود امن نمایش داده می‌شود و هیچ داده‌ای به‌صورت عمومی افشا نمی‌شود.</p></div>
     <div class="mt5-live-state"><strong id="mt5-live-status">در حال بررسی دسترسی…</strong><small id="mt5-live-updated">در انتظار دریافت داده</small><button class="mt5-live-refresh" id="mt5-live-refresh" type="button">به‌روزرسانی</button></div></header>
-    <div class="mt5-live-auth mt5-live-hidden" id="mt5-live-auth"><p>برای مشاهده موجودی، پوزیشن‌های باز و سود محقق‌شده، ابتدا وارد گزارش امن MT5 شو.</p><a class="mt5-live-login" href="/vip/mt5/?return=vip">ورود امن و مشاهده گزارش</a></div>
+    <div class="mt5-live-auth" id="mt5-live-auth"><p>برای مشاهده موجودی، پوزیشن‌های باز و سود محقق‌شده، ابتدا وارد گزارش امن MT5 شو.</p><a class="mt5-live-login" href="/vip/mt5/?return=vip">ورود امن و مشاهده گزارش</a></div>
     <div class="mt5-live-empty mt5-live-hidden" id="mt5-live-empty"><p>هنوز اولین همگام‌سازی حساب دریافت نشده است. متاتریدر را باز کن و فعال‌بودن اکسپرت VZ Read-Only Bridge را بررسی کن.</p></div>
     <div id="mt5-live-content" class="mt5-live-hidden">
       <div class="mt5-live-stats">
