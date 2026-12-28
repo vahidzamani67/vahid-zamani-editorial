@@ -62,7 +62,13 @@ export async function deleteEditorialImage(db, key) {
 
 export async function serveEditorialImage(db, key) {
   if (!db?.prepare || !/^editorial\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\.(?:jpg|png)$/.test(key)) return new Response("Not found", { status: 404 });
-  const row = await db.prepare("SELECT image_data,content_type FROM editorial_images WHERE image_key=?").bind(key).first();
+  let row;
+  try {
+    row = await db.prepare("SELECT image_data,content_type FROM editorial_images WHERE image_key=?").bind(key).first();
+  } catch (error) {
+    if (/no such table|does not exist/i.test(String(error?.message || error))) return new Response("Not found", { status: 404 });
+    throw error;
+  }
   if (!row?.image_data) return new Response("Not found", { status: 404 });
   const headers = new Headers({
     "content-type": row.content_type || "application/octet-stream",
