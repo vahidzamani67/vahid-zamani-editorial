@@ -6,6 +6,12 @@ export async function onRequest({ request, next }) {
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   }
+  if (url.pathname === '/vip/mt5-live.js' || url.pathname === '/vip/mt5-live.css') {
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate');
+    headers.set('Pragma', 'no-cache');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) return response;
 
@@ -135,6 +141,8 @@ export async function onRequest({ request, next }) {
   headers.delete('content-length');
   headers.delete('content-encoding');
   headers.delete('etag');
-  headers.set('x-vip-content-revision', '20261225-fa');
+  headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate');
+  headers.set('Pragma', 'no-cache');
+  headers.set('x-vip-content-revision', '20261228-mt5-live');
   return new Response(html, { status: response.status, statusText: response.statusText, headers });
 }
