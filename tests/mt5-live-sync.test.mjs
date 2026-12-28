@@ -7,7 +7,7 @@ test('MT5 summary derives closed trades, period P&L and compound curve from auth
  const source=await read('../functions/api/mt5/summary.ts');
  assert.ok(source.includes('hasSession(request, env.MT5_SESSION_SECRET)'));
  assert.ok(source.includes('SUM(profit + commission + swap + fee)'));
- assert.ok(source.includes('mt5_account_snapshots'));assert.ok(source.includes('mt5_account_operations'));
+ assert.ok(source.includes('mt5_account_snapshots'));assert.ok(source.includes('opening_equity'));assert.ok(source.includes('mt5_account_operations'));
  assert.ok(source.includes('periods'));assert.ok(source.includes('compound_return_pct'));
  assert.ok(source.includes('NOT EXISTS (SELECT 1 FROM mt5_positions'));
 });

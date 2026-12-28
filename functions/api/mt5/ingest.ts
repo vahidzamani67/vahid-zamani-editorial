@@ -88,8 +88,8 @@ export async function onRequestPost({ request, env }) {
       ).bind(login, server, currency, leverage, balance, equity, margin, freeMargin, floatingProfit, now),
       env.MT5_DB.prepare('DELETE FROM mt5_positions WHERE account_login = ?').bind(login),
       env.MT5_DB.prepare(
-        'INSERT INTO mt5_account_snapshots (account_login, snapshot_date, snapshot_at, currency, balance, equity, margin, free_margin, floating_profit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_login, snapshot_date) DO UPDATE SET snapshot_at=excluded.snapshot_at, currency=excluded.currency, balance=excluded.balance, equity=excluded.equity, margin=excluded.margin, free_margin=excluded.free_margin, floating_profit=excluded.floating_profit'
-      ).bind(login, snapshotDate, now, currency, balance, equity, margin, freeMargin, floatingProfit)
+        'INSERT INTO mt5_account_snapshots (account_login, snapshot_date, snapshot_at, opening_at, opening_equity, currency, balance, equity, margin, free_margin, floating_profit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_login, snapshot_date) DO UPDATE SET snapshot_at=excluded.snapshot_at, currency=excluded.currency, balance=excluded.balance, equity=excluded.equity, margin=excluded.margin, free_margin=excluded.free_margin, floating_profit=excluded.floating_profit'
+      ).bind(login, snapshotDate, now, now, equity, currency, balance, equity, margin, freeMargin, floatingProfit)
     ];
 
     for (const item of payload.positions) {

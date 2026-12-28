@@ -33,20 +33,25 @@ function summarizeTrades(trades, snapshots, operations) {
   for (let i = 0; i < sortedSnapshots.length; i++) {
     const current = sortedSnapshots[i];
     let dailyReturnPct = 0;
-    if (i > 0) {
-      const previous = sortedSnapshots[i - 1];
-      const prevAt = Date.parse(previous.snapshot_at), currentAt = Date.parse(current.snapshot_at);
-      const flows = cashFlows.filter(op => Date.parse(op.occurred_at) > prevAt && Date.parse(op.occurred_at) <= currentAt).reduce((sum, op) => sum + Number(op.amount || 0), 0);
-      const previousEquity = Number(previous.equity || 0);
-      if (previousEquity > 0) {
-        const dailyReturn = (Number(current.equity || 0) - previousEquity - flows) / previousEquity;
-        dailyReturnPct = dailyReturn * 100;
-        index *= 1 + dailyReturn;
-      }
+    const previous = i > 0 ? sortedSnapshots[i - 1] : null;
+    const periodStartAt = previous ? previous.snapshot_at : (current.opening_at || current.snapshot_at);
+    const periodStartEquity = previous ? Number(previous.equity || 0) : Number(current.opening_equity ?? current.equity ?? 0);
+    const currentAt = Date.parse(current.snapshot_at);
+    const startAt = Date.parse(periodStartAt);
+    const flows = cashFlows.filter(op => Date.parse(op.occurred_at) > startAt && Date.parse(op.occurred_at) <= currentAt).reduce((sum, op) => sum + Number(op.amount || 0), 0);
+    if (i === 0 && periodStartEquity > 0) {
+      curve.push({ date: current.snapshot_date, snapshot_at: periodStartAt, index: 100, equity: periodStartEquity, daily_return_pct: 0 });
+    }
+    if (periodStartEquity > 0) {
+      const dailyReturn = (Number(current.equity || 0) - periodStartEquity - flows) / periodStartEquity;
+      dailyReturnPct = dailyReturn * 100;
+      index *= 1 + dailyReturn;
     }
     peak = Math.max(peak, index);
     if (peak > 0) maxDrawdown = Math.max(maxDrawdown, (peak - index) / peak * 100);
-    curve.push({ date: current.snapshot_date, snapshot_at: current.snapshot_at, index, equity: Number(current.equity || 0), daily_return_pct: dailyReturnPct });
+    if (!curve.length || curve[curve.length - 1].snapshot_at !== current.snapshot_at) {
+      curve.push({ date: current.snapshot_date, snapshot_at: current.snapshot_at, index, equity: Number(current.equity || 0), daily_return_pct: dailyReturnPct });
+    }
   }
   return {
     closed_count: trades.length, wins: wins.length, losses: losses.length,
@@ -74,7 +79,7 @@ export async function onRequestGet({ request, env }) {
     env.MT5_DB.prepare(
       'WITH grouped AS (SELECT position_id, MAX(symbol) AS symbol, MIN(CASE WHEN entry_type = \'DEAL_ENTRY_IN\' THEN deal_time END) AS opened_at, MAX(CASE WHEN entry_type IN ' + EXIT_TYPES + ' THEN deal_time END) AS closed_at, MAX(CASE WHEN entry_type = \'DEAL_ENTRY_IN\' THEN deal_type END) AS direction, SUM(CASE WHEN entry_type = \'DEAL_ENTRY_IN\' THEN volume ELSE 0 END) AS volume, CASE WHEN SUM(CASE WHEN entry_type = \'DEAL_ENTRY_IN\' THEN volume ELSE 0 END) > 0 THEN SUM(CASE WHEN entry_type = \'DEAL_ENTRY_IN\' THEN price * volume ELSE 0 END) / SUM(CASE WHEN entry_type = \'DEAL_ENTRY_IN\' THEN volume ELSE 0 END) ELSE 0 END AS entry_price, CASE WHEN SUM(CASE WHEN entry_type IN ' + EXIT_TYPES + ' THEN volume ELSE 0 END) > 0 THEN SUM(CASE WHEN entry_type IN ' + EXIT_TYPES + ' THEN price * volume ELSE 0 END) / SUM(CASE WHEN entry_type IN ' + EXIT_TYPES + ' THEN volume ELSE 0 END) ELSE 0 END AS exit_price, SUM(profit + commission + swap + fee) AS net_profit FROM mt5_deals WHERE account_login = ? AND position_id IS NOT NULL AND position_id != \'\' AND position_id != \'0\' GROUP BY position_id HAVING SUM(CASE WHEN entry_type IN ' + EXIT_TYPES + ' THEN 1 ELSE 0 END) > 0) SELECT * FROM grouped g WHERE NOT EXISTS (SELECT 1 FROM mt5_positions p WHERE p.account_login = ? AND p.ticket = g.position_id) ORDER BY closed_at DESC LIMIT 10000'
     ).bind(login, login).all(),
-    env.MT5_DB.prepare('SELECT snapshot_date, snapshot_at, equity FROM mt5_account_snapshots WHERE account_login = ? ORDER BY snapshot_date ASC LIMIT 4000').bind(login).all(),
+    env.MT5_DB.prepare('SELECT snapshot_date, snapshot_at, opening_at, opening_equity, equity FROM mt5_account_snapshots WHERE account_login = ? ORDER BY snapshot_date ASC LIMIT 4000').bind(login).all(),
     env.MT5_DB.prepare('SELECT operation_type, amount, occurred_at FROM mt5_account_operations WHERE account_login = ? ORDER BY occurred_at ASC LIMIT 10000').bind(login).all()
   ]);
   const closedTrades = results[3].results || [];
