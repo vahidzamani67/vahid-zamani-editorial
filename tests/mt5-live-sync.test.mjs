@@ -23,10 +23,22 @@ test('VIP page replaces demo metrics, trades and chart with native MT5 slots', a
 });
 test('VIP MT5 renderer updates existing page sections without a separate report card', async () => {
  const page=await read('../public/vip/mt5-live.js');
- assert.ok(page.includes("fetch('/api/mt5/summary'"));assert.ok(page.includes('data-mt5-period'));
+ assert.ok(page.includes("fetch('/api/mt5/public-summary'"));assert.ok(page.includes('data-mt5-period'));
  assert.ok(page.includes('drawCurve(p.curve||[])'));assert.ok(page.includes('renderTrades(data.closedTrades||[],c)'));
+ assert.ok(page.includes('renderOpenPositions(positions,c)'));
  assert.ok(page.includes('setInterval'));assert.ok(!page.includes("document.createElement('section')"));
 });
+
+test('public MT5 summary exposes only allowlisted read-only account and trade fields', async () => {
+ const source=await read('../functions/api/mt5/public-summary.ts');
+ assert.ok(source.includes('export async function onRequestGet'));
+ assert.ok(source.includes('balance:a.balance'));assert.ok(source.includes('equity:a.equity'));
+ assert.ok(source.includes('positions:results[0].results||[]'));
+ assert.ok(source.includes('closedTrades:trades.map'));
+ assert.ok(source.includes("'cache-control':'no-store'"));
+ assert.ok(!source.includes('account_login:'));assert.ok(!source.includes('server:'));assert.ok(!source.includes('ticket:'));
+});
+
 test('VIP performance styling stays responsive', async () => {
  const css=await read('../public/vip/mt5-live.css');
  assert.ok(css.includes('.mt5-period-panel'));assert.ok(css.includes('@media(max-width:640px)'));
