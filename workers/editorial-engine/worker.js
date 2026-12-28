@@ -1,4 +1,4 @@
-import { generateEditorialImage, resolveLeadSource, serveEditorialImage } from "./image-pipeline.mjs";
+import { deleteEditorialImage, generateEditorialImage, resolveLeadSource, serveEditorialImage } from "./image-pipeline.mjs";
 const MODEL="@cf/google/gemma-4-26b-a4b-it";
 const FEEDS=["https://cointelegraph.com/rss","https://www.coindesk.com/arc/outboundfeeds/rss/","https://cryptoslate.com/feed/","https://www.theblock.co/rss.xml","https://bitcoinmagazine.com/.rss/full/"];
 const json=(x,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":"*"}});
@@ -78,7 +78,7 @@ async function run(env,kind,slot){
   }
   return {published:true,kind,title:d.title_fa,date:day,rebuild};
  }catch(e){
-  if(generatedImageKey&&env.IMAGE_BUCKET?.delete){try{await env.IMAGE_BUCKET.delete(generatedImageKey);}catch(cleanupError){console.error("VZ_EDITORIAL_IMAGE_CLEANUP_FAILED",String(cleanupError?.message||cleanupError));}}
+  if(generatedImageKey){try{await deleteEditorialImage(env.DB,generatedImageKey);}catch(cleanupError){console.error("VZ_EDITORIAL_IMAGE_CLEANUP_FAILED",String(cleanupError?.message||cleanupError));}}
   await env.DB.prepare("UPDATE ai_editorial_runs SET status='failed',error=?,finished_at=CURRENT_TIMESTAMP WHERE slot_key=?").bind(String(e?.message||e).slice(0,500),key).run();
   throw e;
  }
@@ -89,7 +89,7 @@ export default {
   if(u.pathname==="/health")return json({ok:true,service:"VZ AI Editorial Engine",model:MODEL,timezone:"Asia/Tehran",limits:{articles:3,market:1},time:iso()});
   if(u.pathname.startsWith("/image/")){
    const key=u.pathname.slice("/image/".length).split("/").map(part=>{try{return decodeURIComponent(part);}catch{return "";}}).join("/");
-   return serveEditorialImage(env.IMAGE_BUCKET,key);
+   return serveEditorialImage(env.DB,key);
   }
   if(u.pathname==="/status"){
    const day=dateTehran();

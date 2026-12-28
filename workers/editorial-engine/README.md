@@ -24,31 +24,24 @@ Target: three unique articles per Tehran calendar day. RSS candidates are sorted
 ## Bindings and secrets
 
 - `AI`: Cloudflare Workers AI binding; text model `@cf/google/gemma-4-26b-a4b-it` and image model `@cf/black-forest-labs/flux-1-schnell`.
-- `DB`: D1 database binding to `vahid-editorial-admin`.
-- `IMAGE_BUCKET`: R2 bucket binding (`vz-editorial-images`) for generated editorial covers.
-- `IMAGE_PUBLIC_BASE_URL`: HTTPS origin of this Worker (for example `https://vz-ai-editorial-engine.<workers-subdomain>.workers.dev`); configure it as a Worker variable before the next scheduled article run.
+- `DB`: D1 database binding to `vahid-editorial-admin`; stores article records and generated image BLOBs.
+- `IMAGE_PUBLIC_BASE_URL`: optional HTTPS Worker origin override. Defaults to the verified `https://vz-ai-editorial-engine.nova-e33e2a.workers.dev` origin.
 - `EDITORIAL_RUN_KEY`: secret used to authorize `POST /run`.
 - `PAGES_DEPLOY_HOOK_URL`: optional secret; after an article is inserted and marked published, the Worker sends an HTTP POST to trigger the Cloudflare Pages preview build. Set this to a deploy hook configured for branch `feature/market-observatory-mvp1`. Never commit the URL or its token.
 
-## Dedicated AI editorial covers
+## Dedicated AI editorial covers (no R2)
 
-Every newly generated article must select one exact lead URL from the supplied RSS candidates and cite that URL in its body. The image prompt is derived from that selected lead story. The Worker generates a cover with FLUX.1 schnell, validates JPEG/PNG bytes, stores the object in R2, and writes the Worker `/image/...` URL into `articles.cover_image`. It no longer borrows an image from another RSS item or uses a generic fallback. If AI generation, R2 storage, or public-origin configuration is missing, publication is withheld and the run is marked failed.
+Every new article selects one exact lead URL from the supplied RSS candidates and cites that URL in its body. The image prompt is derived from that selected lead story. The Worker generates a cover with FLUX.1 schnell (8 steps), validates JPEG/PNG bytes and stores the image as a BLOB in the already-bound D1 database. The image is served through the Worker `/image/...` route and its public URL is written to `articles.cover_image`. No R2 bucket, external image host, or paid storage service is required. Images are limited to 1.9 MB to remain below D1's 2 MB per-value limit. If AI generation or D1 storage fails, publication is withheld.
 
-One-time infrastructure setup (requires an authorized Cloudflare account):
+Cloudflare's published Workers AI free allocation is 10,000 neurons/day; FLUX.1 schnell is 9.6 neurons/step, so an 8-step image uses about 76.8 neurons. Three daily covers use about 230.4 neurons, excluding the existing text-generation workload. D1's Free tier includes 5 GB of account storage, 100,000 rows written/day, and no data-egress charge; the per-value BLOB limit is 2 MB. Usage remains subject to the account's shared free-tier limits.
 
-```bash
-npx wrangler r2 bucket create vz-editorial-images
-npx wrangler deploy --config wrangler.toml
-```
-
-Then set the Worker variable `IMAGE_PUBLIC_BASE_URL` to the HTTPS `workers.dev` origin shown for `vz-ai-editorial-engine` in Cloudflare. Do not include a path, query, or trailing route. Confirm `GET /health`, then run one authorized manual article test before relying on the cron schedule. The bucket binding is declared in `wrangler.toml`; the bucket itself must exist first.
-
-Existing published article covers are not rewritten. New articles are fail-closed until all image infrastructure is configured.
+Existing published article covers are not rewritten. New articles remain fail-closed if image generation or storage fails.
 
 ## Endpoints
 
 - `GET /health`: service and configured daily limits.
 - `GET /status`: current Tehran-day run counts by content type and status.
+- `GET /image/<key>`: serves a validated generated image from D1.
 - `POST /run?kind=article|market`: manual run; requires `Authorization: Bearer <EDITORIAL_RUN_KEY>`.
 
 ## Deploy

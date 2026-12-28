@@ -12,7 +12,3 @@ database_id = "ed083157-5fe1-4d54-a1aa-11389cb36051"
 
 [triggers]
 crons = ["30 5 * * *", "30 10 * * *", "30 15 * * *", "50 15 * * *"]
-
-[[r2_buckets]]
-binding = "IMAGE_BUCKET"
-bucket_name = "vz-editorial-images"
