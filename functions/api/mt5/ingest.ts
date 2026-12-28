@@ -81,11 +81,15 @@ export async function onRequestPost({ request, env }) {
     const syncTo = iso(sync.dealsTo, 'deals_to', true);
     const runId = crypto.randomUUID();
 
+    const snapshotDate = now.slice(0, 10);
     const statements = [
       env.MT5_DB.prepare(
         'INSERT INTO mt5_accounts (account_login, server, currency, leverage, balance, equity, margin, free_margin, floating_profit, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_login) DO UPDATE SET server=excluded.server, currency=excluded.currency, leverage=excluded.leverage, balance=excluded.balance, equity=excluded.equity, margin=excluded.margin, free_margin=excluded.free_margin, floating_profit=excluded.floating_profit, updated_at=excluded.updated_at'
       ).bind(login, server, currency, leverage, balance, equity, margin, freeMargin, floatingProfit, now),
-      env.MT5_DB.prepare('DELETE FROM mt5_positions WHERE account_login = ?').bind(login)
+      env.MT5_DB.prepare('DELETE FROM mt5_positions WHERE account_login = ?').bind(login),
+      env.MT5_DB.prepare(
+        'INSERT INTO mt5_account_snapshots (account_login, snapshot_date, snapshot_at, currency, balance, equity, margin, free_margin, floating_profit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_login, snapshot_date) DO UPDATE SET snapshot_at=excluded.snapshot_at, currency=excluded.currency, balance=excluded.balance, equity=excluded.equity, margin=excluded.margin, free_margin=excluded.free_margin, floating_profit=excluded.floating_profit'
+      ).bind(login, snapshotDate, now, currency, balance, equity, margin, freeMargin, floatingProfit)
     ];
 
     for (const item of payload.positions) {
@@ -116,7 +120,21 @@ export async function onRequestPost({ request, env }) {
       const nonTradingTypes = new Set(['BALANCE', 'CREDIT', 'CHARGE', 'CORRECTION', 'BONUS', 'COMMISSION', 'INTEREST', 'TAX']);
       // Deposits/withdrawals and account adjustments are not market trades and often have no symbol.
       // Keep account balance/equity sync intact, but do not store these as symbol-based trade deals.
-      if (!rawSymbol && nonTradingTypes.has(normalizedType)) continue;
+      if (nonTradingTypes.has(normalizedType)) {
+        const operationTicket = text(item.ticket, 40, 'operation_ticket', true);
+        statements.push(env.MT5_DB.prepare(
+          'INSERT INTO mt5_account_operations (account_login, ticket, operation_type, amount, commission, swap, fee, occurred_at, comment) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_login, ticket) DO UPDATE SET operation_type=excluded.operation_type, amount=excluded.amount, commission=excluded.commission, swap=excluded.swap, fee=excluded.fee, occurred_at=excluded.occurred_at, comment=excluded.comment'
+        ).bind(
+          login, operationTicket, rawType,
+          number(item.profit, 'operation_amount'),
+          number(item.commission, 'operation_commission'),
+          number(item.swap, 'operation_swap'),
+          number(item.fee, 'operation_fee'),
+          iso(item.time, 'operation_time'),
+          text(item.comment, 200, 'operation_comment')
+        ));
+        continue;
+      }
       const ticket = text(item.ticket, 40, 'deal_ticket', true);
       const symbol = text(rawSymbol, 32, 'deal_symbol', true);
       const type = rawType;

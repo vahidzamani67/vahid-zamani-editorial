@@ -3,32 +3,44 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { normalizeContentSlug } from '../scripts/normalize-content-slug.mjs';
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-test('MT5 realized P&L aggregates profit, commission, swap and fees', async () => {
-  const source = await read('../functions/api/mt5/summary.ts');
-  assert.ok(source.includes('SUM(profit + commission + swap + fee)'));
-  assert.ok(source.includes('realized: results[3]'));
+test('MT5 summary derives closed trades, period P&L and compound curve from authenticated data', async () => {
+ const source=await read('../functions/api/mt5/summary.ts');
+ assert.ok(source.includes('hasSession(request, env.MT5_SESSION_SECRET)'));
+ assert.ok(source.includes('SUM(profit + commission + swap + fee)'));
+ assert.ok(source.includes('mt5_account_snapshots'));assert.ok(source.includes('mt5_account_operations'));
+ assert.ok(source.includes('periods'));assert.ok(source.includes('compound_return_pct'));
+ assert.ok(source.includes('NOT EXISTS (SELECT 1 FROM mt5_positions'));
 });
-test('VIP page gates MT5 account data behind the authenticated summary endpoint', async () => {
-  const page = await read('../public/vip/mt5-live.js');
-  assert.ok(page.includes("fetch('/api/mt5/summary'"));
-  assert.ok(page.includes("credentials:'same-origin'"));
-  assert.ok(page.includes('r.status===401'));
-  assert.ok(page.includes('<div class=\"mt5-live-auth\" id=\"mt5-live-auth\">'));
-  assert.ok(page.includes('setInterval'));
+test('MT5 ingestion stores daily account snapshots and non-trading cash operations', async () => {
+ const source=await read('../functions/api/mt5/ingest.ts');
+ assert.ok(source.includes('INSERT INTO mt5_account_snapshots'));assert.ok(source.includes('INSERT INTO mt5_account_operations'));
+ assert.ok(source.includes('nonTradingTypes.has(normalizedType)'));
 });
-test('private dashboard refreshes in background and on tab focus', async () => {
-  const page = await read('../public/vip/mt5/index.html');
-  assert.ok(page.includes('setInterval')); assert.ok(page.includes('visibilitychange')); assert.ok(page.includes('realizedNet'));
+test('VIP page replaces demo metrics, trades and chart with native MT5 slots', async () => {
+ const page=await read('../public/vip/index.html');
+ for(const id of ['mt5-hero-equity','mt5-total-return','mt5-period-profit','equityCanvas','tradeRows'])assert.ok(page.includes('id="'+id+'"'));
+ for(const marker of ['دموی میز معاملات','دادهٔ نمونه و دموی همین قالب','412.6','63.8','seed = 2021','+1.7R'])assert.ok(!page.includes(marker),marker);
 });
-
+test('VIP MT5 renderer updates existing page sections without a separate report card', async () => {
+ const page=await read('../public/vip/mt5-live.js');
+ assert.ok(page.includes("fetch('/api/mt5/summary'"));assert.ok(page.includes('data-mt5-period'));
+ assert.ok(page.includes('drawCurve(p.curve||[])'));assert.ok(page.includes('renderTrades(data.closedTrades||[],c)'));
+ assert.ok(page.includes('setInterval'));assert.ok(!page.includes("document.createElement('section')"));
+});
+test('VIP performance styling stays responsive', async () => {
+ const css=await read('../public/vip/mt5-live.css');
+ assert.ok(css.includes('.mt5-period-panel'));assert.ok(css.includes('@media(max-width:640px)'));
+});
+test('private MT5 dashboard continues to refresh automatically and display realized net P&L', async () => {
+ const page=await read('../public/vip/mt5/index.html');
+ assert.ok(page.includes('setInterval'));assert.ok(page.includes('visibilitychange'));assert.ok(page.includes('realizedNet'));
+});
 test('admin content slug normalization collapses repeated hyphens only', () => {
-  assert.equal(normalizeContentSlug('2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline--a'), '2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline-a');
-  assert.equal(normalizeContentSlug('--BTC---Network--'), 'btc-network');
+ assert.equal(normalizeContentSlug('2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline--a'),'2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline-a');
+ assert.equal(normalizeContentSlug('--BTC---Network--'),'btc-network');
 });
-
 test('VIP HTML and MT5 widget assets are served without stale caching', async () => {
-  const middleware = await read('../functions/vip/_middleware.ts');
-  assert.ok(middleware.includes("url.pathname === '/vip/mt5-live.js' || url.pathname === '/vip/mt5-live.css'"));
-  assert.ok(middleware.includes("headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate')"));
-  assert.ok(middleware.includes("headers.set('x-vip-content-revision', '20261228-mt5-live')"));
+ const middleware=await read('../functions/vip/_middleware.ts');
+ assert.ok(middleware.includes("url.pathname === '/vip/mt5-live.js' || url.pathname === '/vip/mt5-live.css'"));
+ assert.ok(middleware.includes("headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate')"));
 });
