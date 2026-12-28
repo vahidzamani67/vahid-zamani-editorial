@@ -1,4 +1,4 @@
-const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+export const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
 export function resolveLeadSource(url, items) {
   if (typeof url !== "string" || !url.trim()) throw new Error("Quality gate failed: AI did not select a lead source URL.");
