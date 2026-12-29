@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node --test tests/editorial-image-pipeline.test.mjs tests/externalize-vip-three.test.mjs tests/trading-calculators.test.mjs tests/site-themes.test.mjs tests/mt5-live-sync.test.mjs tests/market-report-seo.test.mjs tests/cms-article-seo.test.mjs && node scripts/sync-admin-content.mjs && node scripts/sync-academy-artifact.mjs",
+    "prebuild": "node --test tests/editorial-image-pipeline.test.mjs tests/externalize-vip-three.test.mjs tests/trading-calculators.test.mjs tests/site-themes.test.mjs tests/mt5-live-sync.test.mjs tests/market-report-seo.test.mjs tests/cms-article-seo.test.mjs tests/astro-static-path-scope.test.mjs && node scripts/sync-admin-content.mjs && node scripts/sync-academy-artifact.mjs",
     "build": "astro build",
     "postbuild": "node scripts/externalize-vip-three.mjs",
     "preview": "astro preview"

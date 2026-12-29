@@ -4,10 +4,9 @@ import Base from '../../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import { isSubstantiveCmsArticle } from '../../../lib/cms-article-seo.mjs';
 
-const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
-const SITE = import.meta.env.SITE || 'https://www.vzamani1988.ir';
-
 export async function getStaticPaths() {
+  const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+  const SITE = import.meta.env.SITE || 'https://www.vzamani1988.ir';
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.slug !== 'market-context');
   const slugOf = (post) => post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop();
   const localPaths = posts.map((post) => {

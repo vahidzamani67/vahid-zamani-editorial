@@ -2,10 +2,9 @@
 import Base from '../../../layouts/Base.astro';
 import { buildMarketReportSeo } from '../../../lib/market-report-seo.mjs';
 
-const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
-const SITE = Astro.site?.origin || 'https://www.vzamani1988.ir';
-
 export async function getStaticPaths() {
+  const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+  const SITE = import.meta.env.SITE || 'https://www.vzamani1988.ir';
   const response = await fetch(CONTENT_API, { headers: { 'cache-control': 'no-cache' } });
   if (!response.ok) throw new Error('Unable to build market report pages: CMS returned ' + response.status);
   const payload = await response.json();
