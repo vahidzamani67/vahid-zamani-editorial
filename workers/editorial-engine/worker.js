@@ -1,4 +1,4 @@
-import { deleteEditorialImage, generateEditorialImage, resolveLeadSource, serveEditorialImage } from "./image-pipeline.mjs";
+import { deleteEditorialImage, editorialArticleSlug, generateEditorialImage, resolveLeadSource, serveEditorialImage } from "./image-pipeline.mjs";
 const MODEL="@cf/google/gemma-4-26b-a4b-it";
 const FEEDS=["https://cointelegraph.com/rss","https://www.coindesk.com/arc/outboundfeeds/rss/","https://cryptoslate.com/feed/","https://www.theblock.co/rss.xml","https://bitcoinmagazine.com/.rss/full/"];
 const json=(x,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":"*"}});
@@ -56,7 +56,7 @@ async function run(env,kind,slot){
    if(!citedSources.length)throw Error("Quality gate failed: article has no traceable source citations.");
    const sourceBlock="\n\n---\n### منابع / Sources\n"+citedSources.map(x=>"- ["+x.title.replace(/[\[\]]/g,"")+"]("+x.link+") — "+(x.date||"date unavailable")).join("\n");
    const suffix=slot==="article-pm"?"-b":slot==="article-night"?"-c":"-a";
-   const slug=day+"-"+d.title_en.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)+suffix;
+   const slug=editorialArticleSlug(day,d.title_en,suffix);
    const generatedCover=await generateEditorialImage(env,{slug,leadSource,imagePrompt:d.image_prompt});
    generatedImageKey=generatedCover.key;
    await env.DB.prepare("INSERT INTO articles(slug,title_fa,title_en,excerpt_fa,excerpt_en,body_fa,body_en,cover_image,category,status,published_at,updated_at) VALUES(?,?,?,?,?,?,?,?,'ai-editorial','published',?,CURRENT_TIMESTAMP)").bind(slug,d.title_fa,d.title_en,d.excerpt_fa,d.excerpt_en,d.body_fa+sourceBlock,d.body_en+sourceBlock,generatedCover.url,iso()).run();

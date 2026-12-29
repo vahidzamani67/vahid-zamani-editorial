@@ -1,6 +1,24 @@
 export const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 export const DEFAULT_IMAGE_PUBLIC_BASE_URL = "https://vz-ai-editorial-engine.nova-e33e2a.workers.dev";
 
+export function editorialArticleSlug(date, title, suffix) {
+  if (typeof date !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+    throw new Error("Invalid editorial publication date.");
+  }
+  if (!["-a", "-b", "-c"].includes(suffix)) {
+    throw new Error("Invalid editorial article suffix.");
+  }
+  const normalizedTitle = String(title || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-+/g, "-")
+    .slice(0, 55)
+    .replace(/-+$/g, "");
+  const safeTitle = normalizedTitle || "market-news";
+  return date + "-" + safeTitle + suffix;
+}
+
 export function resolveLeadSource(url, items) {
   if (typeof url !== "string" || !url.trim()) throw new Error("Quality gate failed: AI did not select a lead source URL.");
   const match = (items || []).find((item) => item.link === url.trim());
