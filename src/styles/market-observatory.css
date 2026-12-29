@@ -61,3 +61,22 @@ html[dir='rtl'] .hero:after{background:linear-gradient(270deg,rgba(3,10,17,.86),
     max-height: 190px !important;
   }
 }
+
+/* Compact square thumbnails for homepage news cards. */
+.news-home-section .news-card-cover {
+  width: 148px !important;
+  max-width: 148px !important;
+  height: 148px !important;
+  max-height: 148px !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  margin: 0 auto 12px;
+}
+@media (max-width: 600px) {
+  .news-home-section .news-card-cover {
+    width: 112px !important;
+    max-width: 112px !important;
+    height: 112px !important;
+    max-height: 112px !important;
+  }
+}
