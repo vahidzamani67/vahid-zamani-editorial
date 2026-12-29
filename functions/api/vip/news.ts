@@ -1,5 +1,6 @@
 const FEEDS = [
   { source: 'CNBC Markets', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
+  { source: 'Kitco News', url: 'https://www.kitco.com/news/rss/kitconewsfeedextended.xml' },
   { source: 'MarketWatch', url: 'https://feeds.marketwatch.com/marketwatch/topstories/' },
   { source: 'The Block', url: 'https://www.theblock.co/rss.xml' },
   { source: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
@@ -24,14 +25,14 @@ async function fetchFeed(feed) {
 }
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' } });
 export async function onRequestGet({ request, waitUntil }) {
-  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v3', request.url).toString());
+  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v5', request.url).toString());
   try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch (_) {}
   const results = await Promise.allSettled(FEEDS.map(fetchFeed));
   const items = [], errors = [];
   results.forEach((result, i) => { if (result.status === 'fulfilled') items.push(...result.value); else errors.push(FEEDS[i].source); });
   const seen = new Set();
-  const unique = items.filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; }).sort((a,b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 12);
-  const displayItems = unique.slice(0, 7).map(item => ({ ...item, originalTitle: item.title }));
+  const unique = items.filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; }).sort((a,b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 30);
+  const displayItems = unique.slice(0, 20).map(item => ({ ...item, originalTitle: item.title }));
   const response = json({ ok: displayItems.length > 0, updatedAt: new Date().toISOString(), items: displayItems, errors, translation: 'source' });
   try { waitUntil(caches.default.put(cacheKey, response.clone())); } catch (_) {}
   return response;

@@ -1,0 +1,149 @@
+---
+const { lang = 'en', topic = 'macro' } = Astro.props;
+const fa = lang === 'fa';
+---
+<section class="market-briefing" data-market-briefing data-lang={lang} data-topic={topic} dir={fa ? 'rtl' : 'ltr'} aria-label={fa ? 'اخبار و تقویم اقتصادی بازار' : 'Market news and economic calendar'}>
+  <div class="briefing-heading">
+    <div><span class="briefing-kicker">{fa ? 'رصد رویدادها' : 'MARKET INTELLIGENCE'}</span><h2>{fa ? 'اخبار و تقویم اقتصادی' : 'News & economic calendar'}</h2></div>
+    <span class="briefing-clock">{fa ? 'زمان رویدادها: منطقه زمانی دستگاه شما' : 'Event times: your device timezone'}</span>
+  </div>
+  <div class="briefing-grid">
+    <section class="briefing-card" aria-labelledby="briefing-news-title">
+      <div class="briefing-card-head"><h3 id="briefing-news-title">{fa ? 'آخرین اخبار مرتبط' : 'Latest relevant news'}</h3><span data-news-state>{fa ? 'در حال دریافت' : 'Loading'}</span></div>
+      <div class="briefing-list" data-news-list aria-live="polite"><p class="briefing-empty">{fa ? 'در حال دریافت خبرها…' : 'Loading headlines…'}</p></div>
+    </section>
+    <section class="briefing-card" aria-labelledby="briefing-calendar-title">
+      <div class="briefing-card-head"><h3 id="briefing-calendar-title">{fa ? 'رویدادهای اقتصادی ۷ روز آینده' : 'Economic events · next 7 days'}</h3><span data-calendar-state>{fa ? 'در حال دریافت' : 'Loading'}</span></div>
+      <div class="briefing-list" data-calendar-list aria-live="polite"><p class="briefing-empty">{fa ? 'در حال دریافت تقویم…' : 'Loading calendar…'}</p></div>
+      <a class="briefing-credit" href="https://showmytrades.com/tools/economic-calendar" target="_blank" rel="noopener noreferrer">{fa ? 'منبع تقویم: ShowMyTrades ↗' : 'Calendar source: ShowMyTrades ↗'}</a>
+    </section>
+  </div>
+</section>
+<script>
+  const root = document.querySelector('[data-market-briefing]');
+  if (root instanceof HTMLElement && !root.dataset.initialized) {
+    root.dataset.initialized = 'true';
+    const fa = root.dataset.lang === 'fa';
+    const topic = root.dataset.topic || 'macro';
+    const newsList = root.querySelector('[data-news-list]');
+    const calendarList = root.querySelector('[data-calendar-list]');
+    const newsState = root.querySelector('[data-news-state]');
+    const calendarState = root.querySelector('[data-calendar-state]');
+    const dateTime = (value) => {
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime())) return '—';
+      return new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    };
+    const textNode = (tag, className, value) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = value == null ? '' : String(value);
+      return node;
+    };
+    const empty = (container, message) => container.replaceChildren(textNode('p', 'briefing-empty', message));
+    const matchesTopic = (item) => {
+      const title = String(item.title || '');
+      const source = String(item.source || '');
+      if (topic === 'crypto') return /the block|cointelegraph|decrypt/i.test(source) || /bitcoin|btc|ethereum|crypto|cryptocurrency|blockchain|token|defi|solana|xrp|binance|coinbase/i.test(title);
+      if (topic === 'forex') return (/fxstreet/i.test(source) && /forex|currency|currencies|dollar|euro|yen|pound|sterling|usd|eur|gbp|jpy|aud|cad|chf|central bank|treasury yield|federal reserve|ecb/i.test(title)) || /forex|currency|currencies|dollar|euro|yen|pound|sterling|usd|eur|gbp|jpy|aud|cad|chf|central bank|treasury yield|federal reserve|ecb/i.test(title);
+      if (topic === 'gold') return /gold|silver|bullion|precious metal|xau|xag|copper|oil|crude|commodity|commodities/i.test(title);
+      return /inflation|employment|jobs|payroll|GDP|CPI|PCE|PMI|rates|central bank|federal reserve|treasury|economic|market|investor|bond|yield/i.test(title);
+    };
+    const renderNews = (payload) => {
+      const items = (Array.isArray(payload.items) ? payload.items : []).filter(matchesTopic).slice(0, 5);
+      if (!items.length) {
+        empty(newsList, fa ? 'فعلاً خبر مرتبطی از منابع متصل دریافت نشد.' : 'No relevant headlines are available from the connected feeds.');
+        newsState.textContent = fa ? 'بدون خبر' : 'No headlines';
+        return;
+      }
+      const nodes = items.map((item) => {
+        const article = document.createElement('article');
+        article.className = 'briefing-news-item';
+        const link = document.createElement('a');
+        const url = new URL(String(item.url || ''));
+        if (url.protocol !== 'https:') throw new Error('Unsafe news URL');
+        link.href = url.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = item.title || (fa ? 'خبر بدون عنوان' : 'Untitled headline');
+        const meta = textNode('span', 'briefing-meta', [item.source, item.publishedAt ? dateTime(item.publishedAt) : ''].filter(Boolean).join(' · '));
+        article.append(link, meta);
+        return article;
+      });
+      newsList.replaceChildren(...nodes);
+      newsState.textContent = fa ? 'به‌روزرسانی شد' : 'Updated';
+    };
+    const renderCalendar = (payload) => {
+      const currencies = topic === 'gold' || topic === 'crypto' ? ['USD', 'CNY'] : null;
+      const now = Number(payload.serverTime) || Date.now() / 1000;
+      const events = (Array.isArray(payload.events) ? payload.events : [])
+        .filter((event) => Number(event.ts) >= now && (!currencies || currencies.includes(event.currency)))
+        .sort((a, b) => Number(a.ts) - Number(b.ts))
+        .slice(0, 7);
+      if (!events.length) {
+        empty(calendarList, fa ? 'در بازه فعلی رویداد مهمی ثبت نشده است.' : 'No relevant events are listed for this period.');
+        calendarState.textContent = fa ? 'بدون رویداد' : 'No events';
+        return;
+      }
+      const nodes = events.map((event) => {
+        const row = document.createElement('article');
+        row.className = 'briefing-event';
+        const top = document.createElement('div');
+        top.className = 'briefing-event-top';
+        const title = textNode('strong', 'briefing-event-title', event.title);
+        const impact = textNode('span', 'briefing-impact impact-' + event.impact, event.impact === 'high' ? (fa ? 'زیاد' : 'High') : (fa ? 'متوسط' : 'Medium'));
+        top.append(title, impact);
+        const meta = textNode('span', 'briefing-meta', event.currency + ' · ' + dateTime(event.time || Number(event.ts) * 1000));
+        const values = document.createElement('div');
+        values.className = 'briefing-values';
+        for (const [key, label] of [['forecast', fa ? 'پیش‌بینی' : 'Forecast'], ['previous', fa ? 'قبلی' : 'Previous'], ['actual', fa ? 'واقعی' : 'Actual']]) {
+          if (event[key] !== null && event[key] !== undefined && String(event[key]).trim() !== '') values.append(textNode('span', '', label + ': ' + event[key]));
+        }
+        row.append(top, meta);
+        if (values.childElementCount) row.append(values);
+        if (event.status === 'moved' || event.status === 'tentative') row.append(textNode('small', 'briefing-status', event.status === 'moved' ? (fa ? 'زمان رویداد تغییر کرده' : 'Rescheduled') : (fa ? 'زمان تقریبی' : 'Tentative time')));
+        return row;
+      });
+      calendarList.replaceChildren(...nodes);
+      calendarState.textContent = fa ? 'به‌روزرسانی شد' : 'Updated';
+    };
+    const load = async () => {
+      const [newsResult, calendarResult] = await Promise.allSettled([
+        fetch('/api/vip/news', { headers: { accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('News unavailable'); return r.json(); }),
+        fetch('/api/vip/calendar', { headers: { accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('Calendar unavailable'); return r.json(); })
+      ]);
+      if (newsResult.status === 'fulfilled' && newsResult.value.ok) renderNews(newsResult.value);
+      else { empty(newsList, fa ? 'سرویس خبر فعلاً در دسترس نیست.' : 'The news feed is temporarily unavailable.'); newsState.textContent = fa ? 'خطا' : 'Unavailable'; }
+      if (calendarResult.status === 'fulfilled' && calendarResult.value.ok) renderCalendar(calendarResult.value);
+      else { empty(calendarList, fa ? 'سرویس تقویم فعلاً در دسترس نیست.' : 'The calendar is temporarily unavailable.'); calendarState.textContent = fa ? 'خطا' : 'Unavailable'; }
+    };
+    load();
+  }
+</script>
+<style>
+.market-briefing{padding:42px 0;border-bottom:1px solid rgba(151,180,189,.13)}
+.briefing-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.briefing-kicker{color:#d7b778;font-size:9px;font-weight:700;letter-spacing:1.6px}
+.briefing-heading h2{margin:8px 0 0;color:#e8f0ee;font:500 clamp(23px,3.5vw,32px)/1.4 var(--serif)}
+.briefing-clock,.briefing-card-head>span{color:#8299a2;font-size:9px;line-height:1.6}
+.briefing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.briefing-card{min-width:0;padding:17px;border:1px solid rgba(151,180,189,.15);background:rgba(255,255,255,.025)}
+.briefing-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(151,180,189,.12)}
+.briefing-card-head h3{margin:0;color:#e6c88f;font:500 17px/1.5 var(--serif)}
+.briefing-list{display:grid}
+.briefing-news-item,.briefing-event{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid rgba(151,180,189,.1)}
+.briefing-news-item:last-child,.briefing-event:last-child{border-bottom:0}
+.briefing-news-item a{color:#e2ece9;font-size:11px;line-height:1.8;text-decoration:none}
+.briefing-news-item a:hover{color:#e6c88f}
+.briefing-meta{color:#8299a2;font-size:9px;line-height:1.7}
+.briefing-event-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.briefing-event-title{color:#e2ece9;font-size:11px;line-height:1.7;font-weight:600}
+.briefing-impact{flex:0 0 auto;padding:3px 7px;border:1px solid rgba(151,180,189,.2);color:#b9c9c9;font-size:8px}
+.briefing-impact.impact-high{border-color:rgba(221,132,108,.4);color:#e5a28d}
+.briefing-values{display:flex;flex-wrap:wrap;gap:6px 12px;color:#aab9bf;font-size:9px}
+.briefing-status{color:#d7b778;font-size:9px}
+.briefing-empty{margin:0;padding:18px 0;color:#8299a2;font-size:10px;line-height:1.8}
+.briefing-credit{display:inline-block;margin-top:8px;color:#d7b778;font-size:9px;text-decoration:none}
+@media(max-width:650px){.market-briefing{padding:32px 0}.briefing-heading{align-items:flex-start;flex-direction:column;gap:6px}.briefing-grid{grid-template-columns:1fr}.briefing-card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.briefing-news-item a{transition:none}}
+</style>
