@@ -29,6 +29,7 @@ for (const relativePath of previousRoutes) {
 
 const generatedRoutes = [];
 for (const article of articles) {
+  if (typeof article.cover_image === 'string') article.cover_image = article.cover_image.replace(/&amp;/g, '&');
   const originalSlug = String(article.slug || '').trim().toLowerCase();
   const slug = normalizeContentSlug(originalSlug);
   if (slug !== originalSlug) {
@@ -151,7 +152,7 @@ const llmsLines = [
   '## Published articles'
 ];
 for (const article of articles) {
-  const slug = String(article.slug || '').trim().toLowerCase();
+  const slug = normalizeContentSlug(article.slug);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
   for (const lang of ['fa', 'en']) {
     const title = lang === 'fa' ? article.title_fa : article.title_en;
