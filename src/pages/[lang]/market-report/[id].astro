@@ -1,0 +1,55 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { buildMarketReportSeo } from '../../../lib/market-report-seo.mjs';
+
+export async function getStaticPaths() {
+  const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+  const SITE = import.meta.env.SITE || 'https://www.vzamani1988.ir';
+  const response = await fetch(CONTENT_API, { headers: { 'cache-control': 'no-cache' } });
+  if (!response.ok) throw new Error('Unable to build market report pages: CMS returned ' + response.status);
+  const payload = await response.json();
+  const reports = Array.isArray(payload.markets) ? payload.markets : [];
+  return ['fa', 'en'].flatMap((lang) => reports.map((report) => {
+    const seo = buildMarketReportSeo(report, lang);
+    const canonical = new URL('/' + lang + '/market-report/' + encodeURIComponent(String(report.id)) + '/', SITE).href;
+    const person = new URL('/#person', SITE).href;
+    const published = report.published_at || report.created_at;
+    const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: seo.displayTitle, description: seo.description, datePublished: published ? new Date(published).toISOString() : undefined, mainEntityOfPage: canonical, author: { '@id': person }, publisher: { '@id': person }, inLanguage: lang === 'fa' ? 'fa-IR' : 'en', articleSection: 'Market analysis' };
+    return { params: { lang, id: String(report.id) }, props: { report, seo, schema, alternateFa: new URL('/fa/market-report/' + encodeURIComponent(String(report.id)) + '/', SITE).href, alternateEn: new URL('/en/market-report/' + encodeURIComponent(String(report.id)) + '/', SITE).href, publishedLabel: published ? new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-US', { dateStyle: 'long', timeZone: 'Asia/Tehran' }).format(new Date(published)) : '' } };
+  }));
+}
+
+const { lang, id } = Astro.params;
+const fa = lang === 'fa';
+const { report, seo, schema, alternateFa, alternateEn, publishedLabel } = Astro.props;
+const body = String((fa ? report.body_fa : report.body_en) || '').trim();
+const summary = String((fa ? report.summary_fa : report.summary_en) || '').trim();
+const asset = String(report.asset || 'Market');
+const timeframe = String(report.timeframe || '4H');
+const bias = String(report.bias || '');
+const biasLabel = fa ? ({ bullish: 'صعودی', bearish: 'نزولی', neutral: 'خنثی' }[bias.toLowerCase()] || bias) : bias;
+---
+<Base lang={lang} title={seo.title} description={seo.description} ogType="article" structuredData={schema} alternateFa={alternateFa} alternateEn={alternateEn}>
+  <main class="market-report-page" data-report-id={id}>
+    <article class="report-shell">
+      <a class="back-link" href={'/' + lang + '/markets/'}>← {fa ? 'بازگشت به گزارش‌های بازار' : 'Back to market reports'}</a>
+      <div class="report-eyebrow">VZ / MARKET INTELLIGENCE</div>
+      <div class="report-meta"><span>{asset}</span><span>{timeframe}</span><span>{biasLabel}</span><span>{publishedLabel}</span></div>
+      <h1>{seo.displayTitle}</h1>
+      <p class="report-summary">{summary}</p>
+      <section class="report-body-section"><h2>{fa ? 'متن کامل گزارش' : 'Full market report'}</h2><div class="report-body" dir={fa ? 'rtl' : 'ltr'}>{body}</div></section>
+      <p class="report-disclaimer">{fa ? 'این محتوا صرفاً آموزشی و اطلاع‌رسانی است و توصیه سرمایه‌گذاری یا سیگنال معاملاتی محسوب نمی‌شود.' : 'This content is for educational and informational purposes only, not investment advice or a trading signal.'}</p>
+      <a class="chart-link" href={'/' + lang + '/market-report/?id=' + encodeURIComponent(String(report.id))}>{fa ? 'مشاهده نسخه تعاملی و نمودار ثبت‌شده' : 'View interactive version and captured chart'} ↗</a>
+    </article>
+  </main>
+</Base>
+<style>
+.market-report-page{min-height:80vh;padding:145px 24px 90px;background:radial-gradient(ellipse at 75% 4%,rgba(36,111,112,.16),transparent 40%),#07111b;color:#edf4f3}
+.report-shell{max-width:1060px;margin:auto}.back-link{display:inline-block;color:#d9bd86;font-size:12px;text-decoration:none;margin-bottom:38px}.report-eyebrow{color:#d7b778;font-size:9px;letter-spacing:2px}
+.report-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.report-meta span{padding:6px 10px;border:1px solid rgba(125,210,200,.22);border-radius:99px;color:#8ed8d0;font-size:10px}
+h1{font:500 clamp(30px,5vw,54px)/1.6 var(--serif);margin:18px 0 12px}.report-summary{max-width:850px;color:#b9c8cc;font-size:14px;line-height:2.1;margin:0 0 42px}
+.report-body-section{margin-top:42px;padding:26px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(17,37,51,.76),rgba(8,20,30,.88))}
+.report-body-section h2{font:500 25px/1.5 var(--serif);margin:0 0 18px;color:#e5c78f}.report-body{color:#c0cdd0;font-size:13px;line-height:2.15;white-space:pre-wrap;overflow-wrap:anywhere}
+.report-disclaimer{margin-top:28px;color:#81939c;font-size:10px;line-height:2}.chart-link{display:inline-flex;margin-top:12px;color:#d9bd86;font-size:12px;text-decoration:none}
+@media(max-width:650px){.market-report-page{padding:120px 15px 65px}.report-body-section{padding:16px}h1{font-size:29px;line-height:1.7}.report-summary{font-size:12px}}
+</style>
