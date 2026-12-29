@@ -265,6 +265,8 @@ tbody td.sym{color:var(--text);font-weight:600}
 .note .date{font-family:var(--font-mono);font-size:11px;color:var(--gold)}
 .note h4{font-family:var(--font-display);font-size:16px;margin:10px 0 8px}
 .note p{color:var(--muted);font-size:14px;margin:0}
+.note .journal-detail{margin-top:7px;line-height:1.9}
+.note .journal-analysis-status{margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft);font-size:11px;line-height:1.9}
 .mood{display:flex;gap:6px;margin-top:16px}
 .mood span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}
 .mood span.on{background:var(--neon);box-shadow:0 0 10px var(--neon)}
@@ -692,7 +694,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   window.renderVipTicker=renderTicker;
   (function buildTicker(){var track=$("#tickerTrack");if(track)track.textContent="در حال دریافت دادهٔ زندهٔ بازار…";})();
-  (function buildNotes(){var box=$("#journalNotes");if(!box)return;box.innerHTML="<div class='card note'>یادداشت معاملاتی واقعی هنوز از منبع ژورنال دریافت نشده است.</div>";})();
+  (function buildNotes(){var box=$("#journalNotes");if(!box)return;var note=document.createElement('div');note.className='card note';note.textContent='در حال دریافت تاریخچهٔ واقعی معاملات از MT5…';box.replaceChildren(note);})();
   var RULES = [
     ["1%","حداکثر ریسک هر معامله","یک درصد از سرمایه، با حد ضرر همان‌جا که سفارش ثبت شده. هیچ‌وقت جابه‌جا نمی‌شود و هیچ‌وقت میانگین‌گیری نمی‌کنیم."],
     ["-2R","حد ضرر روزانه","دو ضرر در یک روز و پلتفرم بسته می‌شود. نه معاملهٔ انتقامی، نه دوبرابر کردن حجم."],
