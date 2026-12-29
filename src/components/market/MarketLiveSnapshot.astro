@@ -87,15 +87,6 @@ const descriptions = {
           detail: fa ? 'تغییر ۲۴ ساعته' : '24h change'
         }));
         const signals = Array.isArray(data.signals) ? data.signals : [];
-        const preferred = signals.filter(x => x.timeframe === '4h');
-        for (const card of grid.querySelectorAll('.market-live-card')) {
-          const symbol = card.querySelector('.market-live-symbol')?.textContent;
-          const signal = preferred.find(x => x.symbol === symbol);
-          if (signal) {
-            const detail = card.querySelector('.market-live-detail');
-            if (detail) detail.textContent = (fa ? 'RSI چهار‌ساعته: ' : '4h RSI: ') + money(signal.rsi, 1) + ' · ' + (signal.bias === 'bullish' ? (fa ? 'سوگیری صعودی' : 'Bullish bias') : signal.bias === 'bearish' ? (fa ? 'سوگیری نزولی' : 'Bearish bias') : (fa ? 'خنثی' : 'Neutral'));
-          }
-        }
       } else if (topic === 'gold') {
         items = metals.map(x => ({
           symbol: x.symbol === 'XAU' ? (fa ? 'طلا (XAU)' : 'GOLD (XAU)') : x.symbol === 'XAG' ? (fa ? 'نقره (XAG)' : 'SILVER (XAG)') : x.symbol,
@@ -131,8 +122,14 @@ const descriptions = {
       grid.replaceChildren(...nodes);
       status.textContent = fa ? 'داده دریافت شد' : 'Data received';
       status.dataset.state = 'loaded';
-      const labels = [data.cryptoSource, data.indicesSource].filter(Boolean);
-      source.textContent = (fa ? 'منابع: ' : 'Sources: ') + (labels.join(' · ') || (fa ? 'سرویس بازار سایت' : 'Site market service'));
+      const labels = topic === 'crypto'
+        ? [data.cryptoSource, 'Coinbase candles (technical readings)']
+        : topic === 'gold'
+          ? ['Gold API']
+          : topic === 'forex'
+            ? [data.fxSource || 'Frankfurter reference rates']
+            : [data.cryptoSource, 'Gold API', data.fxSource || 'Frankfurter reference rates'];
+      source.textContent = (fa ? 'منابع: ' : 'Sources: ') + labels.filter(Boolean).join(' · ');
       updated.textContent = (fa ? 'آخرین دریافت: ' : 'Retrieved: ') + time(data.updatedAt);
       if (data.errors?.length) status.textContent = fa ? 'دریافت ناقص داده' : 'Partial data';
     };
