@@ -2,7 +2,7 @@ export const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 export const DEFAULT_IMAGE_PUBLIC_BASE_URL = "https://vz-ai-editorial-engine.nova-e33e2a.workers.dev";
 
 export function editorialArticleSlug(date, title, suffix) {
-  if (typeof date !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new Error("Invalid editorial publication date.");
   }
   if (!["-a", "-b", "-c"].includes(suffix)) {
