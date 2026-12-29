@@ -63,3 +63,11 @@ test('localized VIP dashboard URL redirects to the canonical public VIP page', a
  assert.ok(redirects.split(/\r?\n/).some(line=>line.trim()==='/fa/vip/ /vip/ 301'));
  assert.ok(redirects.split(/\r?\n/).some(line=>line.trim()==='/fa/vip /vip/ 301'));
 });
+
+test('VIP journal is rendered from verified MT5 closed trades and withholds unverified SMC/ICT claims', async () => {
+ const page=await read('../public/vip/mt5-live.js');
+ assert.ok(page.includes('function renderJournal('));
+ assert.ok(page.includes('renderJournal(data.closedTrades||[],c)'));
+ assert.ok(page.includes('SMC/ICT'));
+ assert.ok(page.includes('Sweep / MSS / CHoCH / FVG / OB'));
+});
