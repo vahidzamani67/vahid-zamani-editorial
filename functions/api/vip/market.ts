@@ -54,24 +54,35 @@ function indicators(rows, symbol, timeframe) {
 
 async function loadCrypto() {
   try {
+    const payload = await getJson('https://api.coinlore.net/api/v2/tickers/?start=0&limit=10', 90);
+    const rows = Array.isArray(payload.data) ? payload.data : [];
+    const items = rows.filter(row => Number(row.rank) > 0 && Number(row.price_usd) > 0 && Number(row.market_cap_usd) > 0).map(row => ({
+      id: String(row.id), symbol: String(row.symbol || '').toUpperCase(), name: row.name,
+      rank: Number(row.rank), price: Number(row.price_usd),
+      change1h: row.percent_change_1h == null ? null : Number(row.percent_change_1h),
+      change24h: row.percent_change_24h == null ? null : Number(row.percent_change_24h),
+      change7d: row.percent_change_7d == null ? null : Number(row.percent_change_7d),
+      volume24h: row.volume_24h_usd == null ? null : Number(row.volume_24h_usd),
+      marketCap: Number(row.market_cap_usd), high24h: null, low24h: null,
+      updatedAt: payload.meta?.synced_at || null
+    }));
+    if (items.length < 8) throw new Error('CoinLore returned fewer than 8 ranked assets');
+    return { source: 'CoinLore · market-cap ranked', updatedAt: payload.meta?.synced_at || null, items };
+  } catch (_) {
     const pairs = CRYPTO.map(x => x.krakenPair).join(',');
-    const data = await getJson('https://api.kraken.com/0/public/Ticker?pair=' + pairs, 15);
+    const data = await getJson('https://api.kraken.com/0/public/Ticker?pair=' + pairs, 20);
     if (data.error && data.error.length) throw new Error(data.error.join(', '));
     const items = CRYPTO.map(item => {
       const row = data.result[item.krakenKey];
       if (!row) return null;
       const last = Number(row.c[0]), open = Number(row.o);
-      return { symbol: item.symbol, name: item.name, price: last, change24h: open > 0 ? (last / open - 1) * 100 : null, volume24h: Number(row.v[1]) * last };
+      return { id: item.id, symbol: item.symbol, name: item.name, rank: null, price: last,
+        change1h: null, change24h: open > 0 ? (last / open - 1) * 100 : null, change7d: null,
+        volume24h: Number(row.v[1]) * last, marketCap: null,
+        high24h: Number(row.h[1]), low24h: Number(row.l[1]), updatedAt: new Date().toISOString() };
     }).filter(Boolean);
-    if (items.length < 8) throw new Error('Kraken returned only ' + items.length + ' of 10 assets');
-    return { source: 'Kraken Spot', items };
-  } catch (e) {
-    const ids = CRYPTO.map(x => x.id).join(',');
-    const rows = await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids + '&price_change_percentage=24h', 25);
-    return { source: 'CoinGecko fallback', items: rows.map(row => {
-      const item = CRYPTO.find(x => x.id === row.id);
-      return item ? { symbol: item.symbol, name: item.name, price: Number(row.current_price), change24h: Number(row.price_change_percentage_24h), volume24h: Number(row.total_volume), marketCap: Number(row.market_cap), updatedAt: row.last_updated } : null;
-    }).filter(Boolean) };
+    if (items.length < 5) throw new Error('Kraken fallback returned insufficient assets');
+    return { source: 'Kraken Spot · fallback list (not market-cap ranked)', updatedAt: new Date().toISOString(), items };
   }
 }
 async function loadMetal(symbol, name) {
@@ -111,7 +122,7 @@ async function loadSignals() {
   return (await Promise.all(jobs)).flat();
 }
 export async function onRequestGet({ request, waitUntil }) {
-  const cacheKey = new Request(new URL('/__vip_cache/market', request.url).toString());
+  const cacheKey = new Request(new URL('/__vip_cache/market-v2', request.url).toString());
   try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch (_) {}
   const results = await Promise.allSettled([loadCrypto(), loadMetal('XAU', 'Gold'), loadMetal('XAG', 'Silver'), loadFx(), loadSignals()]);
   const errors = [];
@@ -124,7 +135,8 @@ export async function onRequestGet({ request, waitUntil }) {
   }
   const fx = results[3].status === 'fulfilled' ? results[3].value : (errors.push('fx'), []);
   const signals = results[4].status === 'fulfilled' ? results[4].value : (errors.push('signals'), []);
-  const payload = { ok: crypto.length > 0 || metals.length > 0 || fx.length > 0, updatedAt: new Date().toISOString(), crypto, cryptoSource, metals, fx, fxDate: fx.length ? fx[0].date : null, fxSource: 'Frankfurter / central-bank reference rates', indicesSource: 'TradingView widget', signals, errors };
+  const cryptoUpdatedAt = results[0].status === 'fulfilled' ? results[0].value.updatedAt : null;
+  const payload = { ok: crypto.length > 0 || metals.length > 0 || fx.length > 0, updatedAt: new Date().toISOString(), cryptoUpdatedAt, crypto, cryptoSource, metals, fx, fxDate: fx.length ? fx[0].date : null, fxSource: 'Frankfurter / central-bank reference rates', indicesSource: 'TradingView widget', signals, errors };
   const response = json(payload);
   try { waitUntil(caches.default.put(cacheKey, response.clone())); } catch (_) {}
   return response;

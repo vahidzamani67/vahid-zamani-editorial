@@ -2,13 +2,13 @@
 const { lang = 'en', topic = 'macro' } = Astro.props;
 const fa = lang === 'fa';
 const titles = {
-  crypto: fa ? 'قیمت و وضعیت رمزارزهای منتخب' : 'Selected crypto market prices',
+  crypto: fa ? '۱۰ رمزارز برتر بر اساس ارزش بازار' : 'Top 10 crypto assets by market cap',
   forex: fa ? 'نرخ‌های مرجع ارز' : 'FX reference rates',
   gold: fa ? 'قیمت فلزات گران‌بها' : 'Precious metals prices',
   macro: fa ? 'نمای چندبازاری اقتصاد جهانی' : 'Cross-market global snapshot'
 };
 const descriptions = {
-  crypto: fa ? 'قیمت‌های دریافتی از سرویس بازار موجود سایت؛ شاخص‌های تکنیکال صرفاً برای زمینه تحلیلی هستند.' : 'Quotes from the site’s existing market service; technical readings are contextual, not trading signals.',
+  crypto: fa ? '۱۰ دارایی برتر بر اساس ارزش بازار؛ قیمت، حجم و تغییرات از فید تجمیعی بازار دریافت می‌شوند. زمان همگام‌سازی منبع نمایش داده می‌شود.' : 'Top 10 assets by market cap, with aggregated price, volume and performance data. The provider sync timestamp is shown.',
   forex: fa ? 'نرخ‌های مرجع USD در برابر ارزهای منتخب؛ این داده‌ها نرخ قابل اجرای بروکر و لزوماً لحظه‌ای نیستند.' : 'Reference USD rates against selected currencies; these are not broker-executable or necessarily live quotes.',
   gold: fa ? 'قیمت دریافتی طلا و نقره؛ تغییر روزانه فقط در صورت ارائه داده معتبر نمایش داده می‌شود.' : 'Retrieved gold and silver prices; daily change is shown only when a reliable value is available.',
   macro: fa ? 'نمای ترکیبی از رمزارزها، فلزات و نرخ‌های مرجع ارز؛ جایگزین شاخص‌های رسمی اقتصاد کلان نیست.' : 'A combined view of crypto, metals and FX reference rates; not a substitute for official macroeconomic indicators.'
@@ -46,6 +46,8 @@ const descriptions = {
       if (!Number.isFinite(n)) return '—';
       return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(n);
     };
+    const compactUsd = (value) => Number.isFinite(Number(value)) && Number(value) > 0
+      ? '$' + new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(Number(value)) : '—';
     const time = (value) => {
       if (!value) return '—';
       const date = new Date(value);
@@ -57,19 +59,30 @@ const descriptions = {
       card.className = 'market-live-card';
       const label = document.createElement('span');
       label.className = 'market-live-symbol';
-      label.textContent = item.symbol;
+      label.textContent = item.rank ? '#' + item.rank + ' · ' + item.symbol : item.symbol;
+      const name = document.createElement('span');
+      name.className = 'market-live-name';
+      name.textContent = item.name || '';
       const price = document.createElement('strong');
       price.className = 'market-live-price';
       price.textContent = item.price;
       const detail = document.createElement('small');
       detail.className = 'market-live-detail';
       detail.textContent = item.detail || (fa ? 'قیمت دریافتی' : 'Retrieved quote');
-      card.append(label, price, detail);
+      card.append(label);
+      if (name.textContent) card.append(name);
+      card.append(price, detail);
+      if (item.extra) {
+        const extra = document.createElement('small');
+        extra.className = 'market-live-extra';
+        extra.textContent = item.extra;
+        card.append(extra);
+      }
       if (item.change !== null && item.change !== undefined && Number.isFinite(Number(item.change))) {
         const change = document.createElement('em');
         const n = Number(item.change);
         change.className = 'market-live-change ' + (n > 0 ? 'is-up' : n < 0 ? 'is-down' : 'is-flat');
-        change.textContent = (n > 0 ? '+' : '') + money(n, 2) + '%';
+        change.textContent = (n > 0 ? '+' : '') + money(n, 2) + '% · ' + (fa ? '۲۴ ساعت' : '24h');
         card.append(change);
       }
       return card;
@@ -80,13 +93,15 @@ const descriptions = {
       const fx = Array.isArray(data.fx) ? data.fx : [];
       let items = [];
       if (topic === 'crypto') {
-        items = crypto.slice(0, 5).map(x => ({
+        items = crypto.slice(0, 10).map(x => ({
+          rank: x.rank || null,
           symbol: x.symbol,
+          name: x.name,
           price: '$' + money(x.price, Number(x.price) < 1 ? 6 : 2),
           change: x.change24h,
-          detail: fa ? 'تغییر ۲۴ ساعته' : '24h change'
+          detail: fa ? 'ارزش بازار: ' + compactUsd(x.marketCap) : 'Market cap: ' + compactUsd(x.marketCap),
+          extra: (fa ? 'حجم ۲۴ساعته: ' : '24h volume: ') + compactUsd(x.volume24h) + (x.change1h != null ? ' · ' + (fa ? '۱ساعت: ' : '1h: ') + (Number(x.change1h) > 0 ? '+' : '') + money(x.change1h, 2) + '%' : '') + (x.change7d != null ? ' · ' + (fa ? '۷روز: ' : '7d: ') + (Number(x.change7d) > 0 ? '+' : '') + money(x.change7d, 2) + '%' : '')
         }));
-        const signals = Array.isArray(data.signals) ? data.signals : [];
       } else if (topic === 'gold') {
         items = metals.map(x => ({
           symbol: x.symbol === 'XAU' ? (fa ? 'طلا (XAU)' : 'GOLD (XAU)') : x.symbol === 'XAG' ? (fa ? 'نقره (XAG)' : 'SILVER (XAG)') : x.symbol,
@@ -111,11 +126,13 @@ const descriptions = {
       if (topic === 'crypto') {
         const signals = Array.isArray(data.signals) ? data.signals : [];
         for (const card of nodes) {
-          const symbol = card.querySelector('.market-live-symbol')?.textContent;
+          const symbol = card.querySelector('.market-live-symbol')?.textContent?.split('·').pop()?.trim();
           const signal = signals.find(x => x.symbol === symbol && x.timeframe === '4h');
           if (signal) {
-            const detail = card.querySelector('.market-live-detail');
-            if (detail) detail.textContent = (fa ? 'RSI چهار‌ساعته: ' : '4h RSI: ') + money(signal.rsi, 1) + ' · ' + (signal.bias === 'bullish' ? (fa ? 'صعودی' : 'Bullish') : signal.bias === 'bearish' ? (fa ? 'نزولی' : 'Bearish') : (fa ? 'خنثی' : 'Neutral'));
+            const detail = document.createElement('small');
+            detail.className = 'market-live-signal';
+            detail.textContent = (fa ? 'RSI چهار‌ساعته: ' : '4h RSI: ') + money(signal.rsi, 1) + ' · ' + (signal.bias === 'bullish' ? (fa ? 'صعودی' : 'Bullish') : signal.bias === 'bearish' ? (fa ? 'نزولی' : 'Bearish') : (fa ? 'خنثی' : 'Neutral'));
+            card.append(detail);
           }
         }
       }
@@ -129,8 +146,17 @@ const descriptions = {
           : topic === 'forex'
             ? [data.fxSource || 'Frankfurter reference rates']
             : [data.cryptoSource, 'Gold API', data.fxSource || 'Frankfurter reference rates'];
-      source.textContent = (fa ? 'منابع: ' : 'Sources: ') + labels.filter(Boolean).join(' · ');
-      updated.textContent = (fa ? 'آخرین دریافت: ' : 'Retrieved: ') + time(data.updatedAt);
+      if (topic === 'crypto' && String(data.cryptoSource || '').startsWith('CoinLore')) {
+        source.replaceChildren(document.createTextNode(fa ? 'منبع داده: ' : 'Market data: '));
+        const credit = document.createElement('a');
+        credit.href = 'https://www.coinlore.com/';
+        credit.target = '_blank';
+        credit.rel = 'noopener noreferrer';
+        credit.textContent = 'CoinLore';
+        credit.textContent = fa ? 'داده‌ها از CoinLore' : 'Data provided by CoinLore';
+        source.append(credit, document.createTextNode(fa ? ' · رتبه‌بندی ارزش بازار · تحلیل تکنیکال: Coinbase' : ' · Market-cap ranked · Technical candles: Coinbase'));
+      } else source.textContent = (fa ? 'منابع: ' : 'Sources: ') + labels.filter(Boolean).join(' · ');
+      updated.textContent = (fa ? 'آخرین همگام‌سازی منبع: ' : 'Provider synced: ') + time(topic === 'crypto' ? (data.cryptoUpdatedAt || data.updatedAt) : data.updatedAt);
       if (data.errors?.length) status.textContent = fa ? 'دریافت ناقص داده' : 'Partial data';
     };
     const refresh = async () => {
@@ -164,12 +190,12 @@ const descriptions = {
 .market-live-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .market-live-card{min-width:0;display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid rgba(151,180,189,.15);background:rgba(255,255,255,.025)}
 .market-live-symbol{color:#9fb5bc;font:700 10px/1.4 var(--font-mono,monospace);overflow-wrap:anywhere}
-.market-live-price{color:#f0f3f1;font:600 clamp(15px,2vw,19px)/1.4 var(--font-mono,monospace);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.market-live-name{color:#d8e2e0;font-size:10px;line-height:1.5}.market-live-extra,.market-live-signal{color:#8299a2;font-size:9px;line-height:1.7}.market-live-price{color:#f0f3f1;font:600 clamp(15px,2vw,19px)/1.4 var(--font-mono,monospace);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .market-live-detail{color:#8299a2;font-size:9px;line-height:1.7}
 .market-live-change{font:600 10px/1.4 var(--font-mono,monospace);font-style:normal}
 .market-live-change.is-up{color:#79d8a6}.market-live-change.is-down{color:#ff8585}.market-live-change.is-flat{color:#9bb0b8}
 .market-live-empty{grid-column:1/-1;padding:20px;border:1px solid rgba(151,180,189,.12);color:#9eafb7;font-size:11px;text-align:center}
-.market-live-foot{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:#7f929d;font-size:9px;line-height:1.8}
+.market-live-foot a{color:#83d9d0;text-decoration:none}.market-live-foot{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:#7f929d;font-size:9px;line-height:1.8}
 @media(max-width:850px){.market-live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.market-live-snapshot{padding:30px 0}.market-live-head{align-items:flex-start;flex-direction:column;gap:10px}.market-live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.market-live-card{padding:11px}.market-live-foot{flex-direction:column;gap:4px}}
 </style>
