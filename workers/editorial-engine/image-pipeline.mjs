@@ -82,10 +82,20 @@ export async function serveEditorialImage(db, key) {
   if (!db?.prepare || !/^editorial\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\.(?:jpg|png)$/.test(key)) return new Response("Not found", { status: 404 });
   const row = await db.prepare("SELECT image_data,content_type FROM editorial_images WHERE image_key=?").bind(key).first();
   if (!row?.image_data) return new Response("Not found", { status: 404 });
+  const stored = row.image_data;
+  const bytes = stored instanceof ArrayBuffer
+    ? new Uint8Array(stored)
+    : ArrayBuffer.isView(stored)
+      ? new Uint8Array(stored.buffer, stored.byteOffset, stored.byteLength)
+      : Array.isArray(stored)
+        ? Uint8Array.from(stored)
+        : null;
+  if (!bytes?.byteLength) return new Response("Image data is empty or unreadable", { status: 404 });
   const headers = new Headers({
     "content-type": row.content_type || "application/octet-stream",
+    "content-length": String(bytes.byteLength),
     "cache-control": "public, max-age=31536000, immutable",
     "x-content-type-options": "nosniff"
   });
-  return new Response(row.image_data, { headers });
+  return new Response(bytes, { headers });
 }

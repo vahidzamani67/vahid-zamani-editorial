@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSubstantiveCmsArticle, buildCmsArticleSeo } from '../src/lib/cms-article-seo.mjs';
+import { isSubstantiveCmsArticle, buildCmsArticleSeo, normalizeCmsArticleSlug } from '../src/lib/cms-article-seo.mjs';
 
 test('published bilingual analysis with real scenario text is eligible for an article page', () => {
   const article = {
@@ -33,4 +33,9 @@ test('CMS SEO keeps date suffixes and enforces 120–155 character descriptions'
     assert.ok(seo.title.length <= 58);
     assert.ok(seo.description.length >= 120 && seo.description.length <= 155);
   }
+});
+
+test('CMS article links normalize repeated separators to the generated canonical route', () => {
+  assert.equal(normalizeCmsArticleSlug('2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline--a'), '2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline-a');
+  assert.equal(normalizeCmsArticleSlug('  BTC---market--update  '), 'btc-market-update');
 });

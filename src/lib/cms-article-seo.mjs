@@ -1,3 +1,7 @@
+export function normalizeCmsArticleSlug(value) {
+  return String(value ?? '').trim().toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, '');
+}
+
 const normalize = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
 export function isSubstantiveCmsArticle(article, lang = 'fa') {

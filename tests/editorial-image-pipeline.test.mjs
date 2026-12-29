@@ -19,3 +19,22 @@ test("public image route returns stored bytes and rejects unknown keys",async()=
 test("orphaned D1 image can be removed after article insert failure",async()=>{const bindings=env();const key="editorial/2026/12/28/story.jpg";bindings.rows.set(key,{image_data:new Uint8Array([1]),content_type:"image/jpeg"});await deleteEditorialImage(bindings.DB,key);assert.equal(bindings.rows.has(key),false);});
 
 test("Persian-only and punctuation-only titles produce valid unique editorial image slugs",()=>{assert.equal(editorialArticleSlug("2026-12-29","عنوان فارسی","-b"),"2026-12-29-market-news-b");assert.equal(editorialArticleSlug("2026-12-29","Institutional Bitcoin ETF flows","-a"),"2026-12-29-institutional-bitcoin-etf-flows-a");assert.match(editorialArticleSlug("2026-12-29","عنوان فارسی","-c"),/^[a-z0-9]+(?:-[a-z0-9]+)*$/);});
+
+test('public image route returns the complete D1 ArrayBuffer and declares its byte length', async () => {
+  const bindings=env();
+  const key='editorial/2026/12/29/story.jpg';
+  const expected=new Uint8Array([0xff,0xd8,0xff,0x01,0x02]);
+  bindings.rows.set(key,{image_data:expected.buffer,content_type:'image/jpeg'});
+  const response=await serveEditorialImage(bindings.DB,key);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('content-length'),String(expected.byteLength));
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()),expected);
+});
+
+test('public image route does not return HTTP 200 for an empty stored blob', async () => {
+  const bindings=env();
+  const key='editorial/2026/12/29/empty.jpg';
+  bindings.rows.set(key,{image_data:new Uint8Array(0),content_type:'image/jpeg'});
+  const response=await serveEditorialImage(bindings.DB,key);
+  assert.equal(response.status,404);
+});

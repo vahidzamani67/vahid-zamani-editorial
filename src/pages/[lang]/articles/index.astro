@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { isSubstantiveCmsArticle } from '../../../lib/cms-article-seo.mjs';
+import { isSubstantiveCmsArticle, normalizeCmsArticleSlug } from '../../../lib/cms-article-seo.mjs';
 import { getCollection } from 'astro:content';
 export function getStaticPaths() { return [{ params: { lang: 'fa' } }, { params: { lang: 'en' } }]; }
 const { lang } = Astro.params;
@@ -15,8 +15,8 @@ try {
   const payload = await response.json();
   adminPosts = (payload.articles || []).filter((item) => (fa ? item.title_fa && isSubstantiveCmsArticle(item, 'fa') : item.title_en && isSubstantiveCmsArticle(item, 'en'))).map((item) => ({
    title: fa ? item.title_fa : item.title_en, description: fa ? item.excerpt_fa : item.excerpt_en,
-   slug: String(item.slug || '').toLowerCase(), date: new Date(item.published_at || item.created_at),
-   href: '/' + lang + '/articles/' + String(item.slug || '').toLowerCase() + '/', source: 'admin'
+   slug: normalizeCmsArticleSlug(item.slug), date: new Date(item.published_at || item.created_at),
+   href: '/' + lang + '/articles/' + normalizeCmsArticleSlug(item.slug) + '/', source: 'admin'
   })).filter((item) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug));
  }
 } catch (error) { console.error('Article hub could not load managed articles:', error); }
@@ -98,7 +98,7 @@ const schema = { '@context': 'https://schema.org', '@graph': [
           const meta = document.createElement("div"); meta.className = "hub-meta";
           const time = document.createElement("time"); const published = new Date(item.published_at || item.created_at); time.dateTime = published.toISOString(); time.textContent = new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran" }).format(published);
           const type = document.createElement("span"); const isAnalysis = String(item.category || "").toLowerCase() === "analysis"; type.textContent = isAnalysis ? (isFa ? "تحلیل شخصی" : "Personal analysis") : (isFa ? "مقاله" : "Article"); meta.append(time, type);
-          const slug = String(item.slug || "").toLowerCase(); const href = "/" + (isFa ? "fa" : "en") + "/articles/" + slug + "/";
+          const slug = String(item.slug || "").trim().toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, ''); const href = "/" + (isFa ? "fa" : "en") + "/articles/" + slug + "/";
           const title = document.createElement("h2"); const titleLink = document.createElement("a"); titleLink.href = href; titleLink.textContent = isFa ? item.title_fa : item.title_en; title.append(titleLink);
           const excerpt = document.createElement("p"); excerpt.textContent = isFa ? (item.excerpt_fa || "") : (item.excerpt_en || "");
           const details = document.createElement("details"); details.className = "personal-analysis-expanded"; const summary = document.createElement("summary"); summary.textContent = isFa ? "مشاهده متن کامل تحلیل" : "Read the full analysis"; details.append(summary);
