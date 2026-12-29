@@ -31,7 +31,7 @@ export async function onRequestGet({ request, waitUntil }) {
   const items = [], errors = [];
   results.forEach((result, i) => { if (result.status === 'fulfilled') items.push(...result.value); else errors.push(FEEDS[i].source); });
   const seen = new Set();
-  const unique = items.filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; }).sort((a,b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 12);
+  const unique = items.filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; }).sort((a,b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 30);
   const displayItems = unique.slice(0, 20).map(item => ({ ...item, originalTitle: item.title }));
   const response = json({ ok: displayItems.length > 0, updatedAt: new Date().toISOString(), items: displayItems, errors, translation: 'source' });
   try { waitUntil(caches.default.put(cacheKey, response.clone())); } catch (_) {}

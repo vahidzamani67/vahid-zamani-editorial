@@ -45,7 +45,7 @@ const fa = lang === 'fa';
       const title = String(item.title || '');
       const source = String(item.source || '');
       if (topic === 'crypto') return /the block|cointelegraph|decrypt/i.test(source) || /bitcoin|btc|ethereum|crypto|cryptocurrency|blockchain|token|defi|solana|xrp|binance|coinbase/i.test(title);
-      if (topic === 'forex') return /fxstreet/i.test(source) || /forex|currency|currencies|dollar|euro|yen|pound|sterling|usd|eur|gbp|jpy|aud|cad|chf|central bank|treasury yield|federal reserve|ecb/i.test(title);
+      if (topic === 'forex') return (/fxstreet/i.test(source) && /forex|currency|currencies|dollar|euro|yen|pound|sterling|usd|eur|gbp|jpy|aud|cad|chf|central bank|treasury yield|federal reserve|ecb/i.test(title)) || /forex|currency|currencies|dollar|euro|yen|pound|sterling|usd|eur|gbp|jpy|aud|cad|chf|central bank|treasury yield|federal reserve|ecb/i.test(title);
       if (topic === 'gold') return /gold|silver|bullion|precious metal|xau|xag|copper|oil|crude|commodity|commodities/i.test(title);
       return /inflation|employment|jobs|payroll|GDP|CPI|PCE|PMI|rates|central bank|federal reserve|treasury|economic|market|investor|bond|yield/i.test(title);
     };
