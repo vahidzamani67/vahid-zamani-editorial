@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import MarketLiveSnapshot from '../../../components/market/MarketLiveSnapshot.astro';
+import MarketBriefing from '../../../components/market/MarketBriefing.astro';
 
 export function getStaticPaths() {
   return ['fa', 'en'].flatMap((lang) =>
@@ -228,6 +229,7 @@ const schema = {
       </section>
 
       <MarketLiveSnapshot lang={lang} topic={topic} />
+      <MarketBriefing lang={lang} topic={topic} />
 
       <section class="coverage-section">
         <div class="section-heading"><div><span class="eyebrow">{fa ? 'چه چیزهایی را دنبال کنیم؟' : 'WHAT TO MONITOR'}</span><h2>{fa ? 'شاخص‌های کلیدی این بازار' : 'Key market indicators'}</h2></div></div>
