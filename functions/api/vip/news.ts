@@ -40,8 +40,8 @@ function relevance(item, topic) {
   const rule = TOPIC_RULES[topic] || TOPIC_RULES.macro;
   const title = String(item.title || '');
   const description = String(item.description || '');
-  if (!rule.test(title + ' ' + description)) return 0;
   const titleMatches = title.match(new RegExp(rule.source, 'ig')) || [];
+  if (!titleMatches.length) return 0;
   const descMatches = description.match(new RegExp(rule.source, 'ig')) || [];
   return titleMatches.length * 4 + descMatches.length + (/The Block|Cointelegraph|Decrypt/i.test(item.source) && topic === 'crypto' ? 1 : 0);
 }
@@ -51,7 +51,7 @@ async function translateFa(value) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const url = new URL('https://translate.googleapis.com/translate_a/single');
-      url.search = new URLSearchParams({ client: 'gtx', sl: 'auto', tl: 'fa', dt: 't', q: text }).toString();
+      url.search = new URLSearchParams({ client: 'gtx', sl: 'en', tl: 'fa', dt: 't', q: text }).toString();
       const response = await fetch(url, { headers: { accept: 'application/json' }, cf: { cacheTtl: 21600, cacheEverything: true }, signal: AbortSignal.timeout(5000) });
       if (!response.ok) continue;
       const data = await response.json();
@@ -59,7 +59,16 @@ async function translateFa(value) {
       if (translated) return translated;
     } catch (_) {}
   }
-  return '';
+  try {
+    const fallback = new URL('https://api.mymemory.translated.net/get');
+    fallback.search = new URLSearchParams({ q: text, langpair: 'en|fa' }).toString();
+    const response = await fetch(fallback, { headers: { accept: 'application/json' }, cf: { cacheTtl: 21600, cacheEverything: true }, signal: AbortSignal.timeout(6000) });
+    if (!response.ok) return '';
+    const data = await response.json();
+    const translated = clean(data?.responseData?.translatedText || '');
+    if (!translated || /MYMEMORY WARNING|PLEASE SELECT TWO DISTINCT LANGUAGES/i.test(translated)) return '';
+    return translated;
+  } catch (_) { return ''; }
 }
 export async function onRequestGet({ request, waitUntil }) {
   const requestedTopic = new URL(request.url).searchParams.get('topic') || 'macro';
@@ -71,14 +80,20 @@ export async function onRequestGet({ request, waitUntil }) {
   results.forEach((result, i) => { if (result.status === 'fulfilled') items.push(...result.value); else errors.push(FEEDS[i].source); });
   const seen = new Set();
   const unique = items.filter(item => { if (seen.has(item.url)) return false; seen.add(item.url); return true; });
-  const selected = unique.map(item => ({ ...item, relevance: relevance(item, topic) })).filter(item => item.relevance > 0)
-    .sort((a, b) => b.relevance - a.relevance || Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 5);
-  const displayItems = await Promise.all(selected.map(async item => {
-    const titleFa = await translateFa(item.title);
-    const summaryFa = item.description ? await translateFa(item.description) : '';
-    return { source: item.source, title: item.title, titleFa: titleFa || 'ترجمه عنوان در دسترس نیست', summary: item.description, summaryFa: summaryFa || (item.description ? '' : 'خلاصه‌ای در فید منبع منتشر نشده است.'), url: item.url, publishedAt: item.publishedAt, translated: Boolean(titleFa && (!item.description || summaryFa)) };
-  }));
-  const response = json({ ok: displayItems.length > 0, topic, updatedAt: new Date().toISOString(), items: displayItems, errors, translation: 'Google Translate (automatic)' });
+  const freshnessCutoff = Date.now() - 72 * 60 * 60 * 1000;
+  const selected = unique.map(item => ({ ...item, relevance: relevance(item, topic) })).filter(item => item.relevance > 0 && (!item.publishedAt || Date.parse(item.publishedAt) >= freshnessCutoff))
+    .sort((a, b) => b.relevance - a.relevance || Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 8);
+  const translatedItems = [];
+  for (let i = 0; i < selected.length && translatedItems.filter(item => item.translated).length < 5; i += 3) {
+    const batch = await Promise.all(selected.slice(i, i + 3).map(async item => {
+      const titleFa = await translateFa(item.title);
+      const summaryFa = item.description ? await translateFa(item.description) : '';
+      return { source: item.source, title: item.title, titleFa, summary: item.description, summaryFa, url: item.url, publishedAt: item.publishedAt, translated: Boolean(titleFa && summaryFa) };
+    }));
+    translatedItems.push(...batch);
+  }
+  const displayItems = translatedItems.filter(item => item.translated).slice(0, 5);
+  const response = json({ ok: displayItems.length > 0, topic, updatedAt: new Date().toISOString(), items: displayItems, errors, translation: 'Google Translate with MyMemory fallback (automatic)' });
   try { waitUntil(caches.default.put(cacheKey, response.clone())); } catch (_) {}
   return response;
 }
