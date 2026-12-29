@@ -61,7 +61,7 @@ const isValidImage = (value) => { if (typeof value !== 'string') return false; t
 const articleImage = isValidImage(imageValue) ? new URL(imageValue, siteOrigin).href : (String(managedArticle?.slug || post?.id || '').toLowerCase().includes('bitcoin') ? new URL('/images/bitcoin-editorial.svg', siteOrigin).href : new URL('/images/vahid-market-globe.avif', siteOrigin).href);
 const body = managedArticle ? String(fa ? managedArticle.body_fa : managedArticle.body_en) : (post.body || '');
 const wordCount = body.trim().split(/\s+/).filter(Boolean).length;
-const keywords = [category, ...(managedArticle ? ['SMC', 'ICT'] : (post.data.tags || []))];
+const keywords = [category, ...(managedArticle ? [...(String(title).includes('SMC') ? ['SMC'] : []), ...(String(title).includes('ICT') ? ['ICT'] : [])] : (post.data.tags || []))];
 const articleUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
 const seoTitle = managedArticle ? title + ' | VZ' : (title.length > 48 ? title.slice(0, 47).trimEnd() + '… | VZ' : title + ' | VZ');
 const seoDescription = managedArticle ? description : (description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, '') + '…' : description.length < 80 ? (description + ' — ' + (fa ? 'زمینه و نکات کلیدی این یادداشت را بخوانید.' : 'Explore the context and key points in this article.')).slice(0, 155) : description);

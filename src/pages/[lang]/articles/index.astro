@@ -88,8 +88,8 @@ const schema = { '@context': 'https://schema.org', '@graph': [
       .then((payload) => {
         const isSubstantiveArticle = (item) => {
           const body = String((isFa ? item.body_fa : item.body_en) || '').trim();
-          const lines = body.split(/\\r?\\n/).map((line) => line.trim()).filter((line) => line && !/^#{1,6}\\s/.test(line) && !/^[-*]\\s*[^:]+:\\s*$/.test(line));
-          return lines.join(' ').replace(/\\s+/g, ' ').trim().length >= 140;
+          const lines = body.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !/^#{1,6}\s/.test(line) && !/^[-*]\s*[^:]+:\s*$/.test(line));
+          return lines.join(' ').replace(/\s+/g, ' ').trim().length >= 140;
         };
         const entries = (payload.articles || []).filter((item) => (isFa ? item.title_fa && isSubstantiveArticle(item) : item.title_en && isSubstantiveArticle(item))).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
         articleHubGrid.querySelectorAll('[data-admin-managed="true"]').forEach((node) => node.remove());
