@@ -15,7 +15,10 @@ test('market report SEO titles include a localized publication date and distingu
   const fa = buildMarketReportSeo(report, 'fa');
   const en = buildMarketReportSeo(report, 'en');
   assert.match(fa.title, /۷ دی ۱۴۰۵/);
+  assert.ok(fa.title.length <= 58);
+  assert.ok(fa.displayTitle.includes('بررسی وضعیت BTC، ETH و BNB'));
   assert.match(en.title, /Dec 28, 2026/);
+  assert.ok(en.title.length <= 58);
   assert.notEqual(fa.title, buildMarketReportSeo({ ...report, id: 10, published_at: '2026-12-27T15:31:15.703Z' }, 'fa').title);
 });
 

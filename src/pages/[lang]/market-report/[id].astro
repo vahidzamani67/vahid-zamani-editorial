@@ -14,7 +14,7 @@ export async function getStaticPaths() {
     const canonical = new URL('/' + lang + '/market-report/' + encodeURIComponent(String(report.id)) + '/', SITE).href;
     const person = new URL('/#person', SITE).href;
     const published = report.published_at || report.created_at;
-    const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: seo.title, description: seo.description, datePublished: published ? new Date(published).toISOString() : undefined, mainEntityOfPage: canonical, author: { '@id': person }, publisher: { '@id': person }, inLanguage: lang === 'fa' ? 'fa-IR' : 'en', articleSection: 'Market analysis' };
+    const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: seo.displayTitle, description: seo.description, datePublished: published ? new Date(published).toISOString() : undefined, mainEntityOfPage: canonical, author: { '@id': person }, publisher: { '@id': person }, inLanguage: lang === 'fa' ? 'fa-IR' : 'en', articleSection: 'Market analysis' };
     return { params: { lang, id: String(report.id) }, props: { report, seo, schema, alternateFa: new URL('/fa/market-report/' + encodeURIComponent(String(report.id)) + '/', SITE).href, alternateEn: new URL('/en/market-report/' + encodeURIComponent(String(report.id)) + '/', SITE).href, publishedLabel: published ? new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-US', { dateStyle: 'long', timeZone: 'Asia/Tehran' }).format(new Date(published)) : '' } };
   }));
 }
@@ -35,7 +35,7 @@ const biasLabel = fa ? ({ bullish: 'صعودی', bearish: 'نزولی', neutral:
       <a class="back-link" href={'/' + lang + '/markets/'}>← {fa ? 'بازگشت به گزارش‌های بازار' : 'Back to market reports'}</a>
       <div class="report-eyebrow">VZ / MARKET INTELLIGENCE</div>
       <div class="report-meta"><span>{asset}</span><span>{timeframe}</span><span>{biasLabel}</span><span>{publishedLabel}</span></div>
-      <h1>{seo.title}</h1>
+      <h1>{seo.displayTitle}</h1>
       <p class="report-summary">{summary}</p>
       <section class="report-body-section"><h2>{fa ? 'متن کامل گزارش' : 'Full market report'}</h2><div class="report-body" dir={fa ? 'rtl' : 'ltr'}>{body}</div></section>
       <p class="report-disclaimer">{fa ? 'این محتوا صرفاً آموزشی و اطلاع‌رسانی است و توصیه سرمایه‌گذاری یا سیگنال معاملاتی محسوب نمی‌شود.' : 'This content is for educational and informational purposes only, not investment advice or a trading signal.'}</p>

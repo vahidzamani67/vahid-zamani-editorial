@@ -30,6 +30,7 @@ test('CMS SEO keeps date suffixes and enforces 120–155 character descriptions'
   for (const lang of ['fa', 'en']) {
     const seo = buildCmsArticleSeo(article, lang);
     assert.ok(seo.title.includes(lang === 'fa' ? '۷ دی ۱۴۰۵' : 'Dec 28, 2026'));
+    assert.ok(seo.title.length <= 58);
     assert.ok(seo.description.length >= 120 && seo.description.length <= 155);
   }
 });

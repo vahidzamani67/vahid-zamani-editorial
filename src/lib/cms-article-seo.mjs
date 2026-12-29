@@ -20,10 +20,10 @@ export function buildCmsArticleSeo(article, lang = 'fa') {
   if (sourceTitle.length > 60 && titleParts.length > 1) {
     const dateSuffix = titleParts.pop();
     const prefix = titleParts.join(' | ');
-    const maxPrefix = Math.max(12, 60 - dateSuffix.length - 4);
+    const maxPrefix = Math.max(12, 58 - dateSuffix.length - 4);
     title = prefix.slice(0, maxPrefix).trimEnd() + '… | ' + dateSuffix;
-  } else if (sourceTitle.length > 60) {
-    title = sourceTitle.slice(0, 59).trimEnd() + '…';
+  } else if (sourceTitle.length > 58) {
+    title = sourceTitle.slice(0, 57).trimEnd() + '…';
   }
   const suffix = fa
     ? ' این یادداشت ساختار بازار، سناریوهای مشروط و سطوح ابطال را بررسی می‌کند.'
