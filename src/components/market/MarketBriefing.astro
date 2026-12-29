@@ -75,8 +75,9 @@ const fa = lang === 'fa';
     };
     const renderCalendar = (payload) => {
       const currencies = topic === 'gold' || topic === 'crypto' ? ['USD', 'CNY'] : null;
+      const now = Number(payload.serverTime) || Date.now() / 1000;
       const events = (Array.isArray(payload.events) ? payload.events : [])
-        .filter((event) => !currencies || currencies.includes(event.currency))
+        .filter((event) => Number(event.ts) >= now && (!currencies || currencies.includes(event.currency)))
         .sort((a, b) => Number(a.ts) - Number(b.ts))
         .slice(0, 7);
       if (!events.length) {
