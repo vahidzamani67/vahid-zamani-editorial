@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import MarketLiveSnapshot from '../../../components/market/MarketLiveSnapshot.astro';
 
 export function getStaticPaths() {
   return ['fa', 'en'].flatMap((lang) =>
@@ -225,6 +226,8 @@ const schema = {
         </div>
         <p class="data-caveat">{fa ? 'قیمت‌ها ممکن است با تأخیر باشند و لزوماً با قیمت قابل اجرای بروکر یا صرافی شما برابر نیستند. نوع ابزار، صرافی، قرارداد و منطقه زمانی را بررسی کنید.' : 'Quotes may be delayed and may differ from executable prices at your broker or exchange. Check the instrument type, venue, contract and time zone.'}</p>
       </section>
+
+      <MarketLiveSnapshot lang={lang} topic={topic} />
 
       <section class="coverage-section">
         <div class="section-heading"><div><span class="eyebrow">{fa ? 'چه چیزهایی را دنبال کنیم؟' : 'WHAT TO MONITOR'}</span><h2>{fa ? 'شاخص‌های کلیدی این بازار' : 'Key market indicators'}</h2></div></div>
