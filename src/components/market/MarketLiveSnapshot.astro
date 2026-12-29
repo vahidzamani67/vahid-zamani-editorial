@@ -8,7 +8,7 @@ const titles = {
   macro: fa ? 'نمای چندبازاری اقتصاد جهانی' : 'Cross-market global snapshot'
 };
 const descriptions = {
-  crypto: fa ? 'قیمت‌های دریافتی از سرویس بازار موجود سایت؛ شاخص‌های تکنیکال صرفاً برای زمینه تحلیلی هستند.' : 'Quotes from the site’s existing market service; technical readings are contextual, not trading signals.',
+  crypto: fa ? '۱۰ دارایی برتر بر اساس ارزش بازار؛ قیمت، حجم و تغییرات از فید تجمیعی بازار دریافت می‌شوند. زمان همگام‌سازی منبع نمایش داده می‌شود.' : 'Top 10 assets by market cap, with aggregated price, volume and performance data. The provider sync timestamp is shown.',
   forex: fa ? 'نرخ‌های مرجع USD در برابر ارزهای منتخب؛ این داده‌ها نرخ قابل اجرای بروکر و لزوماً لحظه‌ای نیستند.' : 'Reference USD rates against selected currencies; these are not broker-executable or necessarily live quotes.',
   gold: fa ? 'قیمت دریافتی طلا و نقره؛ تغییر روزانه فقط در صورت ارائه داده معتبر نمایش داده می‌شود.' : 'Retrieved gold and silver prices; daily change is shown only when a reliable value is available.',
   macro: fa ? 'نمای ترکیبی از رمزارزها، فلزات و نرخ‌های مرجع ارز؛ جایگزین شاخص‌های رسمی اقتصاد کلان نیست.' : 'A combined view of crypto, metals and FX reference rates; not a substitute for official macroeconomic indicators.'
@@ -93,14 +93,14 @@ const descriptions = {
       const fx = Array.isArray(data.fx) ? data.fx : [];
       let items = [];
       if (topic === 'crypto') {
-        items = crypto.slice(0, 10).map((x, index) => ({
-          rank: x.rank || index + 1,
+        items = crypto.slice(0, 10).map(x => ({
+          rank: x.rank || null,
           symbol: x.symbol,
           name: x.name,
           price: '$' + money(x.price, Number(x.price) < 1 ? 6 : 2),
           change: x.change24h,
           detail: fa ? 'ارزش بازار: ' + compactUsd(x.marketCap) : 'Market cap: ' + compactUsd(x.marketCap),
-          extra: (fa ? 'حجم ۲۴ساعته: ' : '24h volume: ') + compactUsd(x.volume24h) + (x.high24h && x.low24h ? ' · ' + (fa ? 'بازه: ' : 'Range: ') + money(x.low24h, Number(x.low24h) < 1 ? 6 : 2) + '–' + money(x.high24h, Number(x.high24h) < 1 ? 6 : 2) : '')
+          extra: (fa ? 'حجم ۲۴ساعته: ' : '24h volume: ') + compactUsd(x.volume24h) + (x.change1h != null ? ' · ' + (fa ? '۱ساعت: ' : '1h: ') + (Number(x.change1h) > 0 ? '+' : '') + money(x.change1h, 2) + '%' : '') + (x.change7d != null ? ' · ' + (fa ? '۷روز: ' : '7d: ') + (Number(x.change7d) > 0 ? '+' : '') + money(x.change7d, 2) + '%' : '')
         }));
       } else if (topic === 'gold') {
         items = metals.map(x => ({
@@ -146,8 +146,17 @@ const descriptions = {
           : topic === 'forex'
             ? [data.fxSource || 'Frankfurter reference rates']
             : [data.cryptoSource, 'Gold API', data.fxSource || 'Frankfurter reference rates'];
-      source.textContent = (fa ? 'منابع: ' : 'Sources: ') + labels.filter(Boolean).join(' · ');
-      updated.textContent = (fa ? 'آخرین دریافت: ' : 'Retrieved: ') + time(data.updatedAt);
+      if (topic === 'crypto' && String(data.cryptoSource || '').startsWith('CoinLore')) {
+        source.replaceChildren(document.createTextNode(fa ? 'منبع داده: ' : 'Market data: '));
+        const credit = document.createElement('a');
+        credit.href = 'https://www.coinlore.com/';
+        credit.target = '_blank';
+        credit.rel = 'noopener noreferrer';
+        credit.textContent = 'CoinLore';
+        credit.textContent = fa ? 'داده‌ها از CoinLore' : 'Data provided by CoinLore';
+        source.append(credit, document.createTextNode(fa ? ' · رتبه‌بندی ارزش بازار · تحلیل تکنیکال: Coinbase' : ' · Market-cap ranked · Technical candles: Coinbase'));
+      } else source.textContent = (fa ? 'منابع: ' : 'Sources: ') + labels.filter(Boolean).join(' · ');
+      updated.textContent = (fa ? 'آخرین همگام‌سازی منبع: ' : 'Provider synced: ') + time(topic === 'crypto' ? (data.cryptoUpdatedAt || data.updatedAt) : data.updatedAt);
       if (data.errors?.length) status.textContent = fa ? 'دریافت ناقص داده' : 'Partial data';
     };
     const refresh = async () => {
@@ -186,7 +195,7 @@ const descriptions = {
 .market-live-change{font:600 10px/1.4 var(--font-mono,monospace);font-style:normal}
 .market-live-change.is-up{color:#79d8a6}.market-live-change.is-down{color:#ff8585}.market-live-change.is-flat{color:#9bb0b8}
 .market-live-empty{grid-column:1/-1;padding:20px;border:1px solid rgba(151,180,189,.12);color:#9eafb7;font-size:11px;text-align:center}
-.market-live-foot{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:#7f929d;font-size:9px;line-height:1.8}
+.market-live-foot a{color:#83d9d0;text-decoration:none}.market-live-foot{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:#7f929d;font-size:9px;line-height:1.8}
 @media(max-width:850px){.market-live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.market-live-snapshot{padding:30px 0}.market-live-head{align-items:flex-start;flex-direction:column;gap:10px}.market-live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.market-live-card{padding:11px}.market-live-foot{flex-direction:column;gap:4px}}
 </style>

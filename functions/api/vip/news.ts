@@ -8,7 +8,7 @@ const FEEDS = [
 ];
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' } });
 function clean(value) {
-  return String(value || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(value || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/gi, ' ').replace(/&rsquo;|&lsquo;/gi, "'").replace(/&ndash;/gi, '–').replace(/&mdash;/gi, '—').replace(/&hellip;/gi, '…').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function tag(block, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -48,14 +48,18 @@ function relevance(item, topic) {
 async function translateFa(value) {
   const text = String(value || '').trim().slice(0, 650);
   if (!text) return '';
-  try {
-    const url = new URL('https://translate.googleapis.com/translate_a/single');
-    url.search = new URLSearchParams({ client: 'gtx', sl: 'auto', tl: 'fa', dt: 't', q: text }).toString();
-    const response = await fetch(url, { headers: { accept: 'application/json' }, cf: { cacheTtl: 21600, cacheEverything: true }, signal: AbortSignal.timeout(5000) });
-    if (!response.ok) return '';
-    const data = await response.json();
-    return Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('').trim() : '';
-  } catch (_) { return ''; }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const url = new URL('https://translate.googleapis.com/translate_a/single');
+      url.search = new URLSearchParams({ client: 'gtx', sl: 'auto', tl: 'fa', dt: 't', q: text }).toString();
+      const response = await fetch(url, { headers: { accept: 'application/json' }, cf: { cacheTtl: 21600, cacheEverything: true }, signal: AbortSignal.timeout(5000) });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('').trim() : '';
+      if (translated) return translated;
+    } catch (_) {}
+  }
+  return '';
 }
 export async function onRequestGet({ request, waitUntil }) {
   const requestedTopic = new URL(request.url).searchParams.get('topic') || 'macro';
@@ -68,9 +72,10 @@ export async function onRequestGet({ request, waitUntil }) {
   const seen = new Set();
   const unique = items.filter(item => { if (seen.has(item.url)) return false; seen.add(item.url); return true; });
   const selected = unique.map(item => ({ ...item, relevance: relevance(item, topic) })).filter(item => item.relevance > 0)
-    .sort((a, b) => b.relevance - a.relevance || Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 6);
+    .sort((a, b) => b.relevance - a.relevance || Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0)).slice(0, 5);
   const displayItems = await Promise.all(selected.map(async item => {
-    const [titleFa, summaryFa] = await Promise.all([translateFa(item.title), translateFa(item.description)]);
+    const titleFa = await translateFa(item.title);
+    const summaryFa = item.description ? await translateFa(item.description) : '';
     return { source: item.source, title: item.title, titleFa: titleFa || 'ترجمه عنوان در دسترس نیست', summary: item.description, summaryFa: summaryFa || (item.description ? '' : 'خلاصه‌ای در فید منبع منتشر نشده است.'), url: item.url, publishedAt: item.publishedAt, translated: Boolean(titleFa && (!item.description || summaryFa)) };
   }));
   const response = json({ ok: displayItems.length > 0, topic, updatedAt: new Date().toISOString(), items: displayItems, errors, translation: 'Google Translate (automatic)' });
