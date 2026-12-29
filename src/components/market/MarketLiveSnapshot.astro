@@ -1,0 +1,178 @@
+---
+const { lang = 'en', topic = 'macro' } = Astro.props;
+const fa = lang === 'fa';
+const titles = {
+  crypto: fa ? 'قیمت و وضعیت رمزارزهای منتخب' : 'Selected crypto market prices',
+  forex: fa ? 'نرخ‌های مرجع ارز' : 'FX reference rates',
+  gold: fa ? 'قیمت فلزات گران‌بها' : 'Precious metals prices',
+  macro: fa ? 'نمای چندبازاری اقتصاد جهانی' : 'Cross-market global snapshot'
+};
+const descriptions = {
+  crypto: fa ? 'قیمت‌های دریافتی از سرویس بازار موجود سایت؛ شاخص‌های تکنیکال صرفاً برای زمینه تحلیلی هستند.' : 'Quotes from the site’s existing market service; technical readings are contextual, not trading signals.',
+  forex: fa ? 'نرخ‌های مرجع USD در برابر ارزهای منتخب؛ این داده‌ها نرخ قابل اجرای بروکر و لزوماً لحظه‌ای نیستند.' : 'Reference USD rates against selected currencies; these are not broker-executable or necessarily live quotes.',
+  gold: fa ? 'قیمت دریافتی طلا و نقره؛ تغییر روزانه فقط در صورت ارائه داده معتبر نمایش داده می‌شود.' : 'Retrieved gold and silver prices; daily change is shown only when a reliable value is available.',
+  macro: fa ? 'نمای ترکیبی از رمزارزها، فلزات و نرخ‌های مرجع ارز؛ جایگزین شاخص‌های رسمی اقتصاد کلان نیست.' : 'A combined view of crypto, metals and FX reference rates; not a substitute for official macroeconomic indicators.'
+};
+---
+<section class="market-live-snapshot" data-market-live data-topic={topic} data-lang={lang} dir={fa ? 'rtl' : 'ltr'} aria-labelledby="market-live-title">
+  <div class="market-live-head">
+    <div>
+      <span class="market-live-kicker">{fa ? 'داده‌های موجود بازار' : 'EXISTING MARKET FEED'}</span>
+      <h2 id="market-live-title">{titles[topic]}</h2>
+      <p>{descriptions[topic]}</p>
+    </div>
+    <span class="market-live-status" data-market-status aria-live="polite">{fa ? 'در انتظار دریافت داده' : 'Waiting for data'}</span>
+  </div>
+  <div class="market-live-grid" data-market-cards aria-live="polite">
+    <div class="market-live-empty">{fa ? 'در حال دریافت اطلاعات بازار…' : 'Loading market data…'}</div>
+  </div>
+  <div class="market-live-foot">
+    <span data-market-source>{fa ? 'منبع داده پس از دریافت مشخص می‌شود.' : 'Data source will be identified after retrieval.'}</span>
+    <span data-market-updated>{fa ? 'زمان دریافت: —' : 'Retrieved: —'}</span>
+  </div>
+</section>
+<script>
+  const panel = document.querySelector('[data-market-live]');
+  if (panel instanceof HTMLElement && !panel.dataset.initialized) {
+    panel.dataset.initialized = 'true';
+    const topic = panel.dataset.topic || 'macro';
+    const fa = panel.dataset.lang === 'fa';
+    const grid = panel.querySelector('[data-market-cards]');
+    const status = panel.querySelector('[data-market-status]');
+    const source = panel.querySelector('[data-market-source]');
+    const updated = panel.querySelector('[data-market-updated]');
+    const money = (value, digits = 2) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return '—';
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(n);
+    };
+    const time = (value) => {
+      if (!value) return '—';
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime())) return '—';
+      return new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    };
+    const makeCard = (item) => {
+      const card = document.createElement('article');
+      card.className = 'market-live-card';
+      const label = document.createElement('span');
+      label.className = 'market-live-symbol';
+      label.textContent = item.symbol;
+      const price = document.createElement('strong');
+      price.className = 'market-live-price';
+      price.textContent = item.price;
+      const detail = document.createElement('small');
+      detail.className = 'market-live-detail';
+      detail.textContent = item.detail || (fa ? 'قیمت دریافتی' : 'Retrieved quote');
+      card.append(label, price, detail);
+      if (item.change !== null && item.change !== undefined && Number.isFinite(Number(item.change))) {
+        const change = document.createElement('em');
+        const n = Number(item.change);
+        change.className = 'market-live-change ' + (n > 0 ? 'is-up' : n < 0 ? 'is-down' : 'is-flat');
+        change.textContent = (n > 0 ? '+' : '') + money(n, 2) + '%';
+        card.append(change);
+      }
+      return card;
+    };
+    const render = (data) => {
+      const crypto = Array.isArray(data.crypto) ? data.crypto : [];
+      const metals = Array.isArray(data.metals) ? data.metals : [];
+      const fx = Array.isArray(data.fx) ? data.fx : [];
+      let items = [];
+      if (topic === 'crypto') {
+        items = crypto.slice(0, 5).map(x => ({
+          symbol: x.symbol,
+          price: '$' + money(x.price, Number(x.price) < 1 ? 6 : 2),
+          change: x.change24h,
+          detail: fa ? 'تغییر ۲۴ ساعته' : '24h change'
+        }));
+        const signals = Array.isArray(data.signals) ? data.signals : [];
+        const preferred = signals.filter(x => x.timeframe === '4h');
+        for (const card of grid.querySelectorAll('.market-live-card')) {
+          const symbol = card.querySelector('.market-live-symbol')?.textContent;
+          const signal = preferred.find(x => x.symbol === symbol);
+          if (signal) {
+            const detail = card.querySelector('.market-live-detail');
+            if (detail) detail.textContent = (fa ? 'RSI چهار‌ساعته: ' : '4h RSI: ') + money(signal.rsi, 1) + ' · ' + (signal.bias === 'bullish' ? (fa ? 'سوگیری صعودی' : 'Bullish bias') : signal.bias === 'bearish' ? (fa ? 'سوگیری نزولی' : 'Bearish bias') : (fa ? 'خنثی' : 'Neutral'));
+          }
+        }
+      } else if (topic === 'gold') {
+        items = metals.map(x => ({
+          symbol: x.symbol === 'XAU' ? (fa ? 'طلا (XAU)' : 'GOLD (XAU)') : x.symbol === 'XAG' ? (fa ? 'نقره (XAG)' : 'SILVER (XAG)') : x.symbol,
+          price: '$' + money(x.price, 2),
+          detail: fa ? 'قیمت دریافتی به دلار' : 'Retrieved USD price'
+        }));
+      } else if (topic === 'forex') {
+        items = fx.slice(0, 7).map(x => ({
+          symbol: x.pair,
+          price: money(x.rate, 4),
+          detail: (fa ? 'نرخ مرجع · ' : 'Reference rate · ') + (x.date || data.fxDate || '—')
+        }));
+      } else {
+        items = [
+          ...crypto.slice(0, 3).map(x => ({ symbol: x.symbol, price: '$' + money(x.price, Number(x.price) < 1 ? 6 : 2), change: x.change24h, detail: fa ? 'رمزارز · تغییر ۲۴ ساعته' : 'Crypto · 24h change' })),
+          ...metals.map(x => ({ symbol: x.symbol === 'XAU' ? (fa ? 'طلا' : 'GOLD') : (fa ? 'نقره' : 'SILVER'), price: '$' + money(x.price, 2), detail: fa ? 'فلز گران‌بها' : 'Precious metal' })),
+          ...fx.slice(0, 3).map(x => ({ symbol: x.pair, price: money(x.rate, 4), detail: (fa ? 'نرخ مرجع · ' : 'FX reference · ') + (x.date || data.fxDate || '—') }))
+        ];
+      }
+      if (!items.length) throw new Error('No market data available');
+      const nodes = items.map(makeCard);
+      if (topic === 'crypto') {
+        const signals = Array.isArray(data.signals) ? data.signals : [];
+        for (const card of nodes) {
+          const symbol = card.querySelector('.market-live-symbol')?.textContent;
+          const signal = signals.find(x => x.symbol === symbol && x.timeframe === '4h');
+          if (signal) {
+            const detail = card.querySelector('.market-live-detail');
+            if (detail) detail.textContent = (fa ? 'RSI چهار‌ساعته: ' : '4h RSI: ') + money(signal.rsi, 1) + ' · ' + (signal.bias === 'bullish' ? (fa ? 'صعودی' : 'Bullish') : signal.bias === 'bearish' ? (fa ? 'نزولی' : 'Bearish') : (fa ? 'خنثی' : 'Neutral'));
+          }
+        }
+      }
+      grid.replaceChildren(...nodes);
+      status.textContent = fa ? 'داده دریافت شد' : 'Data received';
+      status.dataset.state = 'loaded';
+      const labels = [data.cryptoSource, data.indicesSource].filter(Boolean);
+      source.textContent = (fa ? 'منابع: ' : 'Sources: ') + (labels.join(' · ') || (fa ? 'سرویس بازار سایت' : 'Site market service'));
+      updated.textContent = (fa ? 'آخرین دریافت: ' : 'Retrieved: ') + time(data.updatedAt);
+      if (data.errors?.length) status.textContent = fa ? 'دریافت ناقص داده' : 'Partial data';
+    };
+    const refresh = async () => {
+      try {
+        const response = await fetch('/api/vip/market?source=market-topic', { cache: 'no-store', headers: { accept: 'application/json' } });
+        if (!response.ok) throw new Error('Market API ' + response.status);
+        render(await response.json());
+      } catch (_) {
+        status.textContent = fa ? 'داده بازار در دسترس نیست' : 'Market data unavailable';
+        status.dataset.state = 'error';
+        if (grid) {
+          const message = document.createElement('p');
+          message.className = 'market-live-empty';
+          message.textContent = fa ? 'سرویس داده فعلاً پاسخ نمی‌دهد. بعداً دوباره تلاش کنید.' : 'The market service is not responding. Please try again later.';
+          grid.replaceChildren(message);
+        }
+      }
+    };
+    refresh();
+    window.setInterval(refresh, 60000);
+  }
+</script>
+<style>
+.market-live-snapshot{padding:38px 0 42px;border-bottom:1px solid rgba(151,180,189,.13)}
+.market-live-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+.market-live-kicker{font:700 9px/1.4 var(--font-mono,monospace);letter-spacing:1.5px;color:#83d9d0}
+.market-live-head h2{margin:8px 0;color:#e8f0ee;font:500 clamp(21px,3vw,30px)/1.4 var(--serif)}
+.market-live-head p{margin:0;max-width:680px;color:#9eafb7;font-size:11px;line-height:1.9}
+.market-live-status{flex:0 0 auto;padding:7px 10px;border:1px solid rgba(131,217,208,.25);color:#9edbd4;font-size:9px}
+.market-live-status[data-state="error"]{border-color:rgba(255,133,133,.35);color:#ffaaaa}
+.market-live-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.market-live-card{min-width:0;display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid rgba(151,180,189,.15);background:rgba(255,255,255,.025)}
+.market-live-symbol{color:#9fb5bc;font:700 10px/1.4 var(--font-mono,monospace);overflow-wrap:anywhere}
+.market-live-price{color:#f0f3f1;font:600 clamp(15px,2vw,19px)/1.4 var(--font-mono,monospace);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.market-live-detail{color:#8299a2;font-size:9px;line-height:1.7}
+.market-live-change{font:600 10px/1.4 var(--font-mono,monospace);font-style:normal}
+.market-live-change.is-up{color:#79d8a6}.market-live-change.is-down{color:#ff8585}.market-live-change.is-flat{color:#9bb0b8}
+.market-live-empty{grid-column:1/-1;padding:20px;border:1px solid rgba(151,180,189,.12);color:#9eafb7;font-size:11px;text-align:center}
+.market-live-foot{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:#7f929d;font-size:9px;line-height:1.8}
+@media(max-width:850px){.market-live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.market-live-snapshot{padding:30px 0}.market-live-head{align-items:flex-start;flex-direction:column;gap:10px}.market-live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.market-live-card{padding:11px}.market-live-foot{flex-direction:column;gap:4px}}
+</style>
