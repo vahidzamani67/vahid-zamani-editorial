@@ -12,4 +12,6 @@ test('market report getStaticPaths declares runtime fetch configuration inside i
   const syncScript = await readFile(new URL('../scripts/sync-admin-content.mjs', import.meta.url), 'utf8');
   assert.match(syncScript, /buildCmsArticleSeo/);
   assert.match(syncScript, /isSubstantiveCmsArticle/);
+  const legacyReport = await readFile(new URL('../src/pages/[lang]/market-report.astro', import.meta.url), 'utf8');
+  assert.match(legacyReport, /description=\{copy\.intro\} noindex/);
 });
