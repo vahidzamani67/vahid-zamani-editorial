@@ -71,3 +71,13 @@ test('VIP journal is rendered from verified MT5 closed trades and withholds unve
  assert.ok(page.includes('SMC/ICT'));
  assert.ok(page.includes('Sweep / MSS / CHoCH / FVG / OB'));
 });
+
+test('VIP journal empty state is safe and the analysis status is visually distinct', async () => {
+ const page=await read('../public/vip/index.html');
+ const renderer=await read('../public/vip/mt5-live.js');
+ assert.ok(page.includes('.note .journal-analysis-status'));
+ assert.ok(page.includes('در حال دریافت تاریخچهٔ واقعی معاملات از MT5'));
+ assert.ok(renderer.includes("renderJournal([], '', message)"));
+ assert.ok(renderer.includes("document.createElement('article')"));
+ assert.ok(renderer.includes('textContent'));
+});
