@@ -8,6 +8,21 @@ export const GET: APIRoute = async () => {
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.slug !== 'market-context');
   const academyCourses = ['money-and-value', 'investing-basics', 'understanding-markets', 'mindset-and-safety'];
   const academyLessons = ['a1','a2','a3','a4','a5','b1','b2','b3','b4','b5','c1','c2','c3','c4'];
+  let marketReportUrls = [];
+  try {
+    const response = await fetch('https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content', { headers: { 'cache-control': 'no-cache' } });
+    if (!response.ok) throw new Error('Market content API returned ' + response.status);
+    const payload = await response.json();
+    const reports = Array.isArray(payload.markets) ? payload.markets : [];
+    marketReportUrls = reports.flatMap((report) => ['fa', 'en'].map((lang) => ({
+      path: '/' + lang + '/market-report/' + encodeURIComponent(String(report.id)) + '/',
+      lastmod: report.published_at || report.created_at,
+      changefreq: 'weekly',
+      priority: '0.8'
+    })));
+  } catch (error) {
+    console.error('Could not include market reports in sitemap:', error);
+  }
   const urls = [
     { path: '/fa/', changefreq: 'weekly', priority: '1.0' },
     { path: '/en/', changefreq: 'weekly', priority: '1.0' },
@@ -34,6 +49,7 @@ export const GET: APIRoute = async () => {
     ...academyCourses.map((slug) => ({ path: '/fa/academy/courses/' + slug + '/', changefreq: 'monthly', priority: '0.7' })),
     { path: '/fa/academy/money-and-value/', changefreq: 'monthly', priority: '0.8' },
     ...academyLessons.map((slug) => ({ path: '/fa/academy/lessons/' + slug + '/', changefreq: 'monthly', priority: '0.6' })),
+    ...marketReportUrls,
     ...posts.map((post) => {
       const fileName = post.id.split('/').pop() || post.id;
       const slug = post.data.slug || fileName.replace(/\.mdx?$/, '');

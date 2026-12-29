@@ -69,7 +69,7 @@ const copy = fa ? {
         <span class="count" id="market-report-count">{String(reports.length).padStart(2, '0')} {fa ? 'گزارش' : 'REPORTS'}</span>
       </div>
       {reports.length > 0 ? <div class="report-grid" id="market-report-grid">
-        {reports.slice(0, 3).map((item) => <a class="report-card" href={`/${lang}/market-report/?id=${item.id}`}>
+        {reports.map((item) => <a class="report-card" href={'/' + lang + '/market-report/' + encodeURIComponent(String(item.id)) + '/'}>
           <div class="report-meta"><span>{item.asset}</span><span>{item.timeframe}</span><span>{item.bias}</span></div>
           <div class="report-date">{dateLabel(item)} · {copy.published}</div>
           <h3>{fa ? item.title_fa : item.title_en}</h3>
@@ -82,7 +82,7 @@ const copy = fa ? {
         <p>{copy.emptyText}</p>
         <a href={`/${lang}/#journal`}>{copy.journal} <span>↗</span></a>
       </div>}
-      <nav class="report-pagination" id="market-report-pagination" aria-label={fa ? 'صفحه‌بندی گزارش‌ها' : 'Report pagination'} hidden={reports.length <= 3}>
+      <nav class="report-pagination" id="market-report-pagination" aria-label={fa ? 'صفحه‌بندی گزارش‌ها' : 'Report pagination'} hidden>
         {Array.from({ length: Math.ceil(reports.length / 3) }, (_, index) => <button type="button" data-page={index} aria-current={index === 0 ? 'page' : undefined}>{index + 1}</button>)}
       </nav>
       <div class="markets-links"><a href={`/${lang}/#journal`}>{copy.journal} ↗</a><a href={`/${lang}/`}>{copy.home} ↗</a></div>
@@ -112,7 +112,7 @@ fetch(CONTENT_API,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('API '+r
   grid.replaceChildren();
   reports.slice(active*PAGE_SIZE,(active+1)*PAGE_SIZE).forEach(item=>{
    const card=make('a','report-card');
-   card.href='/'+location.pathname.split('/')[1]+'/market-report/?id='+encodeURIComponent(item.id);
+   card.href='/'+location.pathname.split('/')[1]+'/market-report/'+encodeURIComponent(String(item.id))+'/';
    const meta=make('div','report-meta');
    [item.asset,item.timeframe,item.bias].filter(Boolean).forEach(value=>meta.append(make('span','',value)));
    card.append(meta,make('div','report-date',fmtDate(item.published_at||item.created_at)+' · '+(fa?'گزارش منتشرشده':'PUBLISHED REPORT')));
