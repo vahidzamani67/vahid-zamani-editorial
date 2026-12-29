@@ -1,13 +1,19 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeContentSlug } from './normalize-content-slug.mjs';
+import { buildCmsArticleSeo, isSubstantiveCmsArticle } from '../src/lib/cms-article-seo.mjs';
 
 const endpoint = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
 const manifestPath = path.resolve('src/data/admin-route-manifest.json');
 const response = await fetch(endpoint, { headers: { 'cache-control': 'no-cache' } });
 if (!response.ok) throw new Error(`Could not sync published admin content: HTTP ${response.status}`);
 const payload = await response.json();
-const articles = Array.isArray(payload.articles) ? payload.articles : [];
+const allArticles = Array.isArray(payload.articles) ? payload.articles : [];
+const articles = allArticles.filter((article) => {
+  const category = String(article.category || '').trim().toLowerCase();
+  return !['analysis', 'independent_analysis'].includes(category) ||
+    (isSubstantiveCmsArticle(article, 'fa') && isSubstantiveCmsArticle(article, 'en'));
+});
 
 let previousRoutes = [];
 try {
@@ -35,10 +41,10 @@ for (const article of articles) {
   for (const lang of ['fa', 'en']) {
     const title = lang === 'fa' ? article.title_fa : article.title_en;
     if (!title) continue;
+    if (['analysis', 'independent_analysis'].includes(String(article.category || '').trim().toLowerCase()) && !isSubstantiveCmsArticle(article, lang)) continue;
     const description = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
     const normalizedDescription = String(description || title).replace(/\s+/g, ' ').trim();
-    const seoTitle = title.length > 48 ? title.slice(0, 47).trimEnd() + '… | VZ' : title + ' | VZ';
-    const seoDescription = normalizedDescription.length > 155 ? normalizedDescription.slice(0, 152).replace(/\s+\S*$/, '') + '…' : normalizedDescription.length < 80 ? (normalizedDescription + ' — ' + (lang === 'fa' ? 'زمینه و نکات کلیدی این یادداشت را بخوانید.' : 'Explore the context and key points in this article.')).slice(0, 155) : normalizedDescription;
+    const { title: seoTitle, description: seoDescription } = buildCmsArticleSeo(article, lang);
     const routeDir = path.resolve(`src/pages/${lang}/articles`);
     await mkdir(routeDir, { recursive: true });
     const relativePath = `src/pages/${lang}/articles/${slug}.astro`;

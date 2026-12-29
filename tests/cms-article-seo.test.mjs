@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSubstantiveCmsArticle } from '../src/lib/cms-article-seo.mjs';
+import { isSubstantiveCmsArticle, buildCmsArticleSeo } from '../src/lib/cms-article-seo.mjs';
 
 test('published bilingual analysis with real scenario text is eligible for an article page', () => {
   const article = {
@@ -18,4 +18,18 @@ test('template-only draft content is not exposed as a published article page', (
   };
   assert.equal(isSubstantiveCmsArticle(article, 'fa'), false);
   assert.equal(isSubstantiveCmsArticle(article, 'en'), false);
+});
+
+test('CMS SEO keeps date suffixes and enforces 120–155 character descriptions', () => {
+  const article = {
+    title_fa: 'تحلیل طلا XAU/USD با SMC و ICT | ۷ دی ۱۴۰۵',
+    title_en: 'Gold Analysis XAU/USD with SMC & ICT | Dec 28, 2026',
+    excerpt_fa: 'سناریوهای مشروط طلا بر پایه شکست کف چهار‌ساعته، واکنش به نقدینگی و شکاف ارزش منصفانه؛ با سطوح ابطال روشن و بدون سیگنال قطعی.',
+    excerpt_en: 'Conditional gold scenarios based on the 4H low break, liquidity reaction and fair value gap, with clear invalidation levels and no fixed signals.'
+  };
+  for (const lang of ['fa', 'en']) {
+    const seo = buildCmsArticleSeo(article, lang);
+    assert.ok(seo.title.includes(lang === 'fa' ? '۷ دی ۱۴۰۵' : 'Dec 28, 2026'));
+    assert.ok(seo.description.length >= 120 && seo.description.length <= 155);
+  }
 });
