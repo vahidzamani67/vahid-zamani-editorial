@@ -4,6 +4,8 @@ import { buildMarketReportSeo } from '../src/lib/market-report-seo.mjs';
 
 const report = {
   id: 11,
+  asset: 'BTC/ETH/BNB',
+  timeframe: '4H',
   title_fa: 'گزارش تحلیل بازار ۴ ساعته: بررسی وضعیت BTC، ETH و BNB',
   title_en: '4H Market Analysis Report: BTC, ETH, and BNB Status Review',
   summary_fa: 'بازار در وضعیت مختلط قرار دارد. بیت‌کوین و اتریوم با فشار فروش در نزدیکی میانگین‌های متحرک قرار گرفته‌اند، در حالی که BNB با رشد جزئی اما همچنان زیر میانگین‌های اصلی فعالیت می‌کند. شاخص RSI نشان‌دهنده نزدیکی به نواحی اشباع فروش است.',
