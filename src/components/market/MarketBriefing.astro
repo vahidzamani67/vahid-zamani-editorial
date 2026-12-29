@@ -65,9 +65,12 @@ const fa = lang === 'fa';
         link.href = url.href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = item.title || (fa ? 'خبر بدون عنوان' : 'Untitled headline');
-        const meta = textNode('span', 'briefing-meta', [item.source, item.publishedAt ? dateTime(item.publishedAt) : ''].filter(Boolean).join(' · '));
-        article.append(link, meta);
+        link.textContent = fa ? (item.titleFa || item.title || 'خبر بدون عنوان') : (item.title || 'Untitled headline');
+        const summary = textNode('p', 'briefing-summary', fa ? (item.summaryFa || '') : (item.summary || ''));
+        const meta = textNode('span', 'briefing-meta', [item.source, item.publishedAt ? dateTime(item.publishedAt) : '', fa && item.translated ? 'ترجمه ماشینی' : ''].filter(Boolean).join(' · '));
+        article.append(link);
+        if (summary.textContent) article.append(summary);
+        article.append(meta);
         return article;
       });
       newsList.replaceChildren(...nodes);
@@ -109,7 +112,7 @@ const fa = lang === 'fa';
     };
     const load = async () => {
       const [newsResult, calendarResult] = await Promise.allSettled([
-        fetch('/api/vip/news', { headers: { accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('News unavailable'); return r.json(); }),
+        fetch('/api/vip/news?topic=' + encodeURIComponent(topic), { headers: { accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('News unavailable'); return r.json(); }),
         fetch('/api/vip/calendar', { headers: { accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('Calendar unavailable'); return r.json(); })
       ]);
       if (newsResult.status === 'fulfilled' && newsResult.value.ok) renderNews(newsResult.value);
@@ -133,7 +136,7 @@ const fa = lang === 'fa';
 .briefing-list{display:grid}
 .briefing-news-item,.briefing-event{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid rgba(151,180,189,.1)}
 .briefing-news-item:last-child,.briefing-event:last-child{border-bottom:0}
-.briefing-news-item a{color:#e2ece9;font-size:11px;line-height:1.8;text-decoration:none}
+.briefing-news-item a{color:#e2ece9;font-size:12px;line-height:1.9;font-weight:650;text-decoration:none}.briefing-summary{margin:0;color:#aebdc2;font-size:11px;line-height:2;text-align:justify}
 .briefing-news-item a:hover{color:#e6c88f}
 .briefing-meta{color:#8299a2;font-size:9px;line-height:1.7}
 .briefing-event-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
