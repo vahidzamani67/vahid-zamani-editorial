@@ -6,7 +6,13 @@ export function buildMarketReportSeo(report, lang = 'fa') {
   const date = new Date(publishedAt);
   const dateLabel = Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat(fa ? 'fa-IR-u-ca-persian' : 'en-US', { day: 'numeric', month: fa ? 'long' : 'short', year: 'numeric', timeZone: 'Asia/Tehran' }).format(date);
   const sourceTitle = normalize(fa ? report.title_fa : report.title_en) || (fa ? 'گزارش تحلیل بازار' : 'Market analysis report');
-  const displayTitle = [sourceTitle, dateLabel].filter(Boolean).join(' | ');
+  const asset = normalize(report.asset);
+  const timeframe = normalize(report.timeframe);
+  const localizedTimeframe = fa && /^4H$/i.test(timeframe) ? '۴ساعته' : timeframe;
+  const conciseTitle = asset && timeframe
+    ? (fa ? 'گزارش بازار ' + localizedTimeframe + ' ' + asset : timeframe + ' ' + asset + ' Market Report')
+    : sourceTitle;
+  const displayTitle = [conciseTitle, dateLabel].filter(Boolean).join(' | ');
   let title = displayTitle;
   if (title.length > 58 && dateLabel) {
     const maxSourceTitle = Math.max(12, 58 - dateLabel.length - 4);
