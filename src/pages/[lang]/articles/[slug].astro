@@ -2,70 +2,113 @@
 import '../../../styles/editorial-refinement.css';
 import Base from '../../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import { isSubstantiveCmsArticle } from '../../../lib/cms-article-seo.mjs';
+
+const CONTENT_API = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
+const SITE = import.meta.env.SITE || 'https://www.vzamani1988.ir';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.slug !== 'market-context');
   const slugOf = (post) => post.data.slug || post.id.replace(/\.mdx?$/, '').split('/').pop();
-  return posts.map((post) => {
+  const localPaths = posts.map((post) => {
     const slug = slugOf(post);
     const translated = posts.find((candidate) => candidate.data.lang !== post.data.lang && slugOf(candidate) === slug);
     const faPath = slug === 'market-context' ? '/fa/articles/market-context/' : post.data.lang === 'fa' ? '/fa/articles/' + slug + '/' : translated ? '/fa/articles/' + slug + '/' : undefined;
     const enPath = slug === 'market-context' ? '/en/articles/market-context/' : post.data.lang === 'en' ? '/en/articles/' + slug + '/' : translated ? '/en/articles/' + slug + '/' : undefined;
-    return { params: { lang: post.data.lang, slug }, props: { post, alternateFa: faPath ? new URL(faPath, import.meta.env.SITE || 'https://www.vzamani1988.ir').href : undefined, alternateEn: enPath ? new URL(enPath, import.meta.env.SITE || 'https://www.vzamani1988.ir').href : undefined } };
+    return { params: { lang: post.data.lang, slug }, props: { post, alternateFa: faPath ? new URL(faPath, SITE).href : undefined, alternateEn: enPath ? new URL(enPath, SITE).href : undefined } };
   });
+
+  const response = await fetch(CONTENT_API, { headers: { 'cache-control': 'no-cache' } });
+  if (!response.ok) throw new Error('Unable to build CMS article pages: API returned ' + response.status);
+  const payload = await response.json();
+  const managedArticles = (payload.articles || []).filter((item) => {
+    const slug = String(item.slug || '').toLowerCase();
+    return (!item.status || item.status === 'published') &&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) &&
+      isSubstantiveCmsArticle(item, 'fa') &&
+      isSubstantiveCmsArticle(item, 'en');
+  });
+  const managedPaths = managedArticles.flatMap((item) => {
+    const slug = String(item.slug).toLowerCase();
+    return ['fa', 'en'].map((lang) => ({
+      params: { lang, slug },
+      props: {
+        managedArticle: item,
+        alternateFa: new URL('/fa/articles/' + slug + '/', SITE).href,
+        alternateEn: new URL('/en/articles/' + slug + '/', SITE).href
+      }
+    }));
+  });
+  return [...localPaths, ...managedPaths];
 }
 
-const { post, alternateFa, alternateEn } = Astro.props;
-const lang = post.data.lang;
+const { post, managedArticle, alternateFa, alternateEn } = Astro.props;
+const lang = managedArticle ? Astro.params.lang : post.data.lang;
 const fa = lang === 'fa';
-const { Content } = await render(post);
-const date = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(post.data.date);
-const modifiedValue = post.data.updatedAt || post.data.date;
+let Content;
+if (post) ({ Content } = await render(post));
+const title = managedArticle ? (fa ? managedArticle.title_fa : managedArticle.title_en) : post.data.title;
+const description = managedArticle ? (fa ? managedArticle.excerpt_fa : managedArticle.excerpt_en) : post.data.description;
+const category = managedArticle ? (fa ? 'تحلیل شخصی' : 'Personal analysis') : post.data.category;
+const author = managedArticle ? 'Vahid Zamani' : post.data.author;
+const dateValue = managedArticle ? new Date(managedArticle.published_at || managedArticle.created_at) : post.data.date;
+const modifiedValue = managedArticle ? new Date(managedArticle.updated_at || managedArticle.published_at || managedArticle.created_at) : (post.data.updatedAt || post.data.date);
+const date = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(dateValue);
 const modifiedDate = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(modifiedValue);
 const siteOrigin = Astro.site?.origin || 'https://www.vzamani1988.ir';
+const imageValue = managedArticle ? managedArticle.cover_image : post.data.coverImage;
 const isValidImage = (value) => { if (typeof value !== 'string') return false; try { const url = new URL(value, siteOrigin); return url.protocol === 'https:' && (url.hostname === 'images.unsplash.com' || /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname)); } catch { return false; } };
-const articleImage = isValidImage(post.data.coverImage) ? new URL(post.data.coverImage, siteOrigin).href : (post.id.toLowerCase().includes('bitcoin') ? new URL('/images/bitcoin-editorial.svg', siteOrigin).href : new URL('/images/vahid-market-globe.avif', siteOrigin).href);
-const wordCount = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
-const keywords = [post.data.category, ...(post.data.tags || [])];
+const articleImage = isValidImage(imageValue) ? new URL(imageValue, siteOrigin).href : (String(managedArticle?.slug || post?.id || '').toLowerCase().includes('bitcoin') ? new URL('/images/bitcoin-editorial.svg', siteOrigin).href : new URL('/images/vahid-market-globe.avif', siteOrigin).href);
+const body = managedArticle ? String(fa ? managedArticle.body_fa : managedArticle.body_en) : (post.body || '');
+const wordCount = body.trim().split(/\s+/).filter(Boolean).length;
+const keywords = [category, ...(managedArticle ? ['SMC', 'ICT'] : (post.data.tags || []))];
 const articleUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
-const seoTitle = post.data.title.length > 48 ? post.data.title.slice(0, 47).trimEnd() + '… | VZ' : post.data.title + ' | VZ';
-const seoDescription = post.data.description.length > 155 ? post.data.description.slice(0, 152).replace(/\s+\S*$/, '') + '…' : post.data.description.length < 80 ? (post.data.description + ' — ' + (fa ? 'زمینه و نکات کلیدی این یادداشت را بخوانید.' : 'Explore the context and key points in this article.')).slice(0, 155) : post.data.description;
+const seoTitle = managedArticle ? title + ' | VZ' : (title.length > 48 ? title.slice(0, 47).trimEnd() + '… | VZ' : title + ' | VZ');
+const seoDescription = managedArticle ? description : (description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, '') + '…' : description.length < 80 ? (description + ' — ' + (fa ? 'زمینه و نکات کلیدی این یادداشت را بخوانید.' : 'Explore the context and key points in this article.')).slice(0, 155) : description);
 const personUrl = new URL('/#person', Astro.site || 'https://www.vzamani1988.ir').href;
 const articleSchema = { '@context': 'https://schema.org', '@graph': [
-  { '@type': 'Article', '@id': articleUrl + '#article', headline: post.data.title, description: post.data.description, datePublished: post.data.date.toISOString(), dateModified: modifiedValue.toISOString(), wordCount, keywords, about: [{ '@type': 'Thing', name: post.data.category }], image: articleImage, author: { '@id': personUrl }, publisher: { '@id': personUrl }, mainEntityOfPage: articleUrl, inLanguage: fa ? 'fa-IR' : 'en', articleSection: post.data.category },
+  { '@type': 'Article', '@id': articleUrl + '#article', headline: title, description, datePublished: dateValue.toISOString(), dateModified: modifiedValue.toISOString(), wordCount, keywords, about: [{ '@type': 'Thing', name: category }], image: articleImage, author: { '@id': personUrl }, publisher: { '@id': personUrl }, mainEntityOfPage: articleUrl, inLanguage: fa ? 'fa-IR' : 'en', articleSection: category },
   { '@type': 'BreadcrumbList', '@id': articleUrl + '#breadcrumb', itemListElement: [
     { '@type': 'ListItem', position: 1, name: fa ? 'خانه' : 'Home', item: new URL('/' + lang + '/', siteOrigin).href },
-    { '@type': 'ListItem', position: 2, name: fa ? 'یادداشت‌ها' : 'Journal', item: new URL('/' + lang + '/#journal', siteOrigin).href },
-    { '@type': 'ListItem', position: 3, name: post.data.title, item: articleUrl }
+    { '@type': 'ListItem', position: 2, name: fa ? 'یادداشت‌ها' : 'Journal', item: new URL('/' + lang + '/articles/', siteOrigin).href },
+    { '@type': 'ListItem', position: 3, name: title, item: articleUrl }
   ] }
 ] };
 ---
-<Base lang={lang} title={seoTitle} description={seoDescription} ogType="article" ogImage={articleImage} ogImageAlt={post.data.title} structuredData={articleSchema} alternateFa={alternateFa} alternateEn={alternateEn}>
+<Base lang={lang} title={seoTitle} description={seoDescription} ogType="article" ogImage={articleImage} ogImageAlt={title} structuredData={articleSchema} alternateFa={alternateFa} alternateEn={alternateEn}>
   <main class="article-page">
     <div class="article-shell">
-      <a class="back-link" href={`/${lang}/#journal`}>{fa ? '← بازگشت به ژورنال' : '← Back to journal'}</a>
+      <a class="back-link" href={'/' + lang + '/articles/'}>{fa ? '← بازگشت به همه یادداشت‌ها' : '← Back to all articles'}</a>
       <header class="article-hero">
-        <div class="article-kicker"><span>{post.data.category}</span><i></i><span>{date}</span><i></i><span>{fa ? "به‌روزرسانی: " + modifiedDate : "Updated: " + modifiedDate}</span></div>
-        <h1>{post.data.title}</h1><p class="article-deck">{post.data.description}</p>
-        <div class="article-author"><span class="author-mark">VZ</span><span><strong>{post.data.author}</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
+        <div class="article-kicker"><span>{category}</span><i></i><span>{date}</span><i></i><span>{fa ? 'به‌روزرسانی: ' + modifiedDate : 'Updated: ' + modifiedDate}</span></div>
+        <h1>{title}</h1><p class="article-deck">{description}</p>
+        <div class="article-author"><span class="author-mark">VZ</span><span><strong>{author}</strong><small>{fa ? 'یادداشت و تحلیل مستقل' : 'Independent research & commentary'}</small></span></div>
       </header>
-      <section class="article-summary"><strong>{fa ? "خلاصه پاسخ" : "At a glance"}</strong><p>{post.data.description}</p></section>
-      <figure class="article-cover"><img src={articleImage} alt={post.data.title} width="1200" height="630" decoding="async" loading="eager" /></figure>}
-      <div class="article-layout"><aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><a href={`/${lang}/#journal`}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside><article class="article-content"><nav class="article-toc" id="article-toc" aria-label={fa ? "فهرست مطالب" : "Table of contents"}><strong>{fa ? "فهرست مطالب" : "IN THIS ARTICLE"}</strong><div></div></nav><div class="prose"><Content /></div><div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div></article></div>
-      <footer class="article-footer"><span>{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</span><a href={`/${lang}/`}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></footer>
+      <section class="article-summary"><strong>{fa ? 'خلاصه تحلیل' : 'Analysis summary'}</strong><p>{description}</p></section>
+      <figure class="article-cover"><img src={articleImage} alt={title} width="1200" height="630" decoding="async" loading="eager" /></figure>
+      <div class="article-layout">
+        <aside class="article-aside"><span>{fa ? 'در این یادداشت' : 'IN THIS ARTICLE'}</span><p>{fa ? 'تحلیل، مشاهده و سناریو؛ با تمرکز بر فرآیند تصمیم‌گیری.' : 'Analysis, observation and scenarios focused on decision-making.'}</p><a href={'/' + lang + '/articles/'}>{fa ? 'همه یادداشت‌ها ↗' : 'All journal entries ↗'}</a></aside>
+        <article class="article-content">
+          <nav class="article-toc" id="article-toc" aria-label={fa ? 'فهرست مطالب' : 'Table of contents'}><strong>{fa ? 'فهرست مطالب' : 'IN THIS ARTICLE'}</strong><div></div></nav>
+          {managedArticle && <div class="prose managed-prose" dir={fa ? 'rtl' : 'ltr'}>{body}</div>}
+          {post && <div class="prose"><Content /></div>}
+          <div class="article-end"><span>VZ</span><p>{fa ? 'پایان یادداشت' : 'End of article'}</p></div>
+        </article>
+      </div>
+      <footer class="article-footer"><span>{fa ? 'دیدگاه مستقل درباره بازارهای مالی' : 'Independent perspectives on financial markets'}</span><a href={'/' + lang + '/'}>{fa ? 'بازگشت به صفحه اصلی ↗' : 'Return home ↗'}</a></footer>
     </div>
   </main>
   <script>
-    const content = document.querySelector(".article-content");
-    const toc = document.querySelector("#article-toc");
-    const list = toc?.querySelector("div");
-    const headings = [...(content?.querySelectorAll("h2, h3") || [])];
+    const content = document.querySelector('.article-content');
+    const toc = document.querySelector('#article-toc');
+    const list = toc?.querySelector('div');
+    const headings = [...(content?.querySelectorAll('h2, h3') || [])];
     headings.forEach((heading, index) => {
-      if (!heading.id) heading.id = "article-section-" + (index + 1);
-      const link = document.createElement("a");
-      link.href = "#" + heading.id;
-      link.textContent = heading.textContent || "";
-      if (heading.tagName === "H3") link.className = "level-3";
+      if (!heading.id) heading.id = 'article-section-' + (index + 1);
+      const link = document.createElement('a');
+      link.href = '#' + heading.id;
+      link.textContent = heading.textContent || '';
+      if (heading.tagName === 'H3') link.className = 'level-3';
       list?.append(link);
     });
     if (!headings.length && toc) toc.hidden = true;

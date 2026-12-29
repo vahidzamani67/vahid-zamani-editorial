@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import { isSubstantiveCmsArticle } from '../../../lib/cms-article-seo.mjs';
 import { getCollection } from 'astro:content';
 export function getStaticPaths() { return [{ params: { lang: 'fa' } }, { params: { lang: 'en' } }]; }
 const { lang } = Astro.params;
@@ -12,7 +13,7 @@ try {
  const response = await fetch('https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content', { headers: { 'cache-control': 'no-cache' } });
  if (response.ok) {
   const payload = await response.json();
-  adminPosts = (payload.articles || []).filter((item) => (fa ? item.title_fa && item.body_fa : item.title_en && item.body_en)).map((item) => ({
+  adminPosts = (payload.articles || []).filter((item) => (fa ? item.title_fa && isSubstantiveCmsArticle(item, 'fa') : item.title_en && isSubstantiveCmsArticle(item, 'en'))).map((item) => ({
    title: fa ? item.title_fa : item.title_en, description: fa ? item.excerpt_fa : item.excerpt_en,
    slug: String(item.slug || '').toLowerCase(), date: new Date(item.published_at || item.created_at),
    href: '/' + lang + '/articles/' + String(item.slug || '').toLowerCase() + '/', source: 'admin'
@@ -85,19 +86,24 @@ const schema = { '@context': 'https://schema.org', '@graph': [
     fetch("https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content", { cache: "no-store" })
       .then((response) => { if (!response.ok) throw new Error("Public content unavailable"); return response.json(); })
       .then((payload) => {
-        const entries = (payload.articles || []).filter((item) => (isFa ? item.title_fa && item.body_fa : item.title_en && item.body_en)).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
+        const isSubstantiveArticle = (item) => {
+          const body = String((isFa ? item.body_fa : item.body_en) || '').trim();
+          const lines = body.split(/\\r?\\n/).map((line) => line.trim()).filter((line) => line && !/^#{1,6}\\s/.test(line) && !/^[-*]\\s*[^:]+:\\s*$/.test(line));
+          return lines.join(' ').replace(/\\s+/g, ' ').trim().length >= 140;
+        };
+        const entries = (payload.articles || []).filter((item) => (isFa ? item.title_fa && isSubstantiveArticle(item) : item.title_en && isSubstantiveArticle(item))).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
         articleHubGrid.querySelectorAll('[data-admin-managed="true"]').forEach((node) => node.remove());
         const cards = entries.map((item) => {
           const card = document.createElement("article"); card.className = "hub-card"; card.dataset.adminManaged = "true";
           const meta = document.createElement("div"); meta.className = "hub-meta";
           const time = document.createElement("time"); const published = new Date(item.published_at || item.created_at); time.dateTime = published.toISOString(); time.textContent = new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran" }).format(published);
           const type = document.createElement("span"); const isAnalysis = String(item.category || "").toLowerCase() === "analysis"; type.textContent = isAnalysis ? (isFa ? "تحلیل شخصی" : "Personal analysis") : (isFa ? "مقاله" : "Article"); meta.append(time, type);
-          const title = document.createElement("h2"); title.textContent = isFa ? item.title_fa : item.title_en;
+          const slug = String(item.slug || "").toLowerCase(); const href = "/" + (isFa ? "fa" : "en") + "/articles/" + slug + "/";\n          const title = document.createElement("h2"); const titleLink = document.createElement("a"); titleLink.href = href; titleLink.textContent = isFa ? item.title_fa : item.title_en; title.append(titleLink);
           const excerpt = document.createElement("p"); excerpt.textContent = isFa ? (item.excerpt_fa || "") : (item.excerpt_en || "");
           const details = document.createElement("details"); details.className = "personal-analysis-expanded"; const summary = document.createElement("summary"); summary.textContent = isFa ? "مشاهده متن کامل تحلیل" : "Read the full analysis"; details.append(summary);
           if (typeof item.cover_image === "string" && item.cover_image.startsWith("https://")) { const image = document.createElement("img"); image.src = item.cover_image; image.alt = isFa ? "تصویر چارت تحلیل" : "Analysis chart"; image.loading = "lazy"; image.style.cssText = "display:block;width:100%;height:auto;border-radius:10px;margin:14px 0"; details.append(image); }
           const body = document.createElement("div"); body.textContent = isFa ? item.body_fa : item.body_en; body.style.cssText = "white-space:pre-wrap;line-height:2;font-size:14px;margin-top:12px"; details.append(body);
-          const read = document.createElement("div"); read.className = "hub-read"; read.textContent = isFa ? "تحلیل منتشرشده" : "Published analysis";
+          const read = document.createElement("a"); read.className = "hub-read"; read.href = href; read.textContent = isFa ? "مطالعه تحلیل کامل ↗" : "Read full analysis ↗";
           card.append(meta, title, excerpt, details, read); return card;
         });
         articleHubGrid.prepend(...cards);
