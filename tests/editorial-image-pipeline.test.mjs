@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_IMAGE_PUBLIC_BASE_URL, deleteEditorialImage, editorialImageUrl, generateEditorialImage, resolveLeadSource, serveEditorialImage } from "../workers/editorial-engine/image-pipeline.mjs";
+import { DEFAULT_IMAGE_PUBLIC_BASE_URL, deleteEditorialImage, editorialArticleSlug, editorialImageUrl, generateEditorialImage, resolveLeadSource, serveEditorialImage } from "../workers/editorial-engine/image-pipeline.mjs";
 const source = { title: "Bitcoin ETF flows", link: "https://example.com/etf" };
 const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]);
 const base64 = btoa(String.fromCharCode(...jpeg));
@@ -17,3 +17,5 @@ test("invalid model image bytes are rejected and never stored",async()=>{const b
 test("images above the D1 safe value limit are rejected",async()=>{const bindings=env();bindings.AI.run=async()=>({image:btoa("\xff\xd8\xff"+"a".repeat(1_900_001))});await assert.rejects(()=>generateEditorialImage(bindings,{slug:"story",leadSource:source,imagePrompt:"A realistic editorial scene about institutional Bitcoin ETF flows and trading desks."}),/2 MB value limit/);});
 test("public image route returns stored bytes and rejects unknown keys",async()=>{const bindings=env();const key="editorial/2026/12/28/story.jpg";bindings.rows.set(key,{image_data:new Uint8Array([1,2]),content_type:"image/jpeg"});const response=await serveEditorialImage(bindings.DB,key);assert.equal(response.status,200);assert.equal(response.headers.get("content-type"),"image/jpeg");assert.deepEqual(new Uint8Array(await response.arrayBuffer()),new Uint8Array([1,2]));assert.equal((await serveEditorialImage(bindings.DB,"../private.txt")).status,404);});
 test("orphaned D1 image can be removed after article insert failure",async()=>{const bindings=env();const key="editorial/2026/12/28/story.jpg";bindings.rows.set(key,{image_data:new Uint8Array([1]),content_type:"image/jpeg"});await deleteEditorialImage(bindings.DB,key);assert.equal(bindings.rows.has(key),false);});
+
+test("Persian-only and punctuation-only titles produce valid unique editorial image slugs",()=>{assert.equal(editorialArticleSlug("2026-12-29","عنوان فارسی","-b"),"2026-12-29-market-news-b");assert.equal(editorialArticleSlug("2026-12-29","Institutional Bitcoin ETF flows","-a"),"2026-12-29-institutional-bitcoin-etf-flows-a");assert.match(editorialArticleSlug("2026-12-29","عنوان فارسی","-c"),/^[a-z0-9]+(?:-[a-z0-9]+)*$/);});
