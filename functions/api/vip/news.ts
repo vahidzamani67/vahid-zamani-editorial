@@ -1,6 +1,6 @@
 const FEEDS = [
   { source: 'CNBC Markets', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
-  { source: 'FXStreet', url: 'https://www.fxstreet.com/rss' },
+  { source: 'Kitco News', url: 'https://www.kitco.com/news/rss/kitconewsfeedextended.xml' },
   { source: 'MarketWatch', url: 'https://feeds.marketwatch.com/marketwatch/topstories/' },
   { source: 'The Block', url: 'https://www.theblock.co/rss.xml' },
   { source: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
@@ -25,7 +25,7 @@ async function fetchFeed(feed) {
 }
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' } });
 export async function onRequestGet({ request, waitUntil }) {
-  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v4', request.url).toString());
+  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v5', request.url).toString());
   try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch (_) {}
   const results = await Promise.allSettled(FEEDS.map(fetchFeed));
   const items = [], errors = [];
