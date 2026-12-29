@@ -73,7 +73,7 @@ async function translateFa(value) {
 export async function onRequestGet({ request, waitUntil }) {
   const requestedTopic = new URL(request.url).searchParams.get('topic') || 'macro';
   const topic = Object.hasOwn(TOPIC_RULES, requestedTopic) ? requestedTopic : 'macro';
-  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v6-' + encodeURIComponent(topic), request.url).toString());
+  const cacheKey = new Request(new URL('/__vip_cache/news-fa-v7-' + encodeURIComponent(topic), request.url).toString());
   try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch (_) {}
   const results = await Promise.allSettled(FEEDS.map(fetchFeed));
   const items = [], errors = [];
