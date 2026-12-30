@@ -137,6 +137,7 @@ const llmsLines = [
   '- Lesson C2, Foreign exchange market basics: https://www.vzamani1988.ir/fa/academy/lessons/c2/',
   '- Lesson C3, Gold and commodities basics: https://www.vzamani1988.ir/fa/academy/lessons/c3/',
   '- Lesson C4, Cryptocurrency basics: https://www.vzamani1988.ir/fa/academy/lessons/c4/',
+  '- Lesson D1, Leverage and why it is dangerous: https://www.vzamani1988.ir/fa/academy/lessons/d1/',
   '',
   '## Analysis tools and market guides',
   '- Persian analysis tools: https://www.vzamani1988.ir/fa/analysis-tools/',
