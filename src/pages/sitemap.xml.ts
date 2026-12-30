@@ -7,7 +7,7 @@ const SITE = (import.meta.env.SITE || 'https://www.vzamani1988.ir').replace(/\/$
 export const GET: APIRoute = async () => {
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.adminManaged && data.slug !== 'market-context');
   const academyCourses = ['money-and-value', 'investing-basics', 'understanding-markets', 'mindset-and-safety'];
-  const academyLessons = ['a1','a2','a3','a4','a5','b1','b2','b3','b4','b5','c1','c2','c3','c4'];
+  const academyLessons = ['a1','a2','a3','a4','a5','b1','b2','b3','b4','b5','c1','c2','c3','c4','c5'];
   let marketReportUrls = [];
   try {
     const response = await fetch('https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content', { headers: { 'cache-control': 'no-cache' } });
