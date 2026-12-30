@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { isSubstantiveCmsArticle, normalizeCmsArticleSlug } from '../../../lib/cms-article-seo.mjs';
+import { getCmsAnalysisTitle } from '../../../lib/cms-analysis-title.mjs';
 import { getCollection } from 'astro:content';
 export function getStaticPaths() { return [{ params: { lang: 'fa' } }, { params: { lang: 'en' } }]; }
 const { lang } = Astro.params;
@@ -14,7 +15,7 @@ try {
  if (response.ok) {
   const payload = await response.json();
   adminPosts = (payload.articles || []).filter((item) => (fa ? item.title_fa && isSubstantiveCmsArticle(item, 'fa') : item.title_en && isSubstantiveCmsArticle(item, 'en'))).map((item) => ({
-   title: fa ? item.title_fa : item.title_en, description: fa ? item.excerpt_fa : item.excerpt_en,
+   title: ['analysis', 'independent_analysis'].includes(String(item.category || '').toLowerCase()) ? getCmsAnalysisTitle(fa ? item.body_fa : item.body_en, fa ? item.title_fa : item.title_en) : (fa ? item.title_fa : item.title_en), description: fa ? item.excerpt_fa : item.excerpt_en,
    slug: normalizeCmsArticleSlug(item.slug), date: new Date(item.published_at || item.created_at),
    href: '/' + lang + '/articles/' + normalizeCmsArticleSlug(item.slug) + '/', source: 'admin'
   })).filter((item) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug));
@@ -49,6 +50,7 @@ const schema = { '@context': 'https://schema.org', '@graph': [
 </main>
 
 <script>
+  import { getCmsAnalysisTitle } from "../../../lib/cms-analysis-title.mjs";
   const articleHubGrid = document.getElementById("article-hub-grid");
   if (articleHubGrid) {
     const isFa = document.querySelector('main[dir="rtl"]') !== null;
@@ -99,7 +101,7 @@ const schema = { '@context': 'https://schema.org', '@graph': [
           const time = document.createElement("time"); const published = new Date(item.published_at || item.created_at); time.dateTime = published.toISOString(); time.textContent = new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran" }).format(published);
           const type = document.createElement("span"); const isAnalysis = String(item.category || "").toLowerCase() === "analysis"; type.textContent = isAnalysis ? (isFa ? "تحلیل شخصی" : "Personal analysis") : (isFa ? "مقاله" : "Article"); meta.append(time, type);
           const slug = String(item.slug || "").trim().toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, ''); const href = "/" + (isFa ? "fa" : "en") + "/articles/" + slug + "/";
-          const title = document.createElement("h2"); const titleLink = document.createElement("a"); titleLink.href = href; titleLink.textContent = isFa ? item.title_fa : item.title_en; title.append(titleLink);
+          const title = document.createElement("h2"); const titleLink = document.createElement("a"); titleLink.href = href; titleLink.textContent = isAnalysis ? getCmsAnalysisTitle(isFa ? item.body_fa : item.body_en, isFa ? item.title_fa : item.title_en) : (isFa ? item.title_fa : item.title_en); title.append(titleLink);
           const excerpt = document.createElement("p"); excerpt.textContent = isFa ? (item.excerpt_fa || "") : (item.excerpt_en || "");
           const details = document.createElement("details"); details.className = "personal-analysis-expanded"; const summary = document.createElement("summary"); summary.textContent = isFa ? "مشاهده متن کامل تحلیل" : "Read the full analysis"; details.append(summary);
           if (typeof item.cover_image === "string" && item.cover_image.startsWith("https://")) { const image = document.createElement("img"); image.src = item.cover_image; image.alt = isFa ? "تصویر چارت تحلیل" : "Analysis chart"; image.loading = "lazy"; image.style.cssText = "display:block;width:100%;height:auto;border-radius:10px;margin:14px 0"; details.append(image); }
