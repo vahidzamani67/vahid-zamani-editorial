@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isSubstantiveCmsArticle, buildCmsArticleSeo, normalizeCmsArticleSlug } from '../src/lib/cms-article-seo.mjs';
+import { getCmsAnalysisTitle } from '../src/lib/cms-analysis-title.mjs';
 
 test('published bilingual analysis with real scenario text is eligible for an article page', () => {
   const article = {
@@ -38,4 +39,10 @@ test('CMS SEO keeps date suffixes and enforces 120–155 character descriptions'
 test('CMS article links normalize repeated separators to the generated canonical route', () => {
   assert.equal(normalizeCmsArticleSlug('2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline--a'), '2026-12-28-historic-shift-in-bitcoin-network-first-annual-decline-a');
   assert.equal(normalizeCmsArticleSlug('  BTC---market--update  '), 'btc-market-update');
+});
+
+test('analysis titles use the first authored heading instead of a generic CMS label', () => {
+  assert.equal(getCmsAnalysisTitle('\n## ساختار بیت‌کوین؛ سناریوهای پیش‌رو\n\nمتن تحلیل', 'تحلیل شخصی | 2026-12-30'), 'ساختار بیت‌کوین؛ سناریوهای پیش‌رو');
+  assert.equal(getCmsAnalysisTitle('\nمتن تحلیل بدون تیتر', 'عنوان ذخیره‌شده'), 'متن تحلیل بدون تیتر');
+  assert.equal(getCmsAnalysisTitle('\n\n', 'عنوان ذخیره‌شده'), 'عنوان ذخیره‌شده');
 });
