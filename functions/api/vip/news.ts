@@ -1,3 +1,4 @@
+import { chooseNewsDescription, normalizeNewsSummary } from '../../../src/lib/market-news.mjs';
 const FEEDS = [
   { source: 'CNBC Markets', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
   { source: 'Kitco News', url: 'https://www.kitco.com/news/rss/kitconewsfeedextended.xml' },
@@ -25,9 +26,9 @@ async function fetchFeed(feed) {
   return blocks.slice(0, 20).map(block => {
     const title = tag(block, 'title');
     const url = tag(block, 'link') || tag(block, 'guid');
-    const description = tag(block, 'description') || tag(block, 'content:encoded') || tag(block, 'summary');
+    const description = chooseNewsDescription(tag(block, 'content:encoded'), tag(block, 'description'), tag(block, 'summary'));
     const published = Date.parse(tag(block, 'pubDate') || tag(block, 'published') || tag(block, 'updated'));
-    return { source: feed.source, title, description: description.slice(0, 700), url, publishedAt: Number.isFinite(published) ? new Date(published).toISOString() : null };
+    return { source: feed.source, title, description: normalizeNewsSummary(description, 900), url, publishedAt: Number.isFinite(published) ? new Date(published).toISOString() : null };
   }).filter(x => x.title && /^https?:\/\//i.test(x.url));
 }
 const TOPIC_RULES = {
@@ -46,7 +47,7 @@ function relevance(item, topic) {
   return titleMatches.length * 4 + descMatches.length + (/The Block|Cointelegraph|Decrypt/i.test(item.source) && topic === 'crypto' ? 1 : 0);
 }
 async function translateFa(value) {
-  const text = String(value || '').trim().slice(0, 650);
+  const text = normalizeNewsSummary(value, 900);
   if (!text) return '';
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
