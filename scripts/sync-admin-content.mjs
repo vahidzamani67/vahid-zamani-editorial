@@ -11,8 +11,9 @@ const payload = await response.json();
 const allArticles = Array.isArray(payload.articles) ? payload.articles : [];
 const articles = allArticles.filter((article) => {
   const category = String(article.category || '').trim().toLowerCase();
+  // Validate analysis content independently per language when generating routes below.
   return !['analysis', 'independent_analysis'].includes(category) ||
-    (isSubstantiveCmsArticle(article, 'fa') && isSubstantiveCmsArticle(article, 'en'));
+    isSubstantiveCmsArticle(article, 'fa') || isSubstantiveCmsArticle(article, 'en');
 });
 
 let previousRoutes = [];
