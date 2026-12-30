@@ -2,6 +2,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeContentSlug } from './normalize-content-slug.mjs';
 import { buildCmsArticleSeo, isSubstantiveCmsArticle } from '../src/lib/cms-article-seo.mjs';
+import { getCmsAnalysisTitle } from '../src/lib/cms-analysis-title.mjs';
 
 const endpoint = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
 const manifestPath = path.resolve('src/data/admin-route-manifest.json');
