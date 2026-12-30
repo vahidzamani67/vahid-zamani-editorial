@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { getCmsAnalysisTitle } from '../../lib/cms-analysis-title.mjs';
 import MarketGlobe from '../../components/three/MarketGlobe.astro';
 import MarketTicker from '../../components/market/MarketTicker.astro';
 import AstronautOutro from '../../components/home/AstronautOutro.astro';
@@ -75,11 +76,10 @@ const analysisArticles = adminArticles
   .filter(isAnalysisArticle)
   .filter((item) => tehranDayKey(item.published_at || item.created_at) === todayTehran)
   .sort((a, b) => new Date(b.published_at || b.created_at).valueOf() - new Date(a.published_at || a.created_at).valueOf());
-const analysisDisplayTitle = (item) => {
-  const body = String(fa ? item.body_fa || item.excerpt_fa : item.body_en || item.excerpt_en || '');
-  const firstLine = body.split(/\r?\n/).map((line) => line.trim()).find(Boolean);
-  return firstLine || (fa ? item.title_fa : item.title_en) || (fa ? 'تحلیل بازار' : 'Market analysis');
-};
+const analysisDisplayTitle = (item) => getCmsAnalysisTitle(
+  fa ? item.body_fa || item.excerpt_fa : item.body_en || item.excerpt_en,
+  (fa ? item.title_fa : item.title_en) || (fa ? 'تحلیل بازار' : 'Market analysis'),
+);
 const analysisDisplayExcerpt = (item) => {
   const excerpt = String(fa ? item.excerpt_fa || '' : item.excerpt_en || '');
   return excerpt.split(/\r?\n/).slice(1).join(' ').trim();
@@ -439,6 +439,7 @@ fetch(CONTENT_API, {cache:'no-store'}).then(response => {
 
 
 <script>
+  import { getCmsAnalysisTitle } from "../../lib/cms-analysis-title.mjs";
   const liveAnalysisList = document.getElementById("personal-analysis-list");
   if (liveAnalysisList) {
     fetch("https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content", { cache: "no-store" })
@@ -450,7 +451,7 @@ fetch(CONTENT_API, {cache:'no-store'}).then(response => {
         liveAnalysisList.replaceChildren(...entries.map((item) => {
           const card = document.createElement("article"); card.className = "article-card";
           const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = (isFa ? "تحلیل مستقل" : "INDEPENDENT ANALYSIS") + " · " + new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran" }).format(new Date(item.published_at || item.created_at));
-          const heading = document.createElement("h3"); heading.textContent = isFa ? item.title_fa : item.title_en;
+          const heading = document.createElement("h3"); heading.textContent = getCmsAnalysisTitle(isFa ? item.body_fa : item.body_en, isFa ? item.title_fa : item.title_en);
           const excerpt = document.createElement("p"); excerpt.textContent = isFa ? (item.excerpt_fa || "") : (item.excerpt_en || "");
           const details = document.createElement("details"); details.className = "personal-analysis-expanded";
           const summary = document.createElement("summary"); summary.textContent = isFa ? "مشاهده متن کامل تحلیل" : "Read the full analysis"; details.append(summary);
