@@ -25,8 +25,9 @@ export function getCmsArticleTitle(article, lang = 'fa') {
   const body = fa ? article?.body_fa : article?.body_en;
   const authoredTitle = getCmsAnalysisTitle(body, storedTitle);
   if (!authoredTitle || authoredTitle === storedTitle) return storedTitle;
-  const dateSuffix = storedTitle.split(' | ').slice(1).join(' | ');
-  return dateSuffix ? `${authoredTitle} | ${dateSuffix}` : authoredTitle;
+  const lastSegment = storedTitle.split(' | ').at(-1)?.trim() || '';
+  const isDateSuffix = /^(?:\d{4}-\d{2}-\d{2}|[\p{N}]{1,2}\s+[\p{L}]+\s+[\p{N}]{3,4}|[\p{L}]+\s+[\p{N}]{1,2},?\s+[\p{N}]{4})$/u.test(lastSegment);
+  return isDateSuffix ? `${authoredTitle} | ${lastSegment}` : authoredTitle;
 }
 
 export function buildCmsArticleSeo(article, lang = 'fa') {
