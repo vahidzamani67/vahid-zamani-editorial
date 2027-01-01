@@ -56,3 +56,17 @@ test('analysis article H1 and SEO title use the authored heading and retain the 
   assert.ok(seo.title.includes('2026-12-30'));
   assert.ok(!seo.title.includes('تحلیل شخصی'));
 });
+
+test('analysis title derivation is idempotent when the authored heading contains pipe-separated labels', () => {
+  const article = {
+    category: 'analysis',
+    title_fa: 'تحلیل شخصی | 2026-12-30',
+    body_fa: '📊 اونس طلا | XAU/USD | SMC + ICT\n۳۰ دسامبر ۲۰۲۶، ۱۰:۰۰ تهران | قیمت بسته‌شدن\n\nطلا کف دیروز را زد و از محدوده تقاضا برگشت.'
+  };
+  const once = getCmsArticleTitle(article, 'fa');
+  const expected = '📊 اونس طلا | XAU/USD | SMC + ICT | 2026-12-30';
+  assert.equal(once, expected);
+  const twice = getCmsArticleTitle({ ...article, title_fa: once }, 'fa');
+  assert.equal(twice, expected);
+  assert.equal(buildCmsArticleSeo({ ...article, title_fa: once }, 'fa').title, expected);
+});
