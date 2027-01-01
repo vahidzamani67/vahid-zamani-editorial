@@ -263,7 +263,7 @@ tbody td.sym{color:var(--text);font-weight:600}
 /* ژورنال */
 .journal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .note .date{font-family:var(--font-mono);font-size:11px;color:var(--gold)}
-.note h4{font-family:var(--font-display);font-size:16px;margin:10px 0 8px}
+.note h3{font-family:var(--font-display);font-size:16px;margin:10px 0 8px}
 .note p{color:var(--muted);font-size:14px;margin:0}
 .note .journal-detail{margin-top:7px;line-height:1.9}
 .note .journal-analysis-status{margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft);font-size:11px;line-height:1.9}
@@ -279,13 +279,13 @@ tbody td.sym{color:var(--text);font-weight:600}
 .rule .n{font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--gold);
   min-width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
   background:rgba(var(--accent-rgb),.09);border:1px solid var(--line)}
-.rule h4{margin:2px 0 6px;font-family:var(--font-display);font-size:15.5px}
+.rule h3{margin:2px 0 6px;font-family:var(--font-display);font-size:15.5px}
 .rule p{margin:0;color:var(--muted);font-size:14px}
 
 /* فوتر */
 footer{position:relative;padding:70px 24px 50px;border-top:1px solid var(--line-soft);overflow:hidden}
 .foot-in{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px}
-footer h5{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin:0 0 14px}
+footer h2{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin:0 0 14px}
 footer p,footer a{color:var(--muted);font-size:13.5px}
 footer a:hover{color:var(--text)}
 .legal{max-width:var(--maxw);margin:36px auto 0;padding-top:22px;border-top:1px solid var(--line-soft);
@@ -364,11 +364,11 @@ thead th, tbody td{text-align:start}
 
 /* خط فارسی حروفش میچسبد؛ فاصلهٔ حروف صفر میشود تا اتصال حروف نشکند */
 .hero h1, .head h2, .brand, .btn, .chip, .kicker, .load-txt, .stat .k, .hero-mini,
-.hero-mini .lbl, .hud-top, .hud-rows, .tag, .note h4, .note p, .rule h4, .rule p,
-footer h5, footer p, .legal, thead th{letter-spacing:normal}
+.hero-mini .lbl, .hud-top, .hud-rows, .tag, .note h3, .note p, .rule h3, .rule p,
+footer h2, footer p, .legal, thead th{letter-spacing:normal}
 
 /* uppercase روی خط فارسی اثری ندارد؛ خاموش میشود تا تمیز بماند */
-.kicker, .stat .k, footer h5, .load-txt{text-transform:none}
+.kicker, .stat .k, footer h2, .load-txt{text-transform:none}
 </style>
 
 <style>
@@ -622,15 +622,15 @@ footer h5, footer p, .legal, thead th{letter-spacing:normal}
   <div class="vid-layer"><div class="aurora cyan" style="left:70%;bottom:-30%;opacity:.3"></div></div>
   <div class="foot-in">
     <div>
-      <h5>میز معاملات</h5>
+      <h2>میز معاملات</h2>
       <p>معاملهٔ سوئینگ سیستماتیک روی فارکس، فلزات و شاخص‌ها. ریسک‌محور، مبتنی بر ژورنال، بدون گروه سیگنال.</p>
     </div>
     <div>
-      <h5>دسترسی سریع</h5>
+      <h2>دسترسی سریع</h2>
       <p><a href="#performance">عملکرد</a><br><a href="#trades">معاملات اخیر</a><br><a href="#discipline">قوانین ریسک</a></p>
     </div>
     <div>
-      <h5>تماس</h5>
+      <h2>تماس</h2>
       <p><a href="mailto:vahidzamani198867@gmail.com">vahidzamani198867@gmail.com</a><br>تلگرام · @vahidzamani<br>ایکس · @vahidzamani</p>
     </div>
   </div>
@@ -708,7 +708,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   (function buildRules(){
     var list = $("#ruleList"); if(!list) return;
     list.innerHTML = RULES.map(function(r,i){
-      return "<div class='rule reveal' data-delay='"+(i%4)+"'><div class='n'>"+r[0]+"</div><div><h4>"+r[1]+"</h4><p>"+r[2]+"</p></div></div>";
+      return "<div class='rule reveal' data-delay='"+(i%4)+"'><div class='n'>"+r[0]+"</div><div><h3>"+r[1]+"</h3><p>"+r[2]+"</p></div></div>";
     }).join("");
   })();
 

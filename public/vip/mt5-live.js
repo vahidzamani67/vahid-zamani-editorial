@@ -63,7 +63,7 @@ function renderJournal(trades,currency,emptyMessage){
  trades.slice(0,3).forEach(t=>{
   const card=document.createElement('article');card.className='card note';
   const dateNode=document.createElement('div');dateNode.className='date';dateNode.textContent=dateTime(t.closed_at);
-  const title=document.createElement('h4'),direction=String(t.direction||'').toUpperCase(),side=direction.includes('BUY')?'خرید':direction.includes('SELL')?'فروش':'نامشخص';
+  const title=document.createElement('h3'),direction=String(t.direction||'').toUpperCase(),side=direction.includes('BUY')?'خرید':direction.includes('SELL')?'فروش':'نامشخص';
   title.textContent=(t.symbol||'—')+' · '+side;
   const detail=document.createElement('p');detail.className='journal-detail';
   const digits=Number(t.entry_price)>=100?2:5;
