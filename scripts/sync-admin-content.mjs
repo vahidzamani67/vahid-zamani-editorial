@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeContentSlug } from './normalize-content-slug.mjs';
-import { buildCmsArticleSeo, isSubstantiveCmsArticle } from '../src/lib/cms-article-seo.mjs';
+import { buildCmsArticleSeo, getCmsArticleTitle, isSubstantiveCmsArticle } from '../src/lib/cms-article-seo.mjs';
 import { getCmsAnalysisTitle } from '../src/lib/cms-analysis-title.mjs';
 
 const endpoint = 'https://vahid-editorial-admin.nova-e33e2a.workers.dev/api/public/content';
@@ -42,8 +42,9 @@ for (const article of articles) {
   }
 
   for (const lang of ['fa', 'en']) {
-    const title = lang === 'fa' ? article.title_fa : article.title_en;
+    const title = getCmsArticleTitle(article, lang);
     if (!title) continue;
+    article[lang === 'fa' ? 'title_fa' : 'title_en'] = title;
     if (['analysis', 'independent_analysis'].includes(String(article.category || '').trim().toLowerCase()) && !isSubstantiveCmsArticle(article, lang)) continue;
     const description = lang === 'fa' ? article.excerpt_fa : article.excerpt_en;
     const normalizedDescription = String(description || title).replace(/\s+/g, ' ').trim();
