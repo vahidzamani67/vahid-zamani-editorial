@@ -1,3 +1,5 @@
+import { getCmsAnalysisTitle } from './cms-analysis-title.mjs';
+
 export function normalizeCmsArticleSlug(value) {
   return String(value ?? '').trim().toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, '');
 }
@@ -15,9 +17,21 @@ export function isSubstantiveCmsArticle(article, lang = 'fa') {
   return substantiveLines.join(' ').replace(/\s+/g, ' ').trim().length >= 140;
 }
 
+export function getCmsArticleTitle(article, lang = 'fa') {
+  const fa = lang === 'fa';
+  const storedTitle = normalize(fa ? article?.title_fa : article?.title_en) || (fa ? 'یادداشت بازار' : 'Market research');
+  const type = normalize(article?.content_type || article?.article_type || article?.type || article?.category).toLowerCase();
+  if (!['analysis', 'independent_analysis', 'market_analysis', 'تحلیل', 'تحلیل مستقل'].includes(type)) return storedTitle;
+  const body = fa ? article?.body_fa : article?.body_en;
+  const authoredTitle = getCmsAnalysisTitle(body, storedTitle);
+  if (!authoredTitle || authoredTitle === storedTitle) return storedTitle;
+  const dateSuffix = storedTitle.split(' | ').slice(1).join(' | ');
+  return dateSuffix ? `${authoredTitle} | ${dateSuffix}` : authoredTitle;
+}
+
 export function buildCmsArticleSeo(article, lang = 'fa') {
   const fa = lang === 'fa';
-  const sourceTitle = normalize(fa ? article?.title_fa : article?.title_en) || (fa ? 'یادداشت بازار' : 'Market research');
+  const sourceTitle = getCmsArticleTitle(article, lang);
   const sourceDescription = normalize(fa ? article?.excerpt_fa : article?.excerpt_en);
   const titleParts = sourceTitle.split(' | ');
   let title = sourceTitle;

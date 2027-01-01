@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSubstantiveCmsArticle, buildCmsArticleSeo, normalizeCmsArticleSlug } from '../src/lib/cms-article-seo.mjs';
+import { isSubstantiveCmsArticle, buildCmsArticleSeo, getCmsArticleTitle, normalizeCmsArticleSlug } from '../src/lib/cms-article-seo.mjs';
 import { getCmsAnalysisTitle } from '../src/lib/cms-analysis-title.mjs';
 
 test('published bilingual analysis with real scenario text is eligible for an article page', () => {
@@ -45,4 +45,14 @@ test('analysis titles use the first authored heading instead of a generic CMS la
   assert.equal(getCmsAnalysisTitle('\n## ساختار بیت‌کوین؛ سناریوهای پیش‌رو\n\nمتن تحلیل', 'تحلیل شخصی | 2026-12-30'), 'ساختار بیت‌کوین؛ سناریوهای پیش‌رو');
   assert.equal(getCmsAnalysisTitle('\nمتن تحلیل بدون تیتر', 'عنوان ذخیره‌شده'), 'متن تحلیل بدون تیتر');
   assert.equal(getCmsAnalysisTitle('\n\n', 'عنوان ذخیره‌شده'), 'عنوان ذخیره‌شده');
+});
+
+test('analysis article H1 and SEO title use the authored heading and retain the publication date', () => {
+  const article = { category: 'analysis', title_fa: 'تحلیل شخصی | 2026-12-30', body_fa: '## ساختار بیت‌کوین؛ سناریوهای پیش‌رو\n\nقیمت در تایم‌فریم چهارساعته به محدوده نقدینگی واکنش نشان داد و سناریوها با شروط ابطال مشخص بررسی می‌شوند.', excerpt_fa: 'بررسی ساختار قیمت بیت‌کوین، محدوده‌های نقدینگی و سناریوهای مشروط بازار با سطوح ابطال روشن.' };
+  const title = getCmsArticleTitle(article, 'fa');
+  const seo = buildCmsArticleSeo(article, 'fa');
+  assert.equal(title, 'ساختار بیت‌کوین؛ سناریوهای پیش‌رو | 2026-12-30');
+  assert.ok(seo.title.includes('ساختار بیت‌کوین'));
+  assert.ok(seo.title.includes('2026-12-30'));
+  assert.ok(!seo.title.includes('تحلیل شخصی'));
 });
